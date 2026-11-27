@@ -1,0 +1,26 @@
+meta {
+  name: Funkos - Crear con imagen sin token
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/funkos/imagen
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  nombre: Funko Con Imagen Sin Token
+  categoriaId: Q1CP1OJ4ASq
+  proveedorId: 64b000000000000000000001
+  stock: 10
+  precio: 19.99
+  archivo: @file(assets/funko-test.png)
+}
+
+script:post-response {
+  test("Devuelve 401 Unauthorized", function() {
+    expect(res.status).to.equal(401);
+  });
+}

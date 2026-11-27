@@ -221,7 +221,7 @@ public class FunkosController(ICatalogoService service, IStorageService storage)
     [SwaggerResponse(500, "Error interno del servidor", typeof(ProblemDetails))]
     public async Task<IActionResult> CreateConImagen(
         [FromForm, SwaggerRequestBody("Datos del Funko a crear.", Required = true)] CrearFunkoDto dto,
-        [FromForm, SwaggerParameter("Imagen del Funko.", Required = true)] IFormFile archivo,
+        [SwaggerParameter("Imagen del Funko.", Required = true)] IFormFile archivo,
         CancellationToken cancellationToken) {
         var usuarioIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -268,7 +268,7 @@ public class FunkosController(ICatalogoService service, IStorageService storage)
     [SwaggerResponse(500, "Error interno del servidor", typeof(ProblemDetails))]
     public async Task<IActionResult> UpdateImagen(
         [FromRoute, SwaggerParameter("Identificador del Funko al que cambiar la imagen.", Required = true)] int id,
-        [FromForm, SwaggerParameter("Nueva imagen del Funko.", Required = true)] IFormFile archivo,
+        [SwaggerParameter("Nueva imagen del Funko.", Required = true)] IFormFile archivo,
         CancellationToken cancellationToken) {
         var existente = await service.GetFunkoByIdAsync(id, cancellationToken);
 

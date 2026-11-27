@@ -1,0 +1,21 @@
+meta {
+  name: Eliminar funko creado con imagen
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/api/funkos/{{funkoId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:post-response {
+  test("Devuelve 204 No Content", function() {
+    expect(res.status).to.equal(204);
+  });
+}

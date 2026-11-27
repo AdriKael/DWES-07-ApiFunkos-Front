@@ -1,0 +1,33 @@
+meta {
+  name: Funkos - Imagen sin archivo
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/funkos/imagen
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipart-form {
+  nombre: Funko Sin Archivo
+  categoriaId: Q1CP1OJ4ASq
+  proveedorId: 64b000000000000000000001
+  stock: 10
+  precio: 19.99
+}
+
+script:post-response {
+  test("Devuelve 400 Bad Request", function() {
+    expect(res.status).to.equal(400);
+  });
+
+  test("El error indica que falta el archivo", function() {
+    expect(JSON.stringify(res.body).toLowerCase()).to.contain("archivo");
+  });
+}

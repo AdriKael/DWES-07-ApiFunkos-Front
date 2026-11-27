@@ -1,0 +1,60 @@
+@page
+@using System.Security.Claims
+@model NotificacionesModel
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "Notificaciones";
+    var apiBaseUrl = (Configuration["Api:BaseUrl"] ?? "http://localhost:5087").TrimEnd('/');
+    var hubUrl = Configuration["SignalR:HubUrl"];
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Usuario";
+}
+<section id="notificaciones-page"
+         class="notifications-shell"
+         data-hub-url="@hubUrl"
+         data-user-role="@role">
+    <div class="notifications-heading">
+        <div>
+            <span class="section-kicker">CENTRO DE ACTIVIDAD</span>
+            <h1>Notificaciones <span>en directo</span></h1>
+            <p>Los cambios del catálogo aparecerán aquí automáticamente.</p>
+        </div>
+        <div class="connection-card">
+            <span class="connection-label">CONEXIÓN CON LA API</span>
+            <span class="connection-indicator">
+                <span id="connection-dot" class="connection-dot"></span>
+                <span id="connection-status" role="status" aria-live="polite">Desconectado</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="notification-toolbar">
+        <div>
+            <strong id="notification-count">0 notificaciones</strong>
+            <span class="muted"> · Esta sesión</span>
+        </div>
+        <button id="clear-notifications" type="button" class="btn btn-outline-secondary btn-sm">
+            Limpiar
+        </button>
+    </div>
+
+    <div id="notifications-container"
+         class="notifications-list"
+         role="log"
+         aria-live="polite"
+         aria-relevant="additions">
+        <div id="empty-notifications" class="empty-notifications">
+            <span class="empty-bell" aria-hidden="true">◉</span>
+            <h2>Esperando actividad</h2>
+            <p>Cuando se cree, actualice o elimine un Funko, recibirás una notificación.</p>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/notificaciones.css" asp-append-version="true"/>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@10.0.0/dist/browser/signalr.min.js"></script>
+    <script src="~/js/notificaciones.js" asp-append-version="true"></script>
+}

@@ -1,10 +1,32 @@
-﻿@page
-@model IndexModel
+@page
+@model ApiFunkosFront.SignalR.Pages.IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero-shell">
+    <div class="hero-copy">
+        <span class="eyebrow">APIFUNKOS · NOTIFICACIONES EN TIEMPO REAL</span>
+        <h1>El catálogo<br />no se queda <span>quieto.</span></h1>
+        <p>Consulta los avisos de creación, actualización y eliminación de Funkos en cuanto suceden, gracias a SignalR.</p>
+        @if (User.Identity?.IsAuthenticated == true) {
+            <a class="btn btn-funko" asp-page="/Notificaciones">Ver notificaciones <span aria-hidden="true">→</span></a>
+        } else {
+            <a class="btn btn-funko" asp-page="/Auth/Login">Iniciar sesión <span aria-hidden="true">→</span></a>
+        }
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="funko-figure">
+            <div class="figure-ears"></div>
+            <div class="figure-head">
+                <span class="figure-eye eye-left"></span>
+                <span class="figure-eye eye-right"></span>
+            </div>
+            <div class="figure-body"></div>
+        </div>
+        <span class="floating-tag tag-one">NUEVO FUNKO</span>
+        <span class="floating-tag tag-two">LIVE · SIGNALR</span>
+    </div>
+</section>

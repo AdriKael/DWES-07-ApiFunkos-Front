@@ -92,8 +92,7 @@ services:
       Smtp__Security: ${SMTP_SECURITY}
 
       # CORS: solo se permiten los origenes configurados en produccion.
-      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN_0:-http://localhost:3000}
-      Cors__AllowedOrigins__1: ${CORS_ALLOWED_ORIGIN_1:-http://localhost:5173}
+      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN_0:-http://localhost:5209}
 
     volumes:
       - dataprotection_keys:/home/app/.aspnet/DataProtection-Keys
@@ -111,6 +110,26 @@ services:
       maildev:
         condition: service_started
 
+    networks:
+      - apifunkos-network
+  
+  signalr-client:
+    build:
+      context: .
+      dockerfile: ApiFunkosFront.SignalR/Dockerfile
+      args:
+        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION:-Release}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Api__BaseUrl: http://api:8080/
+      SignalR__HubUrl: http://localhost:5000/hubs/funkos
+    ports:
+      - "${SIGNALR_CLIENT_PORT:-5209}:8080"
+    depends_on:
+      api:
+        condition: service_started
     networks:
       - apifunkos-network
 

@@ -40,6 +40,23 @@ services:
     ports:
       - "1080:1080"   # Interfaz web
       - "1025:1025"   # SMTP
+  
+  signalr-client:
+    build:
+      context: .
+      dockerfile: ApiFunkosFront.SignalR/Dockerfile
+      args:
+        BUILD_CONFIGURATION: Debug
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      Api__BaseUrl: http://host.docker.internal:5087/
+      SignalR__HubUrl: http://localhost:5087/hubs/funkos
+    ports:
+      - "5209:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 volumes:
   postgres_data:

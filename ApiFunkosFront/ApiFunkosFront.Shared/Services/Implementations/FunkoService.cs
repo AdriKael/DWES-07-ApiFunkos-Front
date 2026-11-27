@@ -153,13 +153,9 @@ public class FunkoService(
 
     private async Task NotificarSignalRFunkoActualizadoAsync(Funko funko) {
         try {
-            var funkoDto = FunkoMapper.ToDto(funko);
             await hubContext.Clients
                 .Group("administradores")
-                .SendAsync("FunkoActualizado", funkoDto);
-            await hubContext.Clients
-                .Group($"usuario-{funko.UsuarioId}")
-                .SendAsync("FunkoActualizado", funkoDto);
+                .SendAsync("FunkoActualizado", FunkoMapper.ToDto(funko));
         }
         catch (Exception ex) {
             logger.LogWarning(ex, "Error enviando notificación SignalR de actualización del funko {Id}", funko.Id);
@@ -171,13 +167,8 @@ public class FunkoService(
             var notificacion = new {
                 funko.Id, funko.Nombre
             };
-
             await hubContext.Clients
                 .Group("administradores")
-                .SendAsync("FunkoEliminado", notificacion);
-
-            await hubContext.Clients
-                .Group($"usuario-{funko.UsuarioId}")
                 .SendAsync("FunkoEliminado", notificacion);
         }
         catch (Exception ex) {

@@ -76,6 +76,9 @@ if (app.Environment.IsDevelopment()) {
     });
 }
 
+// Archivos estaticos: imagenes subidas servidas desde /uploads (punto 20.3 del tema).
+app.UseStaticFiles();
+
 // Politica de CORS: permisiva en desarrollo y restrictiva en produccion.
 app.UseCorsPolicy(app.Environment.IsDevelopment());
 

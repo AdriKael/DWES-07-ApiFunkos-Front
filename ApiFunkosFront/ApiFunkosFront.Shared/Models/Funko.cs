@@ -13,7 +13,7 @@ public class Funko {
 
     public decimal Precio { get; set; }
 
-    public string Imagen { get; set; } = string.Empty;
+    public string? Imagen { get; set; }
 
     public int UsuarioId { get; set; }
 

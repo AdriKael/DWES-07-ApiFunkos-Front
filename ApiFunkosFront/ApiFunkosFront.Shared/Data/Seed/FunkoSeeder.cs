@@ -26,7 +26,7 @@ public static class FunkoSeeder {
                 UsuarioId = administrador.Id,
                 Stock = 15,
                 Precio = 14.99m,
-                Imagen = "imagenes/funkos/spider-man.png"
+                Imagen = "/uploads/funkos/spider-man.png"
             },
             new Funko {
                 Nombre = "Batman",
@@ -35,7 +35,7 @@ public static class FunkoSeeder {
                 UsuarioId = administrador.Id,
                 Stock = 10,
                 Precio = 16.99m,
-                Imagen = "imagenes/funkos/batman.png"
+                Imagen = "/uploads/funkos/batman.png"
             },
             new Funko {
                 Nombre = "Naruto Uzumaki",
@@ -44,7 +44,7 @@ public static class FunkoSeeder {
                 UsuarioId = administrador.Id,
                 Stock = 20,
                 Precio = 15.99m,
-                Imagen = "imagenes/funkos/naruto.png"
+                Imagen = "/uploads/funkos/naruto.png"
             },
             new Funko {
                 Nombre = "Darth Vader",
@@ -53,7 +53,7 @@ public static class FunkoSeeder {
                 UsuarioId = administrador.Id,
                 Stock = 8,
                 Precio = 18.99m,
-                Imagen = "imagenes/funkos/darth-vader.png"
+                Imagen = "/uploads/funkos/darth-vader.png"
             },
             new Funko {
                 Nombre = "Geralt de Rivia",
@@ -62,7 +62,7 @@ public static class FunkoSeeder {
                 UsuarioId = administrador.Id,
                 Stock = 12,
                 Precio = 17.99m,
-                Imagen = "imagenes/funkos/geralt.png"
+                Imagen = "/uploads/funkos/geralt.png"
             },
             new Funko {
                 Nombre = "Eleven",
@@ -71,7 +71,7 @@ public static class FunkoSeeder {
                 UsuarioId = administrador.Id,
                 Stock = 6,
                 Precio = 13.99m,
-                Imagen = "imagenes/funkos/eleven.png"
+                Imagen = "/uploads/funkos/eleven.png"
             }
         };
 

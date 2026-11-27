@@ -11,7 +11,7 @@ public static class FunkoMapper {
             ProveedorId = dto.ProveedorId.Trim(),
             Stock = dto.Stock,
             Precio = dto.Precio,
-            Imagen = dto.Imagen.Trim()
+            Imagen = dto.Imagen?.Trim()
         };
     }
 
@@ -33,6 +33,6 @@ public static class FunkoMapper {
         funko.ProveedorId = dto.ProveedorId.Trim();
         funko.Stock = dto.Stock;
         funko.Precio = dto.Precio;
-        funko.Imagen = dto.Imagen.Trim();
+        funko.Imagen = dto.Imagen?.Trim();
     }
 }

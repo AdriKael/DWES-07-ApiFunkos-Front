@@ -1,6 +1,7 @@
 using ApiFunkosFront.Controllers;
 using ApiFunkosFront.Dto.Funkos;
 using ApiFunkosFront.Services;
+using ApiFunkosFront.Services.Interfaces;
 using Moq;
 
 namespace ApiFunkosFront.Tests.Controllers.Funkos;
@@ -9,11 +10,13 @@ public abstract class FunkoControllerTestBase {
     protected const int UsuarioId = 1;
     protected FunkosController Controller = null!;
     protected Mock<ICatalogoService> Service = null!;
+    protected Mock<IStorageService> Storage = null!;
 
     [SetUp]
     public void SetUp() {
         Service = new Mock<ICatalogoService>();
-        Controller = new FunkosController(Service.Object);
+        Storage = new Mock<IStorageService>();
+        Controller = new FunkosController(Service.Object, Storage.Object);
     }
 
     protected static FunkoDto CreateFunko(int id = 1) {

@@ -58,12 +58,11 @@ public class CrearFunkoDto {
     public decimal Precio { get; set; }
 
     /// <summary>
-    /// Ruta de la imagen del Funko.
+    /// Ruta de la imagen del Funko en el almacenamiento. La asigna el servidor al subir la imagen.
     /// </summary>
-    /// <example>imagenes/batman.png</example>
-    [Required(ErrorMessage = "La imagen es obligatoria.")]
+    /// <example>/uploads/funkos/batman.png</example>
     [StringLength(255, ErrorMessage = "La ruta de la imagen no puede superar los 255 caracteres.")]
     [RegularExpression(@".*\S.*", ErrorMessage = "La ruta de la imagen no puede contener únicamente espacios.")]
-    [SwaggerSchema(Description = "Ruta de la imagen del Funko.")]
-    public string Imagen { get; set; } = string.Empty;
+    [SwaggerSchema(Description = "Ruta de la imagen del Funko en el almacenamiento.")]
+    public string? Imagen { get; set; }
 }

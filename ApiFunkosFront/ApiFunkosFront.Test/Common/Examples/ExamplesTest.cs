@@ -16,7 +16,7 @@ public class ExamplesTest {
         ejemplo.ProveedorId.Should().Be("64b000000000000000000002");
         ejemplo.Stock.Should().Be(25);
         ejemplo.Precio.Should().Be(24.99m);
-        ejemplo.Imagen.Should().Be("imagenes/batman.png");
+        ejemplo.Imagen.Should().Be("/uploads/funkos/batman.png");
     }
 
     [Test]

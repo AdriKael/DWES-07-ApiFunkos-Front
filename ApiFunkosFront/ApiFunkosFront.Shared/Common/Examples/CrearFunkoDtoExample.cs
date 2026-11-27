@@ -17,7 +17,7 @@ public class CrearFunkoDtoExample : IExamplesProvider<CrearFunkoDto> {
             ProveedorId = "64b000000000000000000002",
             Stock = 25,
             Precio = 24.99m,
-            Imagen = "imagenes/batman.png"
+            Imagen = "/uploads/funkos/batman.png"
         };
     }
 }

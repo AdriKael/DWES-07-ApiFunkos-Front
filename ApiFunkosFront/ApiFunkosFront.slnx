@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.local.yaml" />
+    <File Path="compose.prod.yaml" />
+    <File Path="compose.yaml" />
+    <File Path="coverage.runsettings" />
+  </Folder>
+  <Project Path="ApiFunkosFront.Shared/ApiFunkosFront.Shared.csproj" />
+  <Project Path="ApiFunkosFront.Api/ApiFunkosFront.Api.csproj" />
+  <Project Path="ApiFunkosFront.SignalR/ApiFunkosFront.SignalR.csproj" />
+  <Project Path="ApiFunkosFront.Test/ApiFunkosFront.Test.csproj" />
+</Solution>

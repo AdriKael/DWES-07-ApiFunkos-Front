@@ -33,7 +33,6 @@ public class FunkoConfiguration : IEntityTypeConfiguration<Funko> {
             .HasPrecision(10, 2);
 
         builder.Property(f => f.Imagen)
-            .IsRequired()
             .HasMaxLength(255);
 
         builder.HasOne<Categoria>()

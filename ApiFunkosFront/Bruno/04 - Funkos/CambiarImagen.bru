@@ -1,0 +1,34 @@
+meta {
+  name: Cambiar imagen del funko
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/api/funkos/{{funkoId}}/imagen
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipart-form {
+  archivo: @file(assets/funko-test.png)
+}
+
+script:post-response {
+  test("Devuelve 200 OK", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("La imagen del funko cambia por una nueva del almacenamiento", function() {
+    expect(res.body.imagen).to.match(/^\/uploads\/funkos\/.+\.png$/);
+    expect(res.body.imagen).to.not.equal(bru.getEnvVar("funkoImagen"));
+  });
+
+  if (res.status === 200) {
+    bru.setEnvVar("funkoImagen", res.body.imagen);
+  }
+}

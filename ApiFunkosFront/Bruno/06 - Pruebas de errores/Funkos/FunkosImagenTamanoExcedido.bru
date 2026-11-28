@@ -1,0 +1,34 @@
+meta {
+  name: Funkos - Imagen con tamano excedido
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/funkos/imagen
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipart-form {
+  nombre: Funko Con Tamano Excedido
+  categoriaId: Q1CP1OJ4ASq
+  proveedorId: 64b000000000000000000001
+  stock: 10
+  precio: 19.99
+  archivo: @file(assets/funko-muy-grande.png)
+}
+
+script:post-response {
+  test("Devuelve 400 Bad Request", function() {
+    expect(res.status).to.equal(400);
+  });
+
+  test("El error indica que se supera el tamano maximo", function() {
+    expect(res.body.detail).to.match(/tama/i);
+  });
+}

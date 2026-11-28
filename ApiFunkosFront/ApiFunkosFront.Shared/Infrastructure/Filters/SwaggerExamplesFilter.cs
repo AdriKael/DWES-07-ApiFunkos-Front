@@ -21,7 +21,7 @@ public class SwaggerExamplesFilter : IOperationFilter {
           "proveedorId": "64b000000000000000000002",
           "stock": 25,
           "precio": 24.99,
-          "imagen": "imagenes/batman.png"
+          "imagen": "/uploads/funkos/batman.png"
         }
         """;
 

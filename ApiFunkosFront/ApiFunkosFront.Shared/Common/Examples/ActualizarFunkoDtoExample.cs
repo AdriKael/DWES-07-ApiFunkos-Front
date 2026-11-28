@@ -17,7 +17,7 @@ public class ActualizarFunkoDtoExample : IExamplesProvider<ActualizarFunkoDto> {
             ProveedorId = "64b000000000000000000002",
             Stock = 12,
             Precio = 29.99m,
-            Imagen = "imagenes/batman-2026.png"
+            Imagen = "/uploads/funkos/batman-2026.png"
         };
     }
 }

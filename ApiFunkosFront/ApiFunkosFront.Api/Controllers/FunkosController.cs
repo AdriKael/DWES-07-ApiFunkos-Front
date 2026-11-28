@@ -5,6 +5,7 @@ using ApiFunkosFront.Common.Pagination;
 using ApiFunkosFront.Dto.Funkos;
 using ApiFunkosFront.Errors;
 using ApiFunkosFront.Services;
+using ApiFunkosFront.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
@@ -18,8 +19,8 @@ namespace ApiFunkosFront.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
-[SwaggerTag("Gestion del catalogo de Funkos: listado paginado, consulta, alta, modificacion y baja.")]
-public class FunkosController(ICatalogoService service) : ControllerBase {
+[SwaggerTag("Gestion del catalogo de Funkos: listado paginado, consulta, alta, modificacion, baja y gestion de su imagen.")]
+public class FunkosController(ICatalogoService service, IStorageService storage) : ControllerBase {
     /// <summary>
     /// Lista los Funkos del catalogo con paginacion y filtro opcional por nombre.
     /// </summary>
@@ -196,9 +197,163 @@ public class FunkosController(ICatalogoService service) : ControllerBase {
             : NotFound(ApiProblem.NotFound("No se ha encontrado el Funko.", HttpContext?.Request.Path.Value));
     }
 
+    /// <summary>
+    /// Crea un Funko con su imagen en la misma peticion (multipart/form-data). Solo los usuarios con rol Administrador pueden hacerlo.
+    /// </summary>
+    /// <param name="dto">Datos del Funko a crear.</param>
+    /// <param name="archivo">Imagen del Funko (.jpg, .jpeg, .png, .gif o .webp de hasta 5 MB).</param>
+    /// <param name="cancellationToken">Token de cancelacion de la peticion.</param>
+    /// <returns>El Funko creado, con la cabecera Location apuntando a su recurso.</returns>
+    [HttpPost("imagen")]
+    [Authorize(Roles = "Administrador")]
+    [Consumes("multipart/form-data")]
+    [SwaggerOperation(
+        Summary = "Crear un Funko con imagen",
+        Description = "Crea un Funko nuevo subiendo su imagen en la misma peticion. La imagen se guarda en el " +
+                      "almacenamiento y su ruta se asocia al Funko.",
+        OperationId = "CreateFunkoConImagen"
+    )]
+    [SwaggerResponse(201, "Funko creado correctamente", typeof(FunkoDto))]
+    [SwaggerResponse(400, "Los datos del Funko o la imagen no son validos", typeof(ValidationProblemDetails))]
+    [SwaggerResponse(401, "El usuario no esta autenticado", typeof(ProblemDetails))]
+    [SwaggerResponse(403, "El usuario no tiene el rol Administrador", typeof(ProblemDetails))]
+    [SwaggerResponse(404, "La categoria o el proveedor indicados no existen", typeof(ProblemDetails))]
+    [SwaggerResponse(500, "Error interno del servidor", typeof(ProblemDetails))]
+    public async Task<IActionResult> CreateConImagen(
+        [FromForm, SwaggerRequestBody("Datos del Funko a crear.", Required = true)] CrearFunkoDto dto,
+        [SwaggerParameter("Imagen del Funko.", Required = true)] IFormFile archivo,
+        CancellationToken cancellationToken) {
+        var usuarioIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(usuarioIdClaim, out var usuarioId))
+            return Unauthorized(ApiProblem.Unauthorized(
+                "No se ha podido identificar al usuario autenticado.",
+                HttpContext?.Request.Path.Value));
+
+        var saveResult = await storage.SaveFileAsync(archivo, "funkos");
+
+        if (saveResult.IsFailure)
+            return HandleError(saveResult.Error);
+
+        dto.Imagen = saveResult.Value;
+
+        var result = await service.CreateFunkoAsync(dto, usuarioId, cancellationToken);
+
+        if (result.IsFailure)
+            return HandleError(result.Error);
+
+        return CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
+    }
+
+    /// <summary>
+    /// Cambia la imagen de un Funko existente. Solo los usuarios con rol Administrador pueden hacerlo.
+    /// </summary>
+    /// <param name="id">Identificador del Funko al que cambiar la imagen.</param>
+    /// <param name="archivo">Nueva imagen del Funko (.jpg, .jpeg, .png, .gif o .webp de hasta 5 MB).</param>
+    /// <param name="cancellationToken">Token de cancelacion de la peticion.</param>
+    /// <returns>El Funko con la imagen actualizada.</returns>
+    [HttpPatch("{id:int}/imagen")]
+    [Authorize(Roles = "Administrador")]
+    [Consumes("multipart/form-data")]
+    [SwaggerOperation(
+        Summary = "Cambiar la imagen de un Funko",
+        Description = "Reemplaza la imagen del Funko indicado. La imagen anterior se elimina del almacenamiento.",
+        OperationId = "UpdateFunkoImagen"
+    )]
+    [SwaggerResponse(200, "Imagen actualizada correctamente", typeof(FunkoDto))]
+    [SwaggerResponse(400, "La imagen no es valida", typeof(ValidationProblemDetails))]
+    [SwaggerResponse(401, "El usuario no esta autenticado", typeof(ProblemDetails))]
+    [SwaggerResponse(403, "El usuario no tiene el rol Administrador", typeof(ProblemDetails))]
+    [SwaggerResponse(404, "No existe un Funko con ese identificador", typeof(ProblemDetails))]
+    [SwaggerResponse(500, "Error interno del servidor", typeof(ProblemDetails))]
+    public async Task<IActionResult> UpdateImagen(
+        [FromRoute, SwaggerParameter("Identificador del Funko al que cambiar la imagen.", Required = true)] int id,
+        [SwaggerParameter("Nueva imagen del Funko.", Required = true)] IFormFile archivo,
+        CancellationToken cancellationToken) {
+        var existente = await service.GetFunkoByIdAsync(id, cancellationToken);
+
+        if (existente.IsFailure)
+            return HandleError(existente.Error);
+
+        // Eliminar la imagen anterior si existe para no dejar archivos huerfanos.
+        if (!string.IsNullOrEmpty(existente.Value.Imagen))
+            await storage.DeleteFileAsync(existente.Value.Imagen);
+
+        var saveResult = await storage.SaveFileAsync(archivo, "funkos");
+
+        if (saveResult.IsFailure)
+            return HandleError(saveResult.Error);
+
+        var dto = new ActualizarFunkoDto {
+            Nombre = existente.Value.Nombre,
+            CategoriaId = existente.Value.CategoriaId,
+            ProveedorId = existente.Value.ProveedorId,
+            Stock = existente.Value.Stock,
+            Precio = existente.Value.Precio,
+            Imagen = saveResult.Value
+        };
+
+        var result = await service.UpdateFunkoAsync(id, dto, cancellationToken);
+
+        if (result.IsFailure)
+            return HandleError(result.Error);
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>
+    /// Quita la imagen de un Funko existente. Solo los usuarios con rol Administrador pueden hacerlo.
+    /// </summary>
+    /// <param name="id">Identificador del Funko al que quitar la imagen.</param>
+    /// <param name="cancellationToken">Token de cancelacion de la peticion.</param>
+    /// <returns>El Funko sin imagen.</returns>
+    [HttpDelete("{id:int}/imagen")]
+    [Authorize(Roles = "Administrador")]
+    [SwaggerOperation(
+        Summary = "Quitar la imagen de un Funko",
+        Description = "Elimina la imagen del Funko indicado del almacenamiento y deja el Funko sin imagen.",
+        OperationId = "DeleteFunkoImagen"
+    )]
+    [SwaggerResponse(200, "Imagen eliminada correctamente", typeof(FunkoDto))]
+    [SwaggerResponse(401, "El usuario no esta autenticado", typeof(ProblemDetails))]
+    [SwaggerResponse(403, "El usuario no tiene el rol Administrador", typeof(ProblemDetails))]
+    [SwaggerResponse(404, "No existe un Funko con ese identificador", typeof(ProblemDetails))]
+    [SwaggerResponse(500, "Error interno del servidor", typeof(ProblemDetails))]
+    public async Task<IActionResult> DeleteImagen(
+        [FromRoute, SwaggerParameter("Identificador del Funko al que quitar la imagen.", Required = true)] int id,
+        CancellationToken cancellationToken) {
+        var existente = await service.GetFunkoByIdAsync(id, cancellationToken);
+
+        if (existente.IsFailure)
+            return HandleError(existente.Error);
+
+        if (!string.IsNullOrEmpty(existente.Value.Imagen))
+            await storage.DeleteFileAsync(existente.Value.Imagen);
+
+        var dto = new ActualizarFunkoDto {
+            Nombre = existente.Value.Nombre,
+            CategoriaId = existente.Value.CategoriaId,
+            ProveedorId = existente.Value.ProveedorId,
+            Stock = existente.Value.Stock,
+            Precio = existente.Value.Precio,
+            Imagen = null
+        };
+
+        var result = await service.UpdateFunkoAsync(id, dto, cancellationToken);
+
+        if (result.IsFailure)
+            return HandleError(result.Error);
+
+        return Ok(result.Value);
+    }
+
     private IActionResult HandleError(DomainErrors error) {
         return error switch {
             ServiceErrors.NotFoundError => NotFound(ApiProblem.NotFound(error.Message, HttpContext?.Request.Path.Value)),
+            StorageErrors.ArchivoVacioError or StorageErrors.ArchivoMuyGrandeError
+                or StorageErrors.ExtensionNoPermitidaError or StorageErrors.TipoContenidoNoPermitidoError
+                or StorageErrors.NombreArchivoInvalidoError =>
+                BadRequest(ApiProblem.BadRequest(error.Message, HttpContext?.Request.Path.Value)),
             _ => Problem(
                 title: "Se ha producido un error interno.",
                 statusCode: StatusCodes.Status500InternalServerError,

@@ -50,9 +50,9 @@ public record FunkoDto {
     public decimal Precio { get; set; }
 
     /// <summary>
-    /// Ruta de la imagen del Funko.
+    /// Ruta de la imagen del Funko en el almacenamiento.
     /// </summary>
-    /// <example>imagenes/batman.png</example>
-    [SwaggerSchema(Description = "Ruta de la imagen del Funko.")]
-    public string Imagen { get; set; } = string.Empty;
+    /// <example>/uploads/funkos/batman.png</example>
+    [SwaggerSchema(Description = "Ruta de la imagen del Funko en el almacenamiento.")]
+    public string? Imagen { get; set; }
 }

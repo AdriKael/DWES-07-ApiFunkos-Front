@@ -79,7 +79,7 @@ public abstract class FunkoRepositoryTestBase {
             UsuarioId = usuarioId,
             Stock = 10,
             Precio = 19.99m,
-            Imagen = "imagenes/funko-prueba.png"
+            Imagen = "imagenes/funko-prueba.jpg"
         };
     }
 }

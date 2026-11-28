@@ -4,12 +4,12 @@ using Swashbuckle.AspNetCore.Annotations;
 namespace ApiFunkosFront.Dto.Funkos;
 
 /// <summary>
-/// DTO con los datos necesarios para actualizar un Funko del catalogo.
+///     DTO con los datos necesarios para actualizar un Funko del catalogo.
 /// </summary>
 [SwaggerSchema(Description = "Datos necesarios para actualizar un Funko del catálogo.")]
 public class ActualizarFunkoDto {
     /// <summary>
-    /// Nombre comercial del Funko.
+    ///     Nombre comercial del Funko.
     /// </summary>
     /// <example>Funko Pop! Batman (edicion 2026)</example>
     [Required(ErrorMessage = "El nombre del Funko es obligatorio.")]
@@ -19,7 +19,7 @@ public class ActualizarFunkoDto {
     public string Nombre { get; set; } = string.Empty;
 
     /// <summary>
-    /// Identificador de la categoria a la que pertenece el Funko.
+    ///     Identificador de la categoria a la que pertenece el Funko.
     /// </summary>
     /// <example>D2M_Lk6kKe6</example>
     [Required(ErrorMessage = "La categoría es obligatoria.")]
@@ -28,7 +28,7 @@ public class ActualizarFunkoDto {
     public string CategoriaId { get; set; } = string.Empty;
 
     /// <summary>
-    /// Identificador del proveedor del Funko (ObjectId de MongoDB).
+    ///     Identificador del proveedor del Funko (ObjectId de MongoDB).
     /// </summary>
     /// <example>64b000000000000000000002</example>
     [Required(ErrorMessage = "El proveedor es obligatorio.")]
@@ -39,7 +39,7 @@ public class ActualizarFunkoDto {
     public string ProveedorId { get; set; } = string.Empty;
 
     /// <summary>
-    /// Unidades disponibles del Funko en el catalogo.
+    ///     Unidades disponibles del Funko en el catalogo.
     /// </summary>
     /// <example>12</example>
     [Range(0, int.MaxValue, ErrorMessage = "El stock no puede ser negativo.")]
@@ -47,7 +47,7 @@ public class ActualizarFunkoDto {
     public int Stock { get; set; }
 
     /// <summary>
-    /// Precio del Funko en euros.
+    ///     Precio del Funko en euros.
     /// </summary>
     /// <example>29.99</example>
     // Ojo: con la forma [Range(typeof(decimal), "0.01", "...")] el atributo parsea los limites con la
@@ -58,9 +58,9 @@ public class ActualizarFunkoDto {
     public decimal Precio { get; set; }
 
     /// <summary>
-    /// Ruta de la imagen del Funko en el almacenamiento. La asigna el servidor al subir la imagen.
+    ///     Ruta de la imagen del Funko en el almacenamiento. La asigna el servidor al subir la imagen.
     /// </summary>
-    /// <example>/uploads/funkos/batman-2026.png</example>
+    /// <example>/uploads/funkos/batman-2026.jpg</example>
     [StringLength(255, ErrorMessage = "La ruta de la imagen no puede superar los 255 caracteres.")]
     [RegularExpression(@".*\S.*", ErrorMessage = "La ruta de la imagen no puede contener únicamente espacios.")]
     [SwaggerSchema(Description = "Ruta de la imagen del Funko en el almacenamiento.")]

@@ -27,7 +27,7 @@ public abstract class FunkoControllerTestBase {
             ProveedorId = "64b000000000000000000001",
             Stock = 10,
             Precio = 19.99m,
-            Imagen = "imagenes/funko-prueba.png"
+            Imagen = "imagenes/funko-prueba.jpg"
         };
     }
 
@@ -46,7 +46,7 @@ public abstract class FunkoControllerTestBase {
             ProveedorId = "64b000000000000000000001",
             Stock = 10,
             Precio = 19.99m,
-            Imagen = "imagenes/funko-prueba.png"
+            Imagen = "imagenes/funko-prueba.jpg"
         };
     }
 
@@ -57,7 +57,7 @@ public abstract class FunkoControllerTestBase {
             ProveedorId = "64b000000000000000000001",
             Stock = 20,
             Precio = 24.99m,
-            Imagen = "imagenes/funko-actualizado.png"
+            Imagen = "imagenes/funko-actualizado.jpg"
         };
     }
 }

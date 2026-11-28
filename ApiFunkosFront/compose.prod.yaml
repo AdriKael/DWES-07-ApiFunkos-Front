@@ -96,6 +96,7 @@ services:
 
     volumes:
       - dataprotection_keys:/home/app/.aspnet/DataProtection-Keys
+      - ./ApiFunkosFront.Api/wwwroot/uploads:/app/wwwroot/uploads
 
     ports:
       - "${API_PORT:-5000}:8080"
@@ -132,6 +133,28 @@ services:
         condition: service_started
     networks:
       - apifunkos-network
+  
+  web-client:
+    build:
+      context: .
+      dockerfile: ApiFunkosFront.Web/Dockerfile
+      args:
+        BUILD_CONFIGURATION: Release
+    container_name: apifunkos-web
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Api__BaseUrl: http://api:8080/
+      Api__PublicBaseUrl: http://localhost:5000
+      Api__DefaultImagePath: /uploads/funkos/funko-default.jpg
+    ports:
+      - "5210:8080"
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      - apifunkos-network
 
 networks:
   apifunkos-network:
@@ -142,3 +165,4 @@ volumes:
   mongodb_prod_data:
   redis_prod_data:
   dataprotection_keys:
+  api_uploads:

@@ -34,7 +34,7 @@ Content-Type: application/json
   "proveedorId": "PEGA_AQUI_EL_ID_DEL_PROVEEDOR",
   "stock": 7,
   "precio": 24.99,
-  "imagen": "imagenes/batman.png"
+  "imagen": "imagenes/batman.jpg"
 }
 
 ### 5. Listar los funkos creados.

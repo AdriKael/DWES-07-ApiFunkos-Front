@@ -24,7 +24,7 @@ public class FileSystemStorageServiceCasosIncorrectosTest : FileSystemStorageSer
     [Test]
     public async Task SaveFileAsync_ArchivoVacio_RetornaErrorArchivoVacio() {
         // Arrange
-        var archivo = CreateFormFile("vacio.png", length: 0);
+        var archivo = CreateFormFile("vacio.jpg", length: 0);
 
         // Act
         var result = await Service.SaveFileAsync(archivo, Folder);
@@ -38,7 +38,7 @@ public class FileSystemStorageServiceCasosIncorrectosTest : FileSystemStorageSer
     [Test]
     public async Task SaveFileAsync_ArchivoMuyGrande_RetornaErrorArchivoMuyGrande() {
         // Arrange
-        var archivo = CreateFormFile("grande.png", length: MaxFileSize + 1);
+        var archivo = CreateFormFile("grande.jpg", length: MaxFileSize + 1);
 
         // Act
         var result = await Service.SaveFileAsync(archivo, Folder);
@@ -66,7 +66,7 @@ public class FileSystemStorageServiceCasosIncorrectosTest : FileSystemStorageSer
     [Test]
     public async Task SaveFileAsync_TipoContenidoNoPermitido_RetornaErrorTipoContenidoNoPermitido() {
         // Arrange
-        var archivo = CreateFormFile("documento.png", "application/pdf");
+        var archivo = CreateFormFile("documento.jpg", "application/pdf");
 
         // Act
         var result = await Service.SaveFileAsync(archivo, Folder);
@@ -80,7 +80,7 @@ public class FileSystemStorageServiceCasosIncorrectosTest : FileSystemStorageSer
     [Test]
     public async Task SaveFileAsync_NombreArchivoInvalido_RetornaErrorNombreArchivoInvalido() {
         // Arrange
-        var archivo = CreateFormFile("imagen..png");
+        var archivo = CreateFormFile("imagen..jpg");
 
         // Act
         var result = await Service.SaveFileAsync(archivo, Folder);

@@ -10,9 +10,9 @@ namespace ApiFunkosFront.Tests.Services.Storage;
 public abstract class FileSystemStorageServiceTestBase {
     protected const string Folder = "funkos";
     protected const long MaxFileSize = 5 * 1024 * 1024;
+    protected Mock<ILogger<FileSystemStorageService>> Logger = null!;
 
     protected string RootFolder = null!;
-    protected Mock<ILogger<FileSystemStorageService>> Logger = null!;
     protected FileSystemStorageService Service = null!;
 
     [SetUp]
@@ -47,10 +47,10 @@ public abstract class FileSystemStorageServiceTestBase {
     [TearDown]
     public void TearDown() {
         if (Directory.Exists(RootFolder))
-            Directory.Delete(RootFolder, recursive: true);
+            Directory.Delete(RootFolder, true);
     }
 
-    protected static IFormFile CreateFormFile(string fileName = "funko.png", string contentType = "image/png",
+    protected static IFormFile CreateFormFile(string fileName = "funko.jpg", string contentType = "image/png",
         long length = 1024) {
         var stream = new MemoryStream(new byte[length]);
 

@@ -21,7 +21,7 @@ public class FunkoServiceCasosCorrectosTest : FunkoServiceTestBase {
                 ProveedorId = "64b000000000000000000001",
                 Stock = 5,
                 Precio = 29.99m,
-                Imagen = "imagenes/funko-prueba-2.png"
+                Imagen = "imagenes/funko-prueba-2.jpg"
             }
         };
 
@@ -164,7 +164,7 @@ public class FunkoServiceCasosCorrectosTest : FunkoServiceTestBase {
         result.Value.Nombre.Should().Be("Funko actualizado");
         result.Value.Stock.Should().Be(25);
         result.Value.Precio.Should().Be(24.99m);
-        result.Value.Imagen.Should().Be("imagenes/funko-actualizado.png");
+        result.Value.Imagen.Should().Be("imagenes/funko-actualizado.jpg");
 
         Repository.Verify(r => r.UpdateAsync(
                 It.Is<Funko>(f =>

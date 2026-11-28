@@ -9,4 +9,5 @@
   <Project Path="ApiFunkosFront.Api/ApiFunkosFront.Api.csproj" />
   <Project Path="ApiFunkosFront.SignalR/ApiFunkosFront.SignalR.csproj" />
   <Project Path="ApiFunkosFront.Test/ApiFunkosFront.Test.csproj" />
+  <Project Path="ApiFunkosFront.Web/ApiFunkosFront.Web.csproj" />
 </Solution>

@@ -479,7 +479,7 @@ public class CatalogoServiceCasosCorrectosTest : CatalogoServiceTestBase {
                 ProveedorId = _proveedorId.ToString(),
                 Stock = 10,
                 Precio = 14.99m,
-                Imagen = "imagenes/funkos/spider-man.png"
+                Imagen = "imagenes/funkos/spider-man.jpg"
             }
         ];
 
@@ -509,7 +509,7 @@ public class CatalogoServiceCasosCorrectosTest : CatalogoServiceTestBase {
             ProveedorId = _proveedorId.ToString(),
             Stock = 10,
             Precio = 14.99m,
-            Imagen = "imagenes/funkos/spider-man.png"
+            Imagen = "imagenes/funkos/spider-man.jpg"
         };
 
         FunkoServiceMock
@@ -537,7 +537,7 @@ public class CatalogoServiceCasosCorrectosTest : CatalogoServiceTestBase {
             ProveedorId = _proveedorId.ToString(),
             Stock = 10,
             Precio = 14.99m,
-            Imagen = "imagenes/funkos/spider-man.png"
+            Imagen = "imagenes/funkos/spider-man.jpg"
         };
 
         var categoria = new CategoriaDto {
@@ -598,7 +598,7 @@ public class CatalogoServiceCasosCorrectosTest : CatalogoServiceTestBase {
             ProveedorId = _proveedorId.ToString(),
             Stock = 15,
             Precio = 16.99m,
-            Imagen = "imagenes/funkos/spider-man.png"
+            Imagen = "imagenes/funkos/spider-man.jpg"
         };
 
         var categoria = new CategoriaDto {
@@ -715,7 +715,7 @@ public class CatalogoServiceCasosCorrectosTest : CatalogoServiceTestBase {
             ProveedorId = _proveedorId.ToString(),
             Stock = 10,
             Precio = 14.99m,
-            Imagen = "imagenes/funkos/spider-man.png"
+            Imagen = "imagenes/funkos/spider-man.jpg"
         };
 
         var categoria = new CategoriaDto {
@@ -772,7 +772,7 @@ public class CatalogoServiceCasosCorrectosTest : CatalogoServiceTestBase {
             ProveedorId = _proveedorId.ToString(),
             Stock = 15,
             Precio = 16.99m,
-            Imagen = "imagenes/funkos/spider-man.png"
+            Imagen = "imagenes/funkos/spider-man.jpg"
         };
 
         var categoria = new CategoriaDto {

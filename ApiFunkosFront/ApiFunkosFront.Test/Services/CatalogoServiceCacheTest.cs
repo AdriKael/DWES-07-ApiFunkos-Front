@@ -11,8 +11,8 @@ using Moq;
 namespace ApiFunkosFront.Tests.Services;
 
 /// <summary>
-/// Pruebas de las rutas que devuelven los datos desde la cache de Redis sin consultar
-/// los repositorios ni los servicios.
+///     Pruebas de las rutas que devuelven los datos desde la cache de Redis sin consultar
+///     los repositorios ni los servicios.
 /// </summary>
 [TestFixture]
 public class CatalogoServiceCacheTest : CatalogoServiceTestBase {
@@ -144,7 +144,7 @@ public class CatalogoServiceCacheTest : CatalogoServiceTestBase {
             ProveedorId = _proveedorId.ToString(),
             Stock = 10,
             Precio = 14.99m,
-            Imagen = "imagenes/funkos/spider-man.png"
+            Imagen = "imagenes/funkos/spider-man.jpg"
         });
 
         CacheMock

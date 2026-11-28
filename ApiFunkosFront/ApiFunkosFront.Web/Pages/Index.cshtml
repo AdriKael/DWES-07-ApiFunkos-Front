@@ -1,0 +1,28 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+<section class="hero home-hero">
+    <div class="hero-copy">
+        <span class="eyebrow"><i></i> TU UNIVERSO COLECCIONABLE</span>
+        <h1>Encuentra tu próximo <em>tesoro.</em></h1>
+        <p>Explora figuras, personajes y ediciones para completar tu colección. Descubre todos los Funkos disponibles en FunkoVerse.</p>
+        <a class="hero-cta" asp-page="/Catalogo">Explorar catálogo <span>→</span></a>
+    </div>
+    <div class="hero-art">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-sticker">POP!<small>COLLECTION</small></div>
+        <div class="hero-cube">F</div>
+        <span class="spark spark-a">✦</span><span class="spark spark-b">✧</span>
+    </div>
+</section>
+<section class="home-welcome">
+    <span class="eyebrow">BIENVENIDO A FUNKOVERSE</span>
+    <h2>Tu colección empieza <em>aquí.</em></h2>
+    <p>Consulta nuestro catálogo, descubre Funkos por categoría y encuentra las figuras que todavía faltan en tu colección.</p>
+    <div class="home-links">
+        <a asp-page="/Catalogo">Ver catálogo <span>↗</span></a>
+        <a asp-page="/Categorias">Explorar categorías <span>↗</span></a>
+    </div>
+</section>

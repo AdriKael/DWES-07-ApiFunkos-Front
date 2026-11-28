@@ -4,11 +4,11 @@ using Swashbuckle.AspNetCore.Filters;
 namespace ApiFunkosFront.Common.Examples;
 
 /// <summary>
-/// Ejemplo de peticion para actualizar un Funko (apartado 24.8 del tema).
+///     Ejemplo de peticion para actualizar un Funko (apartado 24.8 del tema).
 /// </summary>
 public class ActualizarFunkoDtoExample : IExamplesProvider<ActualizarFunkoDto> {
     /// <summary>
-    /// Devuelve un Funko de ejemplo que Swagger UI muestra como cuerpo de la peticion.
+    ///     Devuelve un Funko de ejemplo que Swagger UI muestra como cuerpo de la peticion.
     /// </summary>
     public ActualizarFunkoDto GetExamples() {
         return new ActualizarFunkoDto {
@@ -17,7 +17,7 @@ public class ActualizarFunkoDtoExample : IExamplesProvider<ActualizarFunkoDto> {
             ProveedorId = "64b000000000000000000002",
             Stock = 12,
             Precio = 29.99m,
-            Imagen = "/uploads/funkos/batman-2026.png"
+            Imagen = "/uploads/funkos/batman-2026.jpg"
         };
     }
 }

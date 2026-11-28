@@ -9,7 +9,7 @@ public class FileSystemStorageServiceCasosCorrectosTest : FileSystemStorageServi
     [Test]
     public async Task SaveFileAsync_ArchivoValido_GuardaElArchivoYRetornaLaRutaRelativa() {
         // Arrange
-        var archivo = CreateFormFile("batman.png");
+        var archivo = CreateFormFile("batman.jpg");
 
         // Act
         var result = await Service.SaveFileAsync(archivo, Folder);
@@ -17,15 +17,15 @@ public class FileSystemStorageServiceCasosCorrectosTest : FileSystemStorageServi
         // Assert
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().StartWith($"/uploads/{Folder}/");
-        result.Value.Should().EndWith(".png");
+        result.Value.Should().EndWith(".jpg");
         Service.FileExists(result.Value).Should().BeTrue();
     }
 
     [Test]
     public async Task SaveFileAsync_ArchivoValido_GeneraNombreUnicoEnCadaSubida() {
         // Arrange
-        var archivo1 = CreateFormFile("funko.png");
-        var archivo2 = CreateFormFile("funko.png");
+        var archivo1 = CreateFormFile();
+        var archivo2 = CreateFormFile();
 
         // Act
         var result1 = await Service.SaveFileAsync(archivo1, Folder);
@@ -42,7 +42,7 @@ public class FileSystemStorageServiceCasosCorrectosTest : FileSystemStorageServi
     [Test]
     public async Task SaveFileAsync_ArchivoValido_RegistraElGuardadoEnElLog() {
         // Arrange
-        var archivo = CreateFormFile("batman.png");
+        var archivo = CreateFormFile("batman.jpg");
 
         // Act
         await Service.SaveFileAsync(archivo, Folder);
@@ -54,7 +54,7 @@ public class FileSystemStorageServiceCasosCorrectosTest : FileSystemStorageServi
     [Test]
     public async Task DeleteFileAsync_ArchivoExistente_EliminaElArchivo() {
         // Arrange
-        var guardado = await Service.SaveFileAsync(CreateFormFile("batman.png"), Folder);
+        var guardado = await Service.SaveFileAsync(CreateFormFile("batman.jpg"), Folder);
 
         // Act
         var result = await Service.DeleteFileAsync(guardado.Value);
@@ -69,7 +69,7 @@ public class FileSystemStorageServiceCasosCorrectosTest : FileSystemStorageServi
     [Test]
     public async Task DeleteFileAsync_ArchivoInexistente_NoDaError() {
         // Arrange
-        var rutaInexistente = $"/uploads/{Folder}/no-existe.png";
+        var rutaInexistente = $"/uploads/{Folder}/no-existe.jpg";
 
         // Act
         var result = await Service.DeleteFileAsync(rutaInexistente);
@@ -82,7 +82,7 @@ public class FileSystemStorageServiceCasosCorrectosTest : FileSystemStorageServi
     [Test]
     public void FileExists_ArchivoInexistente_RetornaFalse() {
         // Arrange
-        var rutaInexistente = $"/uploads/{Folder}/no-existe.png";
+        var rutaInexistente = $"/uploads/{Folder}/no-existe.jpg";
 
         // Act
         var existe = Service.FileExists(rutaInexistente);
@@ -94,10 +94,10 @@ public class FileSystemStorageServiceCasosCorrectosTest : FileSystemStorageServi
     [Test]
     public void GetRelativePath_NombreDeArchivo_RetornaRutaDeSubida() {
         // Arrange
-        const string Nombre = "batman.png";
+        const string Nombre = "batman.jpg";
 
         // Act
-        var ruta = Service.GetRelativePath(Nombre, Folder);
+        var ruta = Service.GetRelativePath(Nombre);
 
         // Assert
         ruta.Should().Be($"/uploads/{Folder}/{Nombre}");

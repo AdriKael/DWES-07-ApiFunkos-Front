@@ -4,8 +4,8 @@ using Microsoft.Extensions.Logging;
 namespace ApiFunkosFront.Services.Email;
 
 /// <summary>
-/// Implementacion de IEmailService para desarrollo y testing que solo loguea los emails.
-/// No necesita servidor SMTP: los mensajes se guardan en memoria para poder verificarlos.
+///     Implementacion de IEmailService para desarrollo y testing que solo loguea los emails.
+///     No necesita servidor SMTP: los mensajes se guardan en memoria para poder verificarlos.
 /// </summary>
 public class MemoryEmailService(ILogger<MemoryEmailService> logger) : IEmailService {
     // ConcurrentQueue: el BackgroundService puede escribir mientras los tests leen, y ademas

@@ -19,6 +19,10 @@
         <a asp-page="/Catalogo">Catálogo</a>
         <a asp-page="/Categorias">Categorías</a>
         <a asp-page="/AcercaDe">Acerca de</a>
+        @if (User.IsInRole("Administrador"))
+        {
+            <a asp-page="/Admin/Funkos">Administrar</a>
+        }
     </nav>
     @if (User.Identity?.IsAuthenticated == true) {
         <a class="login-link" asp-page="/Auth/Logout">Cerrar sesión <span>↗</span></a>

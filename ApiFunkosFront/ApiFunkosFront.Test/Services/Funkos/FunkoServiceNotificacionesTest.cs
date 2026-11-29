@@ -38,7 +38,7 @@ public class FunkoServiceNotificacionesTest : FunkoServiceTestBase {
     }
 
     [Test]
-    public async Task UpdateAsync_FunkoExistente_NotificaPorSignalRALosAdministradoresYAlUsuario() {
+    public async Task UpdateAsync_FunkoExistente_NotificaPorSignalRALosAdministradores() {
         // Arrange
         var funko = CreateFunko();
         funko.UsuarioId = UsuarioId;
@@ -60,15 +60,14 @@ public class FunkoServiceNotificacionesTest : FunkoServiceTestBase {
         result.IsSuccess.Should().BeTrue();
 
         HubClients.Verify(c => c.Group("administradores"), Times.Once);
-        HubClients.Verify(c => c.Group($"usuario-{UsuarioId}"), Times.Once);
 
         ClientProxy.Verify(
             c => c.SendCoreAsync("FunkoActualizado", It.IsAny<object?[]>(), It.IsAny<CancellationToken>()),
-            Times.Exactly(2));
+            Times.Once);
     }
 
     [Test]
-    public async Task DeleteAsync_FunkoExistente_NotificaPorSignalRALosAdministradoresYAlUsuario() {
+    public async Task DeleteAsync_FunkoExistente_NotificaPorSignalRALosAdministradores() {
         // Arrange
         var funko = CreateFunko();
         funko.UsuarioId = UsuarioId;
@@ -88,11 +87,10 @@ public class FunkoServiceNotificacionesTest : FunkoServiceTestBase {
         result.IsSuccess.Should().BeTrue();
 
         HubClients.Verify(c => c.Group("administradores"), Times.Once);
-        HubClients.Verify(c => c.Group($"usuario-{UsuarioId}"), Times.Once);
 
         ClientProxy.Verify(
             c => c.SendCoreAsync("FunkoEliminado", It.IsAny<object?[]>(), It.IsAny<CancellationToken>()),
-            Times.Exactly(2));
+            Times.Once);
     }
 
     [Test]

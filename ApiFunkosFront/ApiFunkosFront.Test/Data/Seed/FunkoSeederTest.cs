@@ -47,7 +47,7 @@ public class FunkoSeederTest : PostgresSeederTestBase {
     }
 
     [Test]
-    public async Task SeedAsync_ConAdministradorYCategorias_CreaSeisFunkos() {
+    public async Task SeedAsync_ConAdministradorYCategorias_CreaVariosFunkos() {
         // Arrange
         await PrepararDatosIniciales();
 
@@ -61,7 +61,7 @@ public class FunkoSeederTest : PostgresSeederTestBase {
 
         var funkos = await context.Funkos.ToListAsync();
 
-        funkos.Should().HaveCount(6);
+        funkos.Should().HaveCount(24);
 
         funkos.Select(f => f.Nombre).Should().BeEquivalentTo(
             "Spider-Man",
@@ -69,7 +69,25 @@ public class FunkoSeederTest : PostgresSeederTestBase {
             "Naruto Uzumaki",
             "Darth Vader",
             "Geralt de Rivia",
-            "Eleven"
+            "Eleven",
+            "Kratos",
+            "Sonic",
+            "Jack Sparrow",
+            "Harry Potter",
+            "Walter White",
+            "Wednesday Addams",
+            "Goku",
+            "Monkey D. Luffy",
+            "Iron Man",
+            "Freddie Mercury",
+            "Michael Jackson",
+            "Elvis Presley",
+            "Cristiano Ronaldo",
+            "Lionel Messi",
+            "Michael Jordan",
+            "Android Robot",
+            "Steve Jobs",
+            "R2-D2"
         );
 
         funkos.Should().OnlyContain(f => f.UsuarioId > 0);
@@ -91,6 +109,6 @@ public class FunkoSeederTest : PostgresSeederTestBase {
 
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        (await context.Funkos.CountAsync()).Should().Be(6);
+        (await context.Funkos.CountAsync()).Should().Be(24);
     }
 }

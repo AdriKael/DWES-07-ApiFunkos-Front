@@ -7,9 +7,9 @@ using Microsoft.Extensions.Hosting;
 namespace ApiFunkosFront.Infrastructure;
 
 /// <summary>
-/// Configuracion del servicio de email.
-/// Desarrollo: MemoryEmailService (no envia realmente).
-/// Produccion: MailKitEmailService (envia emails reales).
+///     Configuracion del servicio de email.
+///     Desarrollo: MemoryEmailService (no envia realmente).
+///     Produccion: MailKitEmailService (envia emails reales).
 /// </summary>
 public static class EmailConfig {
     public static IServiceCollection AddEmail(this IServiceCollection services, IWebHostEnvironment environment) {
@@ -18,7 +18,8 @@ public static class EmailConfig {
 
         if (environment.IsDevelopment()) {
             services.AddScoped<IEmailService, MemoryEmailService>();
-        } else {
+        }
+        else {
             services.AddScoped<IEmailService, MailKitEmailService>();
             services.AddHostedService<EmailBackgroundService>();
         }

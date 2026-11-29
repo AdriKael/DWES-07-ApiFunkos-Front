@@ -54,12 +54,11 @@ public sealed class LoginModel(IHttpClientFactory factory, ILogger<LoginModel> l
             var payload = tokenParts[1].Replace('-', '+').Replace('_', '/');
             payload = payload.PadRight(payload.Length + (4 - payload.Length % 4) % 4, '=');
             using var claimsJson = JsonDocument.Parse(Convert.FromBase64String(payload));
-            var role = claimsJson.RootElement.EnumerateObject()
-                .FirstOrDefault(p => p.NameEquals(ClaimTypes.Role) || p.NameEquals("role")) 
-                .Value.ValueKind == JsonValueKind.String
-                    ? claimsJson.RootElement.EnumerateObject()
-                        .First(p => p.NameEquals(ClaimTypes.Role) || p.NameEquals("role")).Value.GetString()
-                    : null;
+            var role = GetClaimValue(claimsJson.RootElement,
+                ClaimTypes.Role, "role", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role");
+            var userId = GetClaimValue(claimsJson.RootElement,
+                ClaimTypes.NameIdentifier, "nameid", "sub",
+                "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier");
 
             if (!string.Equals(role, "Administrador", StringComparison.OrdinalIgnoreCase))
             {
@@ -67,10 +66,17 @@ public sealed class LoginModel(IHttpClientFactory factory, ILogger<LoginModel> l
                 return Page();
             }
 
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                Error = "El token no contiene el identificador del administrador.";
+                return Page();
+            }
+
             var claims = new List<Claim>
             {
+                new(ClaimTypes.NameIdentifier, userId),
                 new(ClaimTypes.Name, Username),
-                new(ClaimTypes.Role, role),
+                new(ClaimTypes.Role, role!),
                 new("access_token", token)
             };
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -86,5 +92,15 @@ public sealed class LoginModel(IHttpClientFactory factory, ILogger<LoginModel> l
             Error = "No se ha podido contactar con el servicio de autenticación.";
             return Page();
         }
+    }
+
+    private static string? GetClaimValue(JsonElement payload, params string[] names)
+    {
+        foreach (var name in names)
+            if (payload.TryGetProperty(name, out var value) &&
+                value.ValueKind == JsonValueKind.String)
+                return value.GetString();
+
+        return null;
     }
 }

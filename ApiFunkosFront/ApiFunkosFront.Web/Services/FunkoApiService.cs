@@ -1,3 +1,7 @@
+using System.Globalization;
+using System.Net.Http.Headers;
+using System.Text.Json;
+
 namespace ApiFunkosFront.Web.Services;
 
 /// <summary>Acceso HTTP a los endpoints públicos del catálogo.</summary>
@@ -55,6 +59,124 @@ public sealed class FunkoApiService(IHttpClientFactory factory, IConfiguration c
         return result?.Datos ?? [];
     }
 
+
+    public async Task<FunkoDto?> GetFunkoByIdAsync(int id, CancellationToken ct = default) {
+        using var response = await _http.GetAsync($"api/funkos/{id}", ct);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<FunkoDto>(ct);
+    }
+
+    public async Task<string?> CreateFunkoAsync(
+        string nombre, string categoriaId, string proveedorId, int stock, decimal precio,
+        IFormFile? archivo, string token, CancellationToken ct = default) {
+        using var request = new HttpRequestMessage(HttpMethod.Post,
+            archivo is null ? "api/funkos" : "api/funkos/imagen");
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        if (archivo is null) {
+            request.Content = JsonContent.Create(new {
+                Nombre = nombre, CategoriaId = categoriaId, ProveedorId = proveedorId,
+                Stock = stock, Precio = precio
+            });
+        }
+        else {
+            var form = new MultipartFormDataContent();
+            form.Add(new StringContent(nombre), "Nombre");
+            form.Add(new StringContent(categoriaId), "CategoriaId");
+            form.Add(new StringContent(proveedorId), "ProveedorId");
+            form.Add(new StringContent(stock.ToString(CultureInfo.InvariantCulture)), "Stock");
+            form.Add(new StringContent(precio.ToString(CultureInfo.InvariantCulture)), "Precio");
+            var fileContent = new StreamContent(archivo.OpenReadStream());
+            if (!string.IsNullOrWhiteSpace(archivo.ContentType))
+                fileContent.Headers.ContentType =
+                    MediaTypeHeaderValue.Parse(archivo.ContentType);
+            form.Add(fileContent, "archivo", Path.GetFileName(archivo.FileName));
+            request.Content = form;
+        }
+
+        using var response = await _http.SendAsync(request, ct);
+        return response.IsSuccessStatusCode ? null : await ReadErrorAsync(response, ct);
+    }
+
+    public async Task<string?> UpdateFunkoAsync(
+        int id, string nombre, string categoriaId, string proveedorId, int stock, decimal precio,
+        string? imagenActual, IFormFile? archivo, string token, CancellationToken ct = default) {
+        using var request = new HttpRequestMessage(HttpMethod.Put, $"api/funkos/{id}");
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+        request.Content = JsonContent.Create(new {
+            Nombre = nombre, CategoriaId = categoriaId, ProveedorId = proveedorId,
+            Stock = stock, Precio = precio, Imagen = imagenActual
+        });
+
+        using var response = await _http.SendAsync(request, ct);
+        if (!response.IsSuccessStatusCode) return await ReadErrorAsync(response, ct);
+
+        if (archivo is null) return null;
+
+        using var imageRequest = new HttpRequestMessage(HttpMethod.Patch, $"api/funkos/{id}/imagen");
+        imageRequest.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+        var form = new MultipartFormDataContent();
+        var fileContent = new StreamContent(archivo.OpenReadStream());
+        if (!string.IsNullOrWhiteSpace(archivo.ContentType))
+            fileContent.Headers.ContentType =
+                MediaTypeHeaderValue.Parse(archivo.ContentType);
+        form.Add(fileContent, "archivo", Path.GetFileName(archivo.FileName));
+        imageRequest.Content = form;
+
+        using var imageResponse = await _http.SendAsync(imageRequest, ct);
+        return imageResponse.IsSuccessStatusCode ? null : await ReadErrorAsync(imageResponse, ct);
+    }
+
+    public async Task<string?> DeleteFunkoAsync(int id, string token, CancellationToken ct = default) {
+        using var request = new HttpRequestMessage(HttpMethod.Delete, $"api/funkos/{id}");
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+        using var response = await _http.SendAsync(request, ct);
+        return response.IsSuccessStatusCode ? null : await ReadErrorAsync(response, ct);
+    }
+
+    public async Task<string?> DeleteFunkoImageAsync(
+        int id,
+        string token,
+        CancellationToken ct = default) {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Delete,
+            $"api/funkos/{id}/imagen");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        using var response = await _http.SendAsync(request, ct);
+
+        return response.IsSuccessStatusCode
+            ? null
+            : await ReadErrorAsync(response, ct);
+    }
+
+    private static async Task<string> ReadErrorAsync(HttpResponseMessage response, CancellationToken ct) {
+        var body = await response.Content.ReadAsStringAsync(ct);
+        if (!string.IsNullOrWhiteSpace(body))
+            try {
+                using var json = JsonDocument.Parse(body);
+                if (json.RootElement.TryGetProperty("detail", out var detail) &&
+                    detail.ValueKind == JsonValueKind.String)
+                    return detail.GetString()!;
+                if (json.RootElement.TryGetProperty("title", out var title) &&
+                    title.ValueKind == JsonValueKind.String)
+                    return title.GetString()!;
+                if (json.RootElement.TryGetProperty("errors", out var errors))
+                    return string.Join(" ", errors.EnumerateObject()
+                        .SelectMany(x => x.Value.EnumerateArray())
+                        .Select(x => x.GetString()));
+            }
+            catch (JsonException) {
+            }
+
+        return $"La API ha devuelto el estado {(int)response.StatusCode} ({response.ReasonPhrase}).";
+    }
 
     public string GetImageUrl(string? path) {
         // Si no hay imagen, utilizamos la imagen predeterminada.

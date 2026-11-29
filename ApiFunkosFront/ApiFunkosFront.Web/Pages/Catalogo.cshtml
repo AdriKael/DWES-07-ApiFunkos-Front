@@ -41,8 +41,15 @@
                     <div class="product-info">
                         <div class="product-title-row"><h3>@funko.Nombre</h3><span
                                 class="product-id">#@funko.Id.ToString("D3")</span></div>
-                        <div class="product-bottom"><span
-                                class="stock">@(funko.Stock > 0 ? "● Disponible" : "○ Agotado")</span><strong>@funko.Precio.ToString("C")</strong>
+                        <div class="product-bottom">
+                            @if (funko.Stock == 0) {
+                                <span class="stock-agotado">AGOTADO</span>
+                            }
+                            else {
+                                <span class="stock-disponible">
+                                    Stock: @funko.Stock
+                                </span>
+                            }
                         </div>
                     </div>
                 </article>

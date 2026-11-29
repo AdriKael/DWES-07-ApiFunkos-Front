@@ -11,7 +11,9 @@ public static class FunkoMapper {
             ProveedorId = dto.ProveedorId.Trim(),
             Stock = dto.Stock,
             Precio = dto.Precio,
-            Imagen = dto.Imagen?.Trim()
+            Imagen = string.IsNullOrWhiteSpace(dto.Imagen)
+                ? "/uploads/funkos/funko-default.jpg"
+                : dto.Imagen.Trim()
         };
     }
 

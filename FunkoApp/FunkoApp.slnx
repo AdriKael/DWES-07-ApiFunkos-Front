@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="FunkoApp.Shared/FunkoApp.Shared.csproj" />
+  <Project Path="FunkoApp.RazorPages/FunkoApp.RazorPages.csproj" />
+  <Project Path="FunkoApp.Mvc/FunkoApp.Mvc.csproj" />
+  <Project Path="FunkoApp.Test/FunkoApp.Test.csproj" />
+</Solution>

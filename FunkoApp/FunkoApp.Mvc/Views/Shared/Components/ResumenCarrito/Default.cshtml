@@ -1,0 +1,11 @@
+@* ============================================================================
+   Default.cshtml - vista del componente de vista ResumenCarrito
+   UBICACIÓN: Views/Shared/Components/ResumenCarrito/Default.cshtml
+   El nombre de la carpeta es el del componente sin el sufijo "ViewComponent".
+   Se invoca desde cualquier página con <vc:resumen-carrito />.
+   ============================================================================
+*@
+@model ResumenCarrito
+<a class="cart-summary" asp-controller="Carrito" asp-action="Index">
+    Carrito (@Model.Unidades) · <strong>@Model.Total.ToString("C")</strong>
+</a>

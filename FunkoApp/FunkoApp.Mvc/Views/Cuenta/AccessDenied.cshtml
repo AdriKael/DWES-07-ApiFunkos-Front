@@ -1,0 +1,17 @@
+@* ============================================================================
+   AccessDenied.cshtml - la página de acceso denegado (visión MVC)
+   Aquí aterriza el Forbid de la zona de gestión cuando el visitante está
+   identificado pero no tiene el rol Admin.
+   ============================================================================
+*@
+@{
+    ViewData["Title"] = "Acceso denegado";
+}
+<section class="catalog-section page-section">
+    <div class="empty-state">
+        <div>✦</div>
+        <h3>Acceso denegado</h3>
+        <p>Tu cuenta no tiene permiso para entrar en la zona de gestión de la tienda.</p>
+        <a asp-controller="Funkos" asp-action="Index">Volver a la portada</a>
+    </div>
+</section>

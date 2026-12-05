@@ -1,0 +1,58 @@
+@* ============================================================================
+   Index.cshtml - la cesta del visitante (visión MVC)
+   La cesta vive en la sesión; los movimientos (añadir, quitar y vaciar) son POST
+   con el patrón Post-Redirect-Get y el aviso viaja en TempData.
+   ============================================================================
+*@
+@model (IReadOnlyList<FunkoApp.Shared.Models.LineaCarrito> Lineas, FunkoApp.Shared.Dtos.ResumenCarrito Resumen)
+@{
+    ViewData["Title"] = "Tu carrito";
+}
+<section class="catalog-section page-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">TU CESTA</span>
+            <h2>El <em>carrito</em></h2></div>
+        <span class="result-count">@Model.Resumen.Unidades artículos · @Model.Resumen.Total.ToString("C")</span>
+    </div>
+
+    @if (TempData["Success"] is string success) {
+        <div class="alert success-alert">@success</div>
+    }
+    @if (TempData["Error"] is string tempError) {
+        <div class="alert">@tempError</div>
+    }
+
+    @if (Model.Lineas.Count == 0) {
+        <div class="empty-state">
+            <div>✦</div>
+            <h3>Tu carrito está vacío</h3>
+            <p>Añade Funkos desde su ficha y los verás aquí.</p>
+            <a asp-controller="Funkos" asp-action="Index">Ver el catálogo</a>
+        </div>
+    }
+    else {
+        <div class="admin-list">
+            @foreach (var linea in Model.Lineas) {
+                <article class="admin-item">
+                    <div class="admin-item-info">
+                        <strong>@linea.Nombre</strong>
+                        <span>@linea.Cantidad ud. · @linea.PrecioReferencia.ToString("C") · @((linea.PrecioReferencia * linea.Cantidad).ToString("C"))</span>
+                    </div>
+                    <div class="admin-item-actions">
+                        <form method="post" asp-controller="Carrito" asp-action="Quitar">
+                            <input type="hidden" name="id" value="@linea.FunkoId"/>
+                            <button type="submit" class="danger-button">Quitar</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+        <div class="pagination">
+            <a asp-controller="Funkos" asp-action="Index">Seguir comprando</a>
+            <form method="post" asp-controller="Carrito" asp-action="Vaciar"
+                  onsubmit="return confirm('¿Seguro que quieres vaciar el carrito?');">
+                <button type="submit" class="danger-button">Vaciar carrito</button>
+            </form>
+        </div>
+    }
+</section>

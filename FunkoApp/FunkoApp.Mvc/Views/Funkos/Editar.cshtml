@@ -1,0 +1,46 @@
+@* ============================================================================
+   Editar.cshtml - el formulario de edición de un funko (visión MVC)
+   Mismo partial que el alta, con el mismo formulario. La única diferencia está
+   en el modelo, que ya viene relleno, y en el identificador: viaja en la ruta
+   (la pinta el servidor cuando enlaza el catálogo) y además en un campo oculto.
+   El POST comprueba que los dos dicen lo mismo antes de tocar nada, de modo que
+   cambiar el oculto con F12 no sirve de nada.
+   ============================================================================
+*@
+@model AltaViewModel
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">MODIFICAR ELEMENTO</span>
+            <h2>@Model.Titulo</h2>
+            <p class="admin-intro">Cambia los datos de la figura y guarda los cambios.</p>
+        </div>
+        <span class="result-count">#@Model.Id.ToString("D3")</span>
+    </div>
+
+    <div class="admin-form-card">
+        <form method="post" asp-controller="Funkos" asp-action="Editar" asp-route-id="@Model.Id"
+              enctype="multipart/form-data" class="admin-form">
+            @* El campo sigue ahí porque el formulario tiene que saber qué registro edita;
+               lo que no es es una fuente de confianza: la confianza la da la ruta. *@
+            <input type="hidden" asp-for="Id"/>
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+            <partial name="_FormularioFunko" model="Model"/>
+
+            <button type="submit" class="primary-button">Guardar cambios <span>→</span></button>
+        </form>
+    </div>
+
+    <div class="admin-list-heading">
+        <a asp-action="Index" class="back-link">Volver al catálogo</a>
+    </div>
+</section>
+
+@* Validación en el cliente; el servidor vuelve a validar igual con JavaScript desactivado. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

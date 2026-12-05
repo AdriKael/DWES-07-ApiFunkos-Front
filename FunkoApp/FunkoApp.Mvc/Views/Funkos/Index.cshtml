@@ -1,0 +1,70 @@
+@* ============================================================================
+   Index.cshtml - el listado del catálogo (visión MVC)
+   La vista pinta el ListadoViewModel que prepara FunkosController.Index: la
+   entidad Funko no llega hasta aquí. La tarjeta de cada funko es el parcial
+   _TarjetaFunko y el modo de vista (fichas o lista) viene de la cookie de
+   preferencias, en ViewData con los otros datos sueltos de la página.
+   ============================================================================
+*@
+@model ListadoViewModel
+@{
+    ViewData["Title"] = "Catálogo";
+    var modo = (string)(ViewData["Modo"] ?? "fichas");
+}
+<section class="catalog-section page-section">
+    @* El aviso de TempData cruza el redirect del patrón PRG y se borra al leerse. *@
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert success-alert">@success</div>
+    }
+    @if (TempData["Error"] is string tempError)
+    {
+        <div class="alert">@tempError</div>
+    }
+    <div class="section-heading">
+        <div><span class="eyebrow">CATÁLOGO · VISIÓN MVC</span>
+            <h2>El catálogo <em>Funko</em></h2></div>
+        <span class="result-count">@Model.Total artículos · Visita nº @ViewData["Visitas"]</span>
+    </div>
+
+    @* El selector de vista: cambiarlo escribe la cookie de preferencias y redirige. *@
+    <div class="selector-vista">
+        <span>Ver como:</span>
+        <a asp-action="Index" asp-route-modo="fichas" class="@(modo == "fichas" ? "activo" : "")">Fichas</a>
+        <a asp-action="Index" asp-route-modo="lista" class="@(modo == "lista" ? "activo" : "")">Lista</a>
+    </div>
+
+    @* Estado vacío antes del listado: una lista sin datos no deja un hueco. *@
+    @if (!Model.HayFunkos)
+    {
+        <div class="empty-state">
+            <div>✦</div>
+            <h3>No hay Funkos registrados</h3>
+            <p>Cuando añadas uno, aparecerá aquí.</p>
+            <a asp-action="Alta">Añadir un Funko</a>
+        </div>
+    }
+    else if (modo == "lista")
+    {
+        @* Modo lista: filas compactas, el mismo listado pintado de otra forma. *@
+        <div class="catalogo-lista">
+            @foreach (var funko in Model.Funkos)
+            {
+                <a class="catalogo-lista-fila" asp-action="Detalle" asp-route-id="@funko.Id">
+                    <strong>@funko.Nombre</strong>
+                    <span>@funko.Categoria · Año @funko.Anio</span>
+                    <span>@funko.PrecioReferencia.ToString("C")</span>
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var funko in Model.Funkos)
+            {
+                <partial name="_TarjetaFunko" model="funko" />
+            }
+        </div>
+    }
+</section>

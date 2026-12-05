@@ -1,0 +1,20 @@
+@* ============================================================================
+   Error.cshtml - la vista de error del sistema UseExceptionHandler
+   Se sirve desde Funkos/Error con el ErrorViewModel del controlador.
+   ============================================================================
+*@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+<section class="catalog-section page-section">
+    <div class="empty-state">
+        <div>✦</div>
+        <h3>Algo ha salido mal</h3>
+        @if (!string.IsNullOrWhiteSpace(Model.Mensaje))
+        {
+            <p>@Model.Mensaje</p>
+        }
+        <a asp-controller="Funkos" asp-action="Index">Volver al catálogo</a>
+    </div>
+</section>

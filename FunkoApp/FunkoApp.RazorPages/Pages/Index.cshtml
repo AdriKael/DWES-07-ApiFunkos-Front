@@ -1,0 +1,68 @@
+@* ============================================================================
+   Index.cshtml - la portada de la tienda
+   En esta página conviven las técnicas de la práctica: directivas (@page, @model)
+   y estructuras de control (@if / else con el estado vacío y @foreach) para
+   pintar el listado de destacados. La tarjeta de cada funko es el parcial
+   _TarjetaFunko: el mismo HTML que en catálogo y categorías (punto 05).
+   ============================================================================
+*@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+<section class="hero home-hero">
+    <div class="hero-copy">
+        <span class="eyebrow"><i></i> TU UNIVERSO COLECCIONABLE</span>
+        <h1>Encuentra tu próximo <em>tesoro.</em></h1>
+        <p>Explora figuras, personajes y ediciones para completar tu colección. Descubre todos los Funkos disponibles en FunkoVerse.</p>
+        <a class="hero-cta" asp-page="/Catalogo">Explorar catálogo <span>→</span></a>
+    </div>
+    <div class="hero-art">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-sticker">POP!<small>COLLECTION</small></div>
+        <div class="hero-cube">F</div>
+        <span class="spark spark-a">✦</span><span class="spark spark-b">✧</span>
+    </div>
+</section>
+<section class="home-welcome">
+    <span class="eyebrow">BIENVENIDO A FUNKOVERSE</span>
+    <h2>Tu colección empieza <em>aquí.</em></h2>
+    <p>Consulta nuestro catálogo, descubre Funkos por categoría y encuentra las figuras que todavía faltan en tu colección.</p>
+    <div class="home-links">
+        <a asp-page="/Catalogo">Ver catálogo <span>↗</span></a>
+        <a asp-page="/Categorias">Explorar categorías <span>↗</span></a>
+    </div>
+</section>
+<section class="catalog-section page-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">LO MÁS NUEVO</span>
+            <h2>Novedades del <em>catálogo</em></h2></div>
+        <span class="result-count">@Model.Destacados.Count artículos · Visita nº @ViewData["Visitas"]</span>
+    </div>
+
+    @* Estructura if / else con el estado vacío: una lista sin datos no deja un hueco. *@
+    @if (Model.Destacados.Count == 0)
+    {
+        <div class="empty-state">
+            <div>✦</div>
+            <h3>Todavía no hay novedades</h3>
+            <p>Cuando haya Funkos marcados como novedad, aparecerán aquí.</p>
+            <a asp-page="/Catalogo">Ver el catálogo</a>
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @* Estructura foreach: una tarjeta por cada funko destacado.
+               La tarjeta es un parcial: el mismo HTML en portada, catálogo y categorías. *@
+            @foreach (var funko in Model.Destacados)
+            {
+                <partial name="_TarjetaFunko" model="funko" />
+            }
+        </div>
+        <div class="pagination">
+            <a asp-page="/Catalogo">Ver el catálogo completo →</a>
+        </div>
+    }
+</section>

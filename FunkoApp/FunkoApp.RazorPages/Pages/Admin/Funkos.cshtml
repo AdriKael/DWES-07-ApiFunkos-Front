@@ -1,0 +1,149 @@
+@page
+@model FunkosModel
+@{
+    ViewData["Title"] = "Administrar Funkos";
+    var editando = Model.Alta.EsEdicion;
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">PANEL PRIVADO · ADMINISTRADOR</span>
+            <h2>Gestionar <em>Funkos</em></h2>
+            <p class="admin-intro">Crea nuevas figuras, modifica sus datos o elimina elementos del catálogo.</p>
+        </div>
+        <span class="result-count">@Model.Funkos.Count Funkos</span>
+    </div>
+
+    @if (TempData["Success"] is string success) {
+        <div class="alert success-alert">@success</div>
+    }
+    @if (TempData["Error"] is string tempError) {
+        <div class="alert">@tempError</div>
+    }
+
+    <div class="admin-form-card">
+        <div class="admin-form-heading">
+            <div>
+                <span class="eyebrow">@(editando ? "MODIFICAR ELEMENTO" : "NUEVO ELEMENTO")</span>
+                <h3>@Model.Alta.Titulo</h3>
+            </div>
+            @if (editando) {
+                <a class="back-link" asp-page="/Admin/Funkos">Cancelar edición</a>
+            }
+        </div>
+
+        @* El formulario enlaza el objeto completo AltaViewModel bajo el prefijo "Alta.":
+           los campos son Alta.Nombre, Alta.Categoria, Alta.Etiquetas[i]... *@
+        @* El enctype es obligatorio: sin él el fichero viaja vacío y el Tag Helper del
+           form no lo pone solo. *@
+        <form method="post" asp-page-handler="Save" enctype="multipart/form-data" class="admin-form">
+            <input type="hidden" asp-for="Alta.Id"/>
+            @* El campo oculto trae la ruta de la imagen actual en la edición: si no se sube
+               ninguna nueva, ToEntity conserva esta ruta en vez de dejarla vacía. *@
+            <input type="hidden" asp-for="Alta.Imagen"/>
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+            <label asp-for="Alta.Nombre">Nombre del Funko
+                <input asp-for="Alta.Nombre" placeholder="Ej. Funko Pop! Batman"/>
+                <span asp-validation-for="Alta.Nombre" class="validation"></span>
+            </label>
+
+            <div class="admin-form-grid">
+                <label asp-for="Alta.Categoria">Categoría
+                    <select asp-for="Alta.Categoria">
+                        @foreach (var categoria in Model.Alta.Categorias) {
+                            <option value="@categoria">@categoria</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Alta.Categoria" class="validation"></span>
+                </label>
+                <label asp-for="Alta.Anio">Año de edición
+                    <input asp-for="Alta.Anio" type="number" min="2000" max="2030"/>
+                    <span asp-validation-for="Alta.Anio" class="validation"></span>
+                </label>
+            </div>
+
+            <div class="admin-form-grid">
+                <label asp-for="Alta.PrecioReferencia">Precio de referencia (€)
+                    <input asp-for="Alta.PrecioReferencia" type="number" min="0.01" step="0.01"/>
+                    <span asp-validation-for="Alta.PrecioReferencia" class="validation"></span>
+                </label>
+                <label asp-for="Alta.EsNovedad" class="casilla">
+                    <input asp-for="Alta.EsNovedad"/> Marcar como novedad
+                </label>
+            </div>
+
+            @* Colección de etiquetas con casillas: varias casillas con el mismo name
+               (Alta.Etiquetas) enlazan la lista completa del ViewModel. *@
+            <fieldset class="admin-form-grid">
+                <legend>Etiquetas</legend>
+                @foreach (var etiqueta in Model.Alta.EtiquetasDisponibles) {
+                    if (Model.Alta.Etiquetas.Contains(etiqueta)) {
+                        <label class="casilla"><input type="checkbox" name="Alta.Etiquetas" value="@etiqueta" checked="checked"/> @etiqueta</label>
+                    }
+                    else {
+                        <label class="casilla"><input type="checkbox" name="Alta.Etiquetas" value="@etiqueta"/> @etiqueta</label>
+                    }
+                }
+            </fieldset>
+
+            @* La imagen es opcional: el servicio de almacenamiento valida tipo, tamaño y firma
+               y decide el nombre del fichero. *@
+            <label asp-for="Alta.ImagenFile">Imagen @(editando ? "(opcional, solo si quieres cambiarla)" : "(opcional)")
+                <input asp-for="Alta.ImagenFile" type="file" accept=".jpg,.jpeg,.png,.gif"/>
+                <span class="field-help">Formatos admitidos: JPG, PNG o GIF. Tamaño máximo: 5 MB.</span>
+                <span asp-validation-for="Alta.ImagenFile" class="validation"></span>
+            </label>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Alta.Imagen)) {
+                <div class="current-image">
+                    <span>Imagen actual</span>
+                    <img src="@Model.Alta.Imagen" alt="Imagen actual"
+                         onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
+                    <a asp-page="/Funkos/Descargar" asp-route-ruta="@Model.Alta.Imagen">Descargar</a>
+                </div>
+            }
+
+            <button type="submit"
+                    class="primary-button">@(editando ? "Guardar cambios" : "Crear Funko") <span>→</span></button>
+        </form>
+    </div>
+
+    <div class="admin-list-heading">
+        <div><span class="eyebrow">CATÁLOGO</span>
+            <h3>Funkos registrados</h3></div>
+        <a asp-page="/Catalogo" class="back-link">Volver al catálogo</a>
+    </div>
+
+    @if (Model.Funkos.Count == 0) {
+        <div class="empty-state"><h3>No hay Funkos registrados</h3>
+            <p>Cuando añadas uno, aparecerá aquí.</p></div>
+    }
+    else {
+        <div class="admin-list">
+            @foreach (var funko in Model.Funkos) {
+                <article class="admin-item">
+                    <img src="@funko.Imagen" alt="@funko.Nombre"
+                         onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
+                    <div class="admin-item-info">
+                        <strong>@funko.Nombre</strong>
+                        <span>#@funko.Id.ToString("D3") · @funko.PrecioReferencia.ToString("C") · @funko.Categoria · @(funko.Activo ? "Activo" : "Baja")</span>
+                    </div>
+                    <div class="admin-item-actions">
+                        <a class="secondary-button" asp-page="/Admin/Funkos" asp-route-editar="@funko.Id">Editar</a>
+                        <form method="post" asp-page-handler="Delete"
+                              onsubmit="return confirm('¿Seguro que quieres eliminar este Funko?');">
+                            <input type="hidden" name="DeleteId" value="@funko.Id"/>
+                            <button type="submit" class="danger-button">Eliminar</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@* Validación en el cliente; el servidor vuelve a validar igual con JavaScript desactivado. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

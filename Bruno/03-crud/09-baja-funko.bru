@@ -1,0 +1,25 @@
+meta {
+  name: Baja del funko
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{base_url}}/Admin/Funkos?handler=Delete
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_gestion}}
+  DeleteId: {{id_funko}}
+}
+
+tests {
+  test("La baja cierra con PRG (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

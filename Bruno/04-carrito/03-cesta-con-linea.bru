@@ -1,0 +1,23 @@
+meta {
+  name: La cesta tiene la línea añadida
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/Carrito
+}
+
+tests {
+  test("La cesta responde 200", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("La cesta muestra la línea con una unidad", () => {
+    expect(res.getBody()).to.include("1 ud.");
+  });
+}
+
+settings {
+  followRedirects: false
+}

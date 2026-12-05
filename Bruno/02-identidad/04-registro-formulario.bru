@@ -1,0 +1,26 @@
+meta {
+  name: Formulario de alta de cuenta
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/Account/Registro
+}
+
+tests {
+  test("El formulario de alta responde 200", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Se guarda el token del formulario de alta", () => {
+    const html = res.getBody();
+    const coincidencia = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/);
+    expect(coincidencia).to.not.be.null;
+    bru.setVar("token_registro", coincidencia[1]);
+  });
+}
+
+settings {
+  followRedirects: false
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Formulario de acceso
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/Account/Login
+}
+
+tests {
+  test("El formulario de acceso responde 200", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Se guarda el token del formulario de acceso", () => {
+    const html = res.getBody();
+    const coincidencia = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/);
+    expect(coincidencia).to.not.be.null;
+    bru.setVar("token_acceso", coincidencia[1]);
+  });
+}
+
+settings {
+  followRedirects: false
+}

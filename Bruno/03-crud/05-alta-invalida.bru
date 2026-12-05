@@ -1,0 +1,33 @@
+meta {
+  name: Alta con un formulario inválido
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/Admin/Funkos?handler=Save
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_gestion}}
+  Alta.Id: 0
+  Alta.Nombre:
+  Alta.Categoria: Marvel
+  Alta.Anio: 2024
+  Alta.PrecioReferencia: 19.99
+}
+
+tests {
+  test("Un formulario inválido vuelve a la vista (200)", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("El aviso de validación nombra el campo que falta", () => {
+    expect(res.getBody()).to.include("El nombre es obligatorio");
+  });
+}
+
+settings {
+  followRedirects: false
+}

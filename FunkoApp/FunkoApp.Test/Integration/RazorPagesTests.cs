@@ -89,9 +89,32 @@ public class RazorPagesTests
     }
 
     [Test]
+    public async Task Carrito_AnadirSinIdentidad_RedirigeAlAcceso()
+    {
+        // Arrange: un cliente nuevo, sin identidad, y el token de una tarjeta.
+        using var anonimo = AyudanteHttp.CrearCliente(_fabrica);
+        var catalogo = await anonimo.GetAsync("/Catalogo");
+        var token = AyudanteHttp.ExtraerToken(await catalogo.Content.ReadAsStringAsync());
+
+        // Act
+        var respuesta = await anonimo.PostAsync("/Carrito?handler=Anadir", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = token,
+                ["id"] = "3"
+            }));
+
+        // Assert: comprar es de quien se ha identificado; el botón lo ve todo el
+        // mundo, pero sin identidad la petición aterriza en el acceso.
+        respuesta.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        respuesta.Headers.Location!.ToString().Should().Contain("/Account/Login");
+    }
+
+    [Test]
     public async Task Carrito_AnadirALaCesta_ApareceLaLinea()
     {
-        // Arrange: el token del catálogo, como lo tomaría el formulario de la tarjeta.
+        // Arrange: comprar exige identidad, así que primero se entra con el admin.
+        await AyudanteHttp.IniciarSesionAdminAsync(_cliente);
         var catalogo = await _cliente.GetAsync("/Catalogo");
         var token = AyudanteHttp.ExtraerToken(await catalogo.Content.ReadAsStringAsync());
 

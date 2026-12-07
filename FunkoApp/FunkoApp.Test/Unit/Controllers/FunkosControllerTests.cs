@@ -1,10 +1,12 @@
 using FluentAssertions;
 using FunkoApp.Mvc.Controllers;
+using FunkoApp.Mvc.ViewModels;
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Models;
 using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
+using FunkoApp.Shared.Services.Visitas;
 using FunkoApp.Shared.ViewModels;
 using FunkoApp.Test.Fixtures;
 using Microsoft.AspNetCore.Http;
@@ -18,9 +20,10 @@ namespace FunkoApp.Test.Unit.Controllers;
 
 /// <summary>
 /// Tests unitarios de las acciones de gestión de <see cref="FunkosController"/> (visión MVC).
-/// El servicio del catálogo y el de almacenamiento van con Moq: aquí se prueba la lógica
-/// del controlador (qué decide con lo que devuelven sus dependencias) y se comprueba con
-/// Verify que habla con ellas como debe. Patrón AAA en todos los casos.
+/// El servicio del catálogo, el de almacenamiento y el contador de vistas van con Moq:
+/// aquí se prueba la lógica del controlador (qué decide con lo que devuelven sus
+/// dependencias) y se comprueba con Verify que habla con ellas como debe.
+/// Patrón AAA en todos los casos.
 /// </summary>
 [TestFixture]
 [Category("Unit")]
@@ -28,6 +31,7 @@ public class FunkosControllerTests
 {
     private Mock<IFunkoService> _servicio = null!;
     private Mock<IStorageService> _almacenamiento = null!;
+    private Mock<IContadorVistas> _visitas = null!;
     private FunkosController _controlador = null!;
 
     [SetUp]
@@ -35,9 +39,11 @@ public class FunkosControllerTests
     {
         _servicio = new Mock<IFunkoService>();
         _almacenamiento = new Mock<IStorageService>();
+        _visitas = new Mock<IContadorVistas>();
         _controlador = new FunkosController(
             _servicio.Object,
             _almacenamiento.Object,
+            _visitas.Object,
             NullLogger<FunkosController>.Instance);
 
         // TempData de verdad, con un proveedor en memoria: sin él, los avisos de PRG
@@ -187,6 +193,26 @@ public class FunkosControllerTests
     }
 
     [Test]
+    public async Task Detalle_FunkoExistente_SumaUnaVistaYDevuelveLaFicha()
+    {
+        // Arrange
+        _servicio.Setup(s => s.GetByIdAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(FunkoGuardado(5));
+        _visitas.Setup(v => v.Incrementar(5)).Returns(3);
+
+        // Act
+        var resultado = await _controlador.Detalle(5);
+
+        // Assert
+        var vista = resultado.Should().BeOfType<ViewResult>().Subject;
+        var modelo = vista.Model.Should().BeOfType<FichaViewModel>().Subject;
+        modelo.Vistas.Should().Be(3, "la ficha enseña el total del contador");
+
+        // Verify: servir la ficha suma exactamente una vista de ese funko.
+        _visitas.Verify(v => v.Incrementar(5), Times.Once);
+    }
+
+    [Test]
     public async Task Detalle_FunkoInexistente_DevuelveNotFound()
     {
         // Arrange
@@ -199,6 +225,9 @@ public class FunkosControllerTests
         // Assert
         resultado.Should().BeOfType<NotFoundResult>();
         _servicio.Verify(s => s.GetByIdAsync(99, It.IsAny<CancellationToken>()), Times.Once);
+
+        // Verify: sin ficha no hay vista que contar.
+        _visitas.Verify(v => v.Incrementar(It.IsAny<long>()), Times.Never);
     }
 
     [Test]

@@ -274,3 +274,38 @@ Ojo con el formato: la CLI de Bruno instalada (4.3.0) usa la gramática v2 (`get
 `script:pre-request`, `settings { followRedirects: false }`). Ese último ajuste es el que
 permite comprobar los **302** del patrón PRG: por defecto Bruno sigue las redirecciones y
 `res.getStatus()` devuelve el 200 final.
+
+## Repaso de clase: identidad, compra, catálogo, Mi zona y contador de vistas
+
+Los cinco puntos remarcados en clase, en las dos visiones y dentro del mismo margen
+(UD03 hasta el apartado 19):
+
+- **1. Autenticación y autorización de usuario y Admin.** Dos niveles: `[Authorize]`
+  (cualquier cuenta identificada, que es quien puede comprar) y
+  `[Authorize(Roles = UserSeeder.RolAdmin)]` (la gestión del catálogo). El servidor
+  vuelve a comprobarlo en cada acción aunque alguien escriba la URL a mano.
+- **2. Comprar funkos.** El botón «Añadir al carrito» lo ve todo el mundo (tarjetas y
+  ficha), pero sin identidad la petición **redirige al acceso**: en MVC con
+  `[Authorize]` en la acción `Anadir` (19.3.3) y en Razor Pages con la comprobación en
+  el handler, porque allí el `[Authorize]` se aplica a la página entera y la cesta se
+  puede seguir mirando sin identificarse.
+- **3. Catálogo con los botones solo para el Admin.** En el catálogo público aparecen
+  «Nuevo (Añadir un Funko)», «Actualizar» y «Borrar» solo con `User.IsInRole("Admin")`
+  (19.8.10). La vista solo decide qué se pinta: la regla de verdad está en el servidor.
+- **4. Crear cuenta, Acceso, Cerrar sesión y Mi zona.** Los cuatro botones en el menú.
+  `Pages/Account/MiCuenta` y `Views/Cuenta/MiCuenta` (el `MiCuenta` de la gestión de
+  cuentas) enseñan el perfil —el correo viene de la claim de la cookie de identidad— y
+  el rol, y cambian la contraseña con `UserManager.ChangePasswordAsync`, que vuelve a
+  aplicar la política de claves. Tras el cambio se refresca la identidad con
+  `SignInManager.RefreshSignInAsync`.
+- **5. Contador de vistas por funko.** El contador es un dato **de todos** (punto 17.5.1:
+  «el recuento de reproducciones de un vídeo es de todos»), así que vive en el servicio
+  `ContadorVistas` registrado como `AddSingleton` (el `ContadorAltas` del reto 17.9).
+  La ficha de cada funko —su plantilla— suma una vista al mostrarse y enseña el total.
+
+Comprobado en las dos visiones: el anónimo no ve los botones de gestión y su compra
+accede en el **302** del login; el admin ve los tres botones y entra en Mi zona; la
+ficha pasa de «1 vistas» a «2 vistas»; el cambio de contraseña rechaza las claves que
+no coinciden y la clave vieja deja de servir. La batería: **85/85 tests** (el back,
+`FunkoApp.Shared`, mantiene su **97,8%** de cobertura) y **41 peticiones E2E / 63
+aserciones** con Bruno.

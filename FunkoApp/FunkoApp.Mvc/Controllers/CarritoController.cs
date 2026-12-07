@@ -1,6 +1,7 @@
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Cart;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FunkoApp.Mvc.Controllers;
@@ -25,12 +26,15 @@ public class CarritoController(
 
     /// <summary>
     /// Añade un funko a la cesta; si ya estaba, sube la cantidad de su línea.
+    /// Comprar es de quien se ha identificado: el botón lo ve todo el mundo, pero
+    /// sin identidad el [Authorize] manda al visitante al acceso (apartado 19).
     /// </summary>
     /// <param name="id">Identificador del funko.</param>
     /// <param name="ct">Token de cancelación.</param>
     /// <returns>Redirección a la cesta con el aviso en TempData.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize]
     public async Task<IActionResult> Anadir(long id, CancellationToken ct = default)
     {
         var funko = await servicio.GetByIdAsync(id, ct);

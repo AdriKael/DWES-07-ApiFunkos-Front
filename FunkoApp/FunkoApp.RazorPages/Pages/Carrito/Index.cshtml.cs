@@ -31,12 +31,22 @@ public sealed class IndexModel(
 
     /// <summary>
     /// Añade un funko a la cesta; si ya estaba, sube la cantidad de su línea.
+    /// Comprar es de quien se ha identificado: el botón lo ve todo el mundo, pero
+    /// sin identidad este handler redirige al acceso en lugar de añadir nada.
+    /// La comprobación vive aquí y no en un atributo porque, en Razor Pages, el
+    /// [Authorize] se aplica a la página entera (así lo prescribe el apartado 19) y
+    /// la cesta se puede seguir mirando sin identificarse.
     /// </summary>
     /// <param name="id">Identificador del funko.</param>
     /// <param name="ct">Token de cancelación.</param>
-    /// <returns>Redirección a la cesta con el aviso en TempData.</returns>
+    /// <returns>Redirección a la cesta con el aviso en TempData, o al acceso.</returns>
     public async Task<IActionResult> OnPostAnadirAsync(long id, CancellationToken ct = default)
     {
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
         var funko = await servicio.GetByIdAsync(id, ct);
 
         if (funko is null)

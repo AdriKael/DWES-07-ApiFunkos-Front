@@ -38,5 +38,17 @@
                 <button type="submit" class="secondary-button">Añadir al carrito</button>
             </form>
         </div>
+        @* Gestión del funko: crear, actualizar y borrar es cosa del Admin. La vista
+           solo decide qué se pinta: la regla de verdad está en el controlador, que
+           vuelve a comprobar el rol aunque alguien escriba la URL a mano. *@
+        @if (User.IsInRole(UserSeeder.RolAdmin)) {
+            <div class="admin-item-actions">
+                <a class="secondary-button" asp-controller="Funkos" asp-action="Editar" asp-route-id="@Model.Id">Actualizar</a>
+                <form method="post" asp-controller="Funkos" asp-action="Baja" asp-route-id="@Model.Id"
+                      onsubmit="return confirm('¿Seguro que quieres dar de baja este Funko?');">
+                    <button type="submit" class="danger-button">Borrar</button>
+                </form>
+            </div>
+        }
     </div>
 </article>

@@ -25,6 +25,12 @@
         <div><span class="eyebrow">CATÁLOGO · VISIÓN MVC</span>
             <h2>El catálogo <em>Funko</em></h2></div>
         <span class="result-count">@Model.Total artículos · Visita nº @ViewData["Visitas"]</span>
+        @* Los botones de gestión solo se pintan para el Admin. La vista solo decide
+           qué se pinta: la regla de verdad está en el controlador, que vuelve a
+           comprobar el rol en Alta, Editar y Baja aunque alguien escriba la URL. *@
+        @if (User.IsInRole(UserSeeder.RolAdmin)) {
+            <a class="primary-button" asp-action="Alta">Nuevo (Añadir un Funko) <span>→</span></a>
+        }
     </div>
 
     @* El selector de vista: cambiarlo escribe la cookie de preferencias y redirige. *@

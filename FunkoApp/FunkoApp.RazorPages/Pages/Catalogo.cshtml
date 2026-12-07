@@ -8,6 +8,12 @@
         <div><span class="eyebrow">DESCUBRE Y COLECCIONA</span>
             <h2>El catálogo <em>Funko</em></h2></div>
         <span class="result-count">@Model.TotalResultados artículos</span>
+        @* Los botones de gestión solo se pintan para el Admin. La vista solo decide
+           qué se pinta: la regla de verdad está en el servidor, que vuelve a
+           comprobar el rol en /Admin/Funkos aunque alguien escriba la URL a mano. *@
+        @if (User.IsInRole(UserSeeder.RolAdmin)) {
+            <a class="primary-button" asp-page="/Admin/Funkos">Nuevo (Añadir un Funko) <span>→</span></a>
+        }
     </div>
     <form method="get" class="filters">
         <label class="search-box">

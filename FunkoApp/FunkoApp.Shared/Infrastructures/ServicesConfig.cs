@@ -1,6 +1,7 @@
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Cart;
 using FunkoApp.Shared.Services.Storage;
+using FunkoApp.Shared.Services.Visitas;
 
 namespace FunkoApp.Shared.Infrastructures;
 
@@ -19,6 +20,10 @@ public static class ServicesConfig
         services.AddScoped<IFunkoService, FunkoService>();
         services.AddScoped<IStorageService, StorageService>();
         services.AddScoped<ICartService, CartService>();
+
+        // El contador de vistas es un dato compartido de toda la aplicación (punto 17.5.1):
+        // una sola instancia, la misma para todas las peticiones.
+        services.AddSingleton<IContadorVistas, ContadorVistas>();
         return services;
     }
 }

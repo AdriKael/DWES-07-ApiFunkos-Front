@@ -8,7 +8,8 @@ namespace FunkoApp.Mvc.ViewModels;
 /// igual que la tarjeta del listado con su función local.
 /// </summary>
 /// <param name="Funko">Funko cuya ficha se pinta.</param>
-public record FichaViewModel(FunkoDto Funko)
+/// <param name="Vistas">Vistas acumuladas del funko, contando esta.</param>
+public record FichaViewModel(FunkoDto Funko, int Vistas)
 {
     /// <summary>Tipo de IVA general aplicado al precio de referencia.</summary>
     private const decimal Iva = 0.21m;

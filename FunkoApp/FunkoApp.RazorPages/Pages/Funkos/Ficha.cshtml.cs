@@ -1,5 +1,6 @@
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Services;
+using FunkoApp.Shared.Services.Visitas;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -11,10 +12,16 @@ namespace FunkoApp.RazorPages.Pages.Funkos;
 /// 404 si el funko no existe o está dado de baja.
 /// La ruta que tenía la acción con atributo ([HttpGet("funkos/{id:int}")]) se
 /// declara aquí con @page "~/funkos/{id:int}".
+/// Es también la plantilla donde ver cada funko: cada visita suma una vista en el
+/// contador compartido (punto 17.5.1) y la página enseña el total.
 /// </summary>
 /// <param name="servicio">Servicio del catálogo.</param>
+/// <param name="visitas">Contador de vistas compartido por todos los visitantes.</param>
 /// <param name="logger">Logger de la página.</param>
-public sealed class FichaModel(IFunkoService servicio, ILogger<FichaModel> logger) : PageModel
+public sealed class FichaModel(
+    IFunkoService servicio,
+    IContadorVistas visitas,
+    ILogger<FichaModel> logger) : PageModel
 {
     /// <summary>
     /// Funko cuya ficha se pinta. Se rellena en el handler: si no hay funko,
@@ -24,6 +31,9 @@ public sealed class FichaModel(IFunkoService servicio, ILogger<FichaModel> logge
 
     /// <summary>Precio de referencia con IVA, ya formateado para la vista.</summary>
     public string PrecioConIva => (Funko.PrecioReferencia * 1.21m).ToString("C");
+
+    /// <summary>Vistas acumuladas del funko, contando esta.</summary>
+    public int Vistas { get; private set; }
 
     /// <summary>
     /// Handler que responde al GET de la página. El nombre OnGetAsync no se elige:
@@ -44,7 +54,9 @@ public sealed class FichaModel(IFunkoService servicio, ILogger<FichaModel> logge
             return NotFound();
         }
 
-        logger.LogInformation("Ficha servida del funko {Id}", id);
+        // Ver la ficha es una vista de verdad: se suma al contador de todos.
+        Vistas = visitas.Incrementar(id);
+        logger.LogInformation("Ficha servida del funko {Id} ({Vistas} vistas)", id, Vistas);
         Funko = funko;
         return Page();
     }

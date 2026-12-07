@@ -4,6 +4,7 @@ using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Extensions;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
+using FunkoApp.Shared.Services.Visitas;
 using FunkoApp.Shared.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
@@ -20,10 +21,12 @@ namespace FunkoApp.Mvc.Controllers;
 /// </summary>
 /// <param name="servicio">Servicio del catálogo.</param>
 /// <param name="almacenamiento">Servicio de almacenamiento de imágenes.</param>
+/// <param name="visitas">Contador de vistas compartido por todos los visitantes.</param>
 /// <param name="logger">Logger del controlador.</param>
 public class FunkosController(
     IFunkoService servicio,
     IStorageService almacenamiento,
+    IContadorVistas visitas,
     ILogger<FunkosController> logger) : Controller
 {
     /// <summary>
@@ -74,6 +77,7 @@ public class FunkosController(
     /// Lleva su propia plantilla de ruta con atributo, que es el equivalente en MVC
     /// a la línea @page "{id:int}" de Razor Pages: el ":int" obliga al identificador
     /// a ser numérico y cualquier otro texto ni siquiera llega a la acción.
+    /// Cada ficha servida es una vista del funko y suma uno al contador compartido.
     /// </summary>
     /// <param name="id">Identificador que viene en la ruta.</param>
     /// <param name="ct">Token de cancelación de la petición.</param>
@@ -90,7 +94,7 @@ public class FunkosController(
             return NotFound();
         }
 
-        return View(new FichaViewModel(funko));
+        return View(new FichaViewModel(funko, visitas.Incrementar(id)));
     }
 
     /// <summary>

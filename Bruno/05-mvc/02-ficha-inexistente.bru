@@ -1,0 +1,19 @@
+meta {
+  name: Ficha inexistente en la visión MVC
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url_mvc}}/funkos/9999
+}
+
+tests {
+  test("Un funko que no existe responde 404", () => {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+settings {
+  followRedirects: false
+}

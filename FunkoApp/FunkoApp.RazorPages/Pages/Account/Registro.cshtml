@@ -1,0 +1,47 @@
+@* ============================================================================
+   Registro.cshtml - el alta de cuentas de la tienda (visión Razor Pages)
+   Correo y clave, con Identity. Una clave floja la rechaza la política de claves
+   y sus avisos vuelven al formulario.
+   ============================================================================
+*@
+@page
+@model RegistroModel
+@{
+    ViewData["Title"] = "Alta de cuenta";
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">ALTA</span>
+            <h2>Crea tu <em>cuenta</em></h2></div>
+    </div>
+
+    <div class="admin-form-card">
+        <form method="post" class="admin-form">
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+            <label asp-for="Email">Correo electrónico
+                <input asp-for="Email" type="email" autocomplete="username" placeholder="tu@correo.es"/>
+                <span asp-validation-for="Email" class="validation"></span>
+            </label>
+
+            <div class="admin-form-grid">
+                <label asp-for="Password">Contraseña
+                    <input asp-for="Password" autocomplete="new-password" placeholder="8+ caracteres, mayúscula, dígito y símbolo"/>
+                    <span asp-validation-for="Password" class="validation"></span>
+                </label>
+                <label asp-for="Password2">Repite la contraseña
+                    <input asp-for="Password2" autocomplete="new-password"/>
+                    <span asp-validation-for="Password2" class="validation"></span>
+                </label>
+            </div>
+
+            <button type="submit" class="primary-button">Crear cuenta <span>→</span></button>
+        </form>
+    </div>
+
+    <div class="admin-list-heading">
+        <div><span class="eyebrow">¿YA TIENES CUENTA?</span>
+            <h3>Acceso</h3></div>
+        <a class="secondary-button" asp-page="/Account/Login">Entrar</a>
+    </div>
+</section>

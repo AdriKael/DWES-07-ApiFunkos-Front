@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>@ViewData["Title"] - FunkoVerse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" asp-page="/Index"><span class="brand-mark">F</span><span>FUNKO<span
+                class="brand-light">VERSE</span></span></a>
+    <nav>
+        <a asp-page="/Catalogo">Catálogo</a>
+        <a asp-page="/Categorias">Categorías</a>
+        <a asp-page="/AcercaDe">Acerca de</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-page="/Admin/Funkos">Administrar</a>
+        }
+    </nav>
+    <div class="topbar-actions">
+        @* Componente de vista: el resumen del carrito se recalcula en cada petición. *@
+        <vc:resumen-carrito />
+        @if (User.Identity?.IsAuthenticated == true) {
+            <span class="login-link">@User.Identity?.Name</span>
+            <a class="login-link" asp-page="/Account/MiCuenta">Mi zona <span>↗</span></a>
+            <a class="login-link" asp-page="/Account/Salir">Cerrar sesión <span>↗</span></a>
+        }
+        else {
+            <a class="login-link" asp-page="/Account/Login">Acceso <span>↗</span></a>
+            <a class="login-link" asp-page="/Account/Registro">Crear cuenta</a>
+        }
+    </div>
+</header>
+<main>@RenderBody()</main>
+<footer><span>FUNKO<span class="brand-light">VERSE</span></span><span>2ºDAW · Desarrollo Web en Entornos Servidor · ApiFunkos</span>
+</footer>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

@@ -1,0 +1,29 @@
+meta {
+  name: Añadir al carrito sin identidad
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/Carrito?handler=Anadir
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_catalogo}}
+  id: 3
+}
+
+tests {
+  test("Sin identidad, comprar redirige al acceso (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+
+  test("La redirección lleva al formulario de acceso", () => {
+    expect(res.getHeader("location")).to.include("/Account/Login");
+  });
+}
+
+settings {
+  followRedirects: false
+}

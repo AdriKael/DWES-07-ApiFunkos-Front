@@ -1,0 +1,75 @@
+@* ============================================================================
+   MiCuenta.cshtml - MI ZONA de la tienda (visión Razor Pages)
+   El perfil de quien se ha identificado (el correo de la cookie de identidad y su
+   rol) y el formulario para cambiar la contraseña. La página entera está protegida:
+   sin identidad, el [Authorize] del PageModel redirige al acceso.
+   ============================================================================
+*@
+@page
+@model MiCuentaModel
+@{
+    ViewData["Title"] = "Mi zona";
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">MI ZONA</span>
+            <h2>Mi <em>zona</em></h2>
+            <p class="admin-intro">Tu perfil de usuario y tu contraseña.</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success) {
+        <div class="alert success-alert">@success</div>
+    }
+    @if (ViewData["Error"] is string error) {
+        <div class="alert">@error</div>
+    }
+
+    @* El perfil: el correo no se guarda en la vista, lo trae la cookie de identidad. *@
+    <div class="admin-form-card">
+        <div class="admin-form-heading">
+            <div>
+                <span class="eyebrow">PERFIL</span>
+                <h3>Tu perfil</h3>
+            </div>
+        </div>
+        <p><strong>@Model.Correo</strong></p>
+        <p class="field-help">Rol: @(Model.EsAdmin ? "Administrador" : "Usuario")</p>
+    </div>
+
+    @* Cambiar la contraseña: Identity vuelve a aplicar su política de claves. *@
+    <div class="admin-form-card">
+        <div class="admin-form-heading">
+            <div>
+                <span class="eyebrow">SEGURIDAD</span>
+                <h3>Cambiar la contraseña</h3>
+            </div>
+        </div>
+        <form method="post" asp-page-handler="CambiarClave" class="admin-form">
+            <label asp-for="ClaveActual">Contraseña actual
+                <input asp-for="ClaveActual" autocomplete="current-password"/>
+                <span asp-validation-for="ClaveActual" class="validation"></span>
+            </label>
+
+            <div class="admin-form-grid">
+                <label asp-for="ClaveNueva">Contraseña nueva
+                    <input asp-for="ClaveNueva" autocomplete="new-password"/>
+                    <span asp-validation-for="ClaveNueva" class="validation"></span>
+                </label>
+                <label asp-for="ClaveNueva2">Repite la contraseña nueva
+                    <input asp-for="ClaveNueva2" autocomplete="new-password"/>
+                    <span asp-validation-for="ClaveNueva2" class="validation"></span>
+                </label>
+            </div>
+
+            <span class="field-help">8 caracteres como mínimo, con mayúscula, dígito y símbolo.</span>
+            <button type="submit" class="primary-button">Cambiar contraseña <span>→</span></button>
+        </form>
+    </div>
+</section>
+
+@* Validación en el cliente; el servidor vuelve a validar igual con JavaScript desactivado. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

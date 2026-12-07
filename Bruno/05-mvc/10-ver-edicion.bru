@@ -1,0 +1,24 @@
+meta {
+  name: La edición buena es la que se guardó
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{base_url_mvc}}/funkos/{{id_funko_mvc}}
+}
+
+tests {
+  test("La ficha responde 200 con el nombre editado", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include(bru.getVar("nombre_editado_mvc"));
+  });
+
+  test("El intento con el Id manipulado no dejó su nombre", () => {
+    expect(res.getBody()).to.not.include("Funko Truco");
+  });
+}
+
+settings {
+  followRedirects: false
+}

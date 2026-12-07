@@ -1,0 +1,36 @@
+meta {
+  name: Alta de un funko
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/Admin/Funkos?handler=Save
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_gestion}}
+  Alta.Id: 0
+  Alta.Nombre: {{nombre_nuevo}}
+  Alta.Categoria: Marvel
+  Alta.Anio: 2024
+  Alta.PrecioReferencia: 19.99
+  Alta.EsNovedad: true
+  Alta.Etiquetas: oferta
+}
+
+script:pre-request {
+  // Datos del escenario: nombre único para no tocarse con otras ejecuciones.
+  bru.setVar("nombre_nuevo", "Funko E2E " + Date.now());
+}
+
+tests {
+  test("El alta cierra con PRG (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

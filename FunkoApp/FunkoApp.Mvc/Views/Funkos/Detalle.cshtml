@@ -1,0 +1,70 @@
+@* ============================================================================
+   Detalle.cshtml - la ficha de un funko (visión MVC)
+   La vista pinta el FichaViewModel que prepara FunkosController.Detalle. El
+   precio con IVA viene calculado del ViewModel; la vista solo lo pinta.
+   ============================================================================
+*@
+@model FichaViewModel
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+<section class="catalog-section page-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">FICHA DEL FUNKO</span>
+            <h2>@Model.Funko.Nombre</h2></div>
+        <span class="result-count">#@Model.Funko.Id.ToString("D3")</span>
+    </div>
+
+    <article class="product-card">
+        <div class="product-image">
+            <span class="product-tag">@Model.Funko.Categoria</span>
+            @* Tag Helper propio: pinta el sello de "nuevo" solo si el funko es novedad. *@
+            <sello-nuevo es-novedad="@Model.Funko.EsNovedad" />
+            <img src="@Model.Funko.Imagen" alt="@Model.Funko.Nombre"
+                 onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
+        </div>
+        <div class="product-info">
+            <div class="product-title-row"><h3>@Model.Funko.Nombre</h3>
+                <span class="product-id">Año @Model.Funko.Anio</span></div>
+            @if (Model.Funko.Etiquetas.Count > 0)
+            {
+                <p>@string.Join(" · ", Model.Funko.Etiquetas)</p>
+            }
+            <div class="product-bottom">
+                <span>Precio con IVA</span>
+                <strong>@Model.PrecioConIva</strong>
+            </div>
+            @* Las vistas del funko: un dato de todos, que suma cada ficha servida. *@
+            <p class="field-help">@Model.Vistas vistas</p>
+        </div>
+    </article>
+
+    <div class="pagination">
+        <a asp-action="Index">← Volver al catálogo</a>
+        @if (!string.IsNullOrWhiteSpace(Model.Funko.Imagen))
+        {
+            <a asp-action="Descargar" asp-route-ruta="@Model.Funko.Imagen">Descargar imagen</a>
+        }
+    </div>
+
+    @* Añadir a la cesta: POST con PRG y el aviso "funko añadido" en TempData. *@
+    <div class="admin-list-heading">
+        <div><span class="eyebrow">TU CESTA</span>
+            <h3>¿Te lo llevas?</h3></div>
+    </div>
+    <form method="post" asp-controller="Carrito" asp-action="Anadir">
+        <input type="hidden" name="id" value="@Model.Funko.Id"/>
+        <button type="submit" class="primary-button">Añadir al carrito <span>→</span></button>
+    </form>
+    <div class="admin-list-heading">
+        <div><span class="eyebrow">GESTIÓN</span>
+            <h3>Editar o dar de baja</h3></div>
+    </div>
+    <div class="admin-item-actions">
+        <a class="secondary-button" asp-action="Editar" asp-route-id="@Model.Funko.Id">Editar Funko</a>
+        <form method="post" asp-action="Baja" asp-route-id="@Model.Funko.Id"
+              onsubmit="return confirm('¿Seguro que quieres dar de baja este Funko?');">
+            <button type="submit" class="danger-button">Dar de baja</button>
+        </form>
+    </div>
+</section>

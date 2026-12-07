@@ -1,0 +1,27 @@
+meta {
+  name: La edición se ha guardado
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/Admin/Funkos
+}
+
+tests {
+  test("El panel muestra el nombre editado", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include(bru.getVar("nombre_editado"));
+  });
+
+  test("La fila del funko enseña los datos nuevos de la edición", () => {
+    const html = res.getBody();
+    const fila = html.slice(html.indexOf(bru.getVar("nombre_editado")));
+    expect(fila).to.include("Cine");
+    expect(fila).to.include("Activo");
+  });
+}
+
+settings {
+  followRedirects: false
+}

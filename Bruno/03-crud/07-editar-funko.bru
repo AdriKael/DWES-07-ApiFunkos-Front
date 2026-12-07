@@ -1,0 +1,37 @@
+meta {
+  name: Edición del funko
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{base_url}}/Admin/Funkos?handler=Save
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_gestion}}
+  Alta.Id: {{id_funko}}
+  Alta.Nombre: {{nombre_editado}}
+  Alta.Categoria: Cine
+  Alta.Anio: 2025
+  Alta.PrecioReferencia: 21.50
+  Alta.EsNovedad: true
+  Alta.Etiquetas: oferta
+  Alta.Imagen: /images/funko-sin-imagen.svg
+}
+
+script:pre-request {
+  // Datos del escenario: el nombre nuevo para comprobar que la edición se guarda.
+  bru.setVar("nombre_editado", bru.getVar("nombre_nuevo") + " Editado");
+}
+
+tests {
+  test("La edición cierra con PRG (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

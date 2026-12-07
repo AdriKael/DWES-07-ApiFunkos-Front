@@ -1,0 +1,24 @@
+meta {
+  name: Baja del funko (visión MVC)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{base_url_mvc}}/Funkos/Baja/{{id_funko_mvc}}
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_gestion_mvc}}
+}
+
+tests {
+  test("La baja cierra con PRG (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

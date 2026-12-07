@@ -1,0 +1,27 @@
+meta {
+  name: Acceso del admin para la gestión
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/Account/Login
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_acceso_gestion}}
+  Email: {{admin_email}}
+  Password: {{admin_password}}
+  RememberMe: false
+}
+
+tests {
+  test("El acceso del admin redirige al catálogo (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

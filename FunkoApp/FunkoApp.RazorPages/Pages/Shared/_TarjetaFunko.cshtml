@@ -1,0 +1,56 @@
+@* ============================================================================
+   _TarjetaFunko.cshtml - PARCIAL
+   Una vista pequeña y reutilizable que recibe un funko y lo pinta como tarjeta.
+   No tiene URL propia: solo se usa desde otras páginas, con <partial>. Es la
+   forma de no repetir el mismo trozo de HTML en la portada, el catálogo y las
+   categorías.
+   ============================================================================
+*@
+@model FunkoDto
+@{
+    // Tipo de IVA general aplicado al precio de referencia para enseñar el precio final.
+    const decimal iva = 0.21m;
+
+    // Función local (punto 04): la regla del precio con IVA vive con la tarjeta,
+    // para que un cambio de IVA se toque en un solo sitio (punto 05).
+    string PrecioConIva(decimal precioReferencia) => (precioReferencia * (1 + iva)).ToString("C");
+}
+<article class="product-card">
+    <div class="product-image"><span class="product-tag">@Model.Categoria</span>
+        @* Tag Helper propio: pinta el sello de "nuevo" solo si el funko es novedad. *@
+        <sello-nuevo es-novedad="@Model.EsNovedad" />
+        @* Razor escapa el nombre del funko: un script escrito ahí sale como texto. *@
+        <img src="@Model.Imagen" alt="@Model.Nombre" loading="lazy"
+             onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
+    </div>
+    <div class="product-info">
+        <div class="product-title-row"><h3>
+                @* La tarjeta enlaza a la ficha de la página migrada de la tarea 6. *@
+                <a asp-page="/Funkos/Ficha" asp-route-id="@Model.Id">@Model.Nombre</a>
+            </h3><span
+                class="product-id">#@Model.Id.ToString("D3")</span></div>
+        <div class="product-bottom">
+            @* La función local calcula el precio con IVA; el HTML solo pinta el resultado. *@
+            <strong>@PrecioConIva(Model.PrecioReferencia)</strong>
+            @* Añadir a la cesta desde la propia tarjeta: POST con su token, el mismo
+               formulario que en la ficha. *@
+            <form method="post" asp-page="/Carrito/Index" asp-page-handler="Anadir">
+                <input type="hidden" name="id" value="@Model.Id"/>
+                <button type="submit" class="secondary-button">Añadir al carrito</button>
+            </form>
+        </div>
+        @* Gestión del funko: crear, actualizar y borrar es cosa del Admin. La vista
+           solo decide qué se pinta: la regla de verdad está en el servidor, que
+           vuelve a comprobar el rol en /Admin/Funkos aunque alguien escriba la URL. *@
+        @if (User.IsInRole(UserSeeder.RolAdmin)) {
+            <div class="admin-item-actions">
+                <a class="secondary-button" asp-page="/Admin/Funkos" asp-route-editar="@Model.Id">Actualizar</a>
+                <form method="post" asp-page="/Admin/Funkos" asp-page-handler="Delete"
+                      onsubmit="return confirm('¿Seguro que quieres eliminar este Funko?');">
+                    <input type="hidden" name="DeleteId" value="@Model.Id"/>
+                    <button type="submit" class="danger-button">Borrar</button>
+                </form>
+            </div>
+        }
+    </div>
+</article>

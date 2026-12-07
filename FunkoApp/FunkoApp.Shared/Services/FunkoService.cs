@@ -1,0 +1,144 @@
+using FunkoApp.Shared.Data;
+using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Mappers;
+using FunkoApp.Shared.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace FunkoApp.Shared.Services;
+
+/// <summary>
+/// Implementación del catálogo sobre EF Core en memoria.
+/// Primary constructor: los parámetros ya son los campos, sin repetir el mapeo a mano.
+/// </summary>
+/// <param name="context">Contexto de la base de datos.</param>
+/// <param name="logger">Logger del servicio.</param>
+public class FunkoService(AppDbContext context, ILogger<FunkoService> logger) : IFunkoService
+{
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<FunkoDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        logger.LogDebug("Leyendo el catálogo completo");
+
+        var funkos = await context.Funkos
+            .AsNoTracking()
+            .OrderBy(f => f.Nombre)
+            .ToListAsync(cancellationToken);
+
+        return funkos.ToDtoList();
+    }
+
+    /// <inheritdoc />
+    public async Task<FunkoDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    {
+        logger.LogDebug("Leyendo el funko {Id}", id);
+
+        var funko = await context.Funkos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
+
+        return funko.ToDto();
+    }
+
+    /// <inheritdoc />
+    public async Task<FunkoDto?> CreateAsync(Funko funko, CancellationToken cancellationToken = default)
+    {
+        logger.LogDebug("Creando el funko {Nombre}", funko.Nombre);
+
+        // Comprobación previa: el índice único es la red de seguridad de la base de datos,
+        // pero avisar aquí permite devolver null sin llegar a lanzar la excepción.
+        var yaExiste = await context.Funkos
+            .AnyAsync(f => f.Nombre == funko.Nombre, cancellationToken);
+
+        if (yaExiste)
+        {
+            logger.LogWarning("Ya existe un funko llamado {Nombre}", funko.Nombre);
+            return null;
+        }
+
+        try
+        {
+            context.Funkos.Add(funko);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Caso de dos peticiones simultáneas con el mismo nombre: gana una, la otra recibe null.
+            logger.LogWarning("No se pudo crear {Nombre}: el nombre ya existe en la base de datos", funko.Nombre);
+            context.Entry(funko).State = EntityState.Detached;
+            return null;
+        }
+
+        return funko.ToDto();
+    }
+
+    /// <inheritdoc />
+    public async Task<FunkoDto?> UpdateAsync(long id, Funko funko, CancellationToken cancellationToken = default)
+    {
+        logger.LogDebug("Actualizando el funko {Id}", id);
+
+        var existente = await context.Funkos.FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
+
+        if (existente is null)
+        {
+            return null;
+        }
+
+        // Comprobación previa, la misma que en CreateAsync: el índice único es la red de
+        // seguridad de la base de datos, pero avisar aquí permite devolver null sin llegar
+        // a lanzar la excepción (y con EF Core InMemory, que no hace cumplir los índices
+        // únicos, es la única garantía de no repetir nombre).
+        var yaExiste = await context.Funkos
+            .AnyAsync(f => f.Nombre == funko.Nombre && f.Id != id, cancellationToken);
+
+        if (yaExiste)
+        {
+            logger.LogWarning("Ya existe otro funko llamado {Nombre}", funko.Nombre);
+            return null;
+        }
+
+        // No se cambia el Id: el que manda es el de la URL.
+        // Activo tampoco se toca aquí: lo cambia solo la baja lógica de DeleteAsync.
+        existente.Nombre = funko.Nombre;
+        existente.Categoria = funko.Categoria;
+        existente.Anio = funko.Anio;
+        existente.PrecioReferencia = funko.PrecioReferencia;
+        existente.EsNovedad = funko.EsNovedad;
+        existente.Imagen = funko.Imagen;
+
+        // Las etiquetas se sustituyen enteras: el formulario manda la lista completa.
+        // Se asigna una lista nueva (y no se limpia la vieja) porque EF Core rastrea la
+        // colección original y sólo detecta el cambio si recibe otra instancia.
+        existente.Etiquetas = funko.Etiquetas.ToList();
+
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            logger.LogWarning("No se pudo actualizar {Id}: el nombre {Nombre} ya existe", id, funko.Nombre);
+            return null;
+        }
+
+        return existente.ToDto();
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> DeleteAsync(long id, CancellationToken cancellationToken = default)
+    {
+        logger.LogDebug("Dando de baja el funko {Id}", id);
+
+        var existente = await context.Funkos.FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
+
+        if (existente is null)
+        {
+            return false;
+        }
+
+        // Baja lógica (tarea 5 de la práctica): el funko se conserva en la base de datos
+        // pero deja de estar en el catálogo al quedar marcado como inactivo.
+        existente.Activo = false;
+        await context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+}

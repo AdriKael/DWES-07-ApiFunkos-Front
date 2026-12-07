@@ -1,0 +1,43 @@
+@* ============================================================================
+   Login.cshtml - el acceso a la tienda (visión MVC)
+   Correo y clave, con Identity. El aviso de acceso fallido es un único mensaje
+   para los dos datos: no revela cuál de ellos falló.
+   ============================================================================
+*@
+@{
+    ViewData["Title"] = "Acceso";
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">ACCESO</span>
+            <h2>Entra en la <em>tienda</em></h2></div>
+    </div>
+
+    <div class="admin-form-card">
+        <form method="post" asp-controller="Cuenta" asp-action="Login" class="admin-form">
+            @if (ViewData["Error"] is string error) {
+                <div class="alert">@error</div>
+            }
+
+            <label>Correo electrónico
+                <input name="email" type="email" autocomplete="username" placeholder="admin@funkoverse.es"/>
+            </label>
+
+            <label>Contraseña
+                <input name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"/>
+            </label>
+
+            <label class="casilla">
+                <input name="rememberMe" type="checkbox" value="true"/> Mantener la sesión abierta
+            </label>
+
+            <button type="submit" class="primary-button">Entrar <span>→</span></button>
+        </form>
+    </div>
+
+    <div class="admin-list-heading">
+        <div><span class="eyebrow">¿TODAVÍA NO TIENES CUENTA?</span>
+            <h3>Alta de la tienda</h3></div>
+        <a class="secondary-button" asp-controller="Cuenta" asp-action="Registro">Crear una cuenta</a>
+    </div>
+</section>

@@ -1,0 +1,65 @@
+@* ============================================================================
+   MiCuenta.cshtml - MI ZONA de la tienda (visión MVC)
+   El perfil de quien se ha identificado (el correo de la cookie de identidad y su
+   rol) y el formulario para cambiar la contraseña. La acción está protegida con
+   [Authorize]: sin identidad, el visitante aterriza en el acceso.
+   ============================================================================
+*@
+@{
+    ViewData["Title"] = "Mi zona";
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">MI ZONA</span>
+            <h2>Mi <em>zona</em></h2>
+            <p class="admin-intro">Tu perfil de usuario y tu contraseña.</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success) {
+        <div class="alert success-alert">@success</div>
+    }
+    @if (ViewData["Error"] is string error) {
+        <div class="alert">@error</div>
+    }
+
+    @* El perfil: el correo no se guarda en la vista, lo trae la cookie de identidad. *@
+    <div class="admin-form-card">
+        <div class="admin-form-heading">
+            <div>
+                <span class="eyebrow">PERFIL</span>
+                <h3>Tu perfil</h3>
+            </div>
+        </div>
+        <p><strong>@User.Identity?.Name</strong></p>
+        <p class="field-help">Rol: @(User.IsInRole(UserSeeder.RolAdmin) ? "Administrador" : "Usuario")</p>
+    </div>
+
+    @* Cambiar la contraseña: Identity vuelve a aplicar su política de claves. *@
+    <div class="admin-form-card">
+        <div class="admin-form-heading">
+            <div>
+                <span class="eyebrow">SEGURIDAD</span>
+                <h3>Cambiar la contraseña</h3>
+            </div>
+        </div>
+        <form method="post" asp-controller="Cuenta" asp-action="CambiarClave" class="admin-form">
+            <label>Contraseña actual
+                <input name="claveActual" type="password" autocomplete="current-password"/>
+            </label>
+
+            <div class="admin-form-grid">
+                <label>Contraseña nueva
+                    <input name="claveNueva" type="password" autocomplete="new-password"/>
+                </label>
+                <label>Repite la contraseña nueva
+                    <input name="claveNueva2" type="password" autocomplete="new-password"/>
+                </label>
+            </div>
+
+            <span class="field-help">8 caracteres como mínimo, con mayúscula, dígito y símbolo.</span>
+            <button type="submit" class="primary-button">Cambiar contraseña <span>→</span></button>
+        </form>
+    </div>
+</section>

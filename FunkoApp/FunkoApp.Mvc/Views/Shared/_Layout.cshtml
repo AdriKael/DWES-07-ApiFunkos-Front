@@ -24,11 +24,12 @@
         <vc:resumen-carrito />
         @if (User.Identity?.IsAuthenticated == true) {
             <span class="login-link">@User.Identity?.Name</span>
+            <a class="login-link" asp-controller="Cuenta" asp-action="MiCuenta">Mi zona <span>↗</span></a>
             <a class="login-link" asp-controller="Cuenta" asp-action="Salir">Cerrar sesión <span>↗</span></a>
         }
         else {
             <a class="login-link" asp-controller="Cuenta" asp-action="Login">Acceso <span>↗</span></a>
-            <a class="login-link" asp-controller="Cuenta" asp-action="Registro">Alta</a>
+            <a class="login-link" asp-controller="Cuenta" asp-action="Registro">Crear cuenta</a>
         }
     </div>
 </header>

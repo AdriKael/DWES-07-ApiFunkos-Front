@@ -1,5 +1,6 @@
 using FunkoApp.Shared.Data.Seed;
 using FunkoApp.Shared.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -91,6 +92,68 @@ public class CuentaController(
     {
         await signInManager.SignOutAsync();
         return RedirectToAction("Index", "Funkos");
+    }
+
+    /// <summary>
+    /// Mi zona de la tienda: el perfil de quien se ha identificado (el correo con el
+    /// que entró) y el cambio de contraseña, con Identity. Protegida con [Authorize]:
+    /// sin identidad, el visitante aterriza en el acceso (apartado 19).
+    /// </summary>
+    /// <returns>La vista MiCuenta, o 302 al acceso.</returns>
+    [HttpGet("/Account/MiCuenta")]
+    [Authorize]
+    public async Task<IActionResult> MiCuenta()
+    {
+        var usuario = await usuarios.GetUserAsync(User);
+
+        if (usuario is null)
+        {
+            return RedirectToAction(nameof(Login));
+        }
+
+        return View();
+    }
+
+    /// <summary>
+    /// Cambia la contraseña de la cuenta conectada (patrón PRG).
+    /// La política de claves de Identity vuelve a aplicarse aquí: una clave floja
+    /// llega como error de la cuenta y se pinta en el formulario.
+    /// </summary>
+    /// <param name="claveActual">Contraseña actual, para comprobar que quien cambia es su dueño.</param>
+    /// <param name="claveNueva">Contraseña nueva.</param>
+    /// <param name="claveNueva2">Repeticón de la contraseña nueva.</param>
+    /// <returns>La vista con el error, o 302 a Mi zona con el éxito.</returns>
+    [HttpPost("/Account/CambiarClave")]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarClave(string claveActual, string claveNueva, string claveNueva2)
+    {
+        var usuario = await usuarios.GetUserAsync(User);
+
+        if (usuario is null)
+        {
+            return RedirectToAction(nameof(Login));
+        }
+
+        if (claveNueva != claveNueva2)
+        {
+            ViewData["Error"] = "Las dos claves nuevas no coinciden";
+            return View(nameof(MiCuenta));
+        }
+
+        var resultado = await usuarios.ChangePasswordAsync(usuario, claveActual, claveNueva);
+
+        if (!resultado.Succeeded)
+        {
+            ViewData["Error"] = string.Join(" ", resultado.Errors.Select(e => e.Description));
+            return View(nameof(MiCuenta));
+        }
+
+        // La clave cambió el sello de la cuenta: se refresca la cookie para que la
+        // identidad siga en regla hasta cerrar la sesión.
+        await signInManager.RefreshSignInAsync(usuario);
+        TempData["Success"] = "Contraseña cambiada correctamente.";
+        return RedirectToAction(nameof(MiCuenta));
     }
 
     /// <summary>La página de acceso denegado: aquí aterriza el Forbid de la zona de gestión.</summary>

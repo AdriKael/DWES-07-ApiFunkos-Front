@@ -14,13 +14,6 @@
         <span class="result-count">@Model.Funkos.Count Funkos</span>
     </div>
 
-    @if (TempData["Success"] is string success) {
-        <div class="alert success-alert">@success</div>
-    }
-    @if (TempData["Error"] is string tempError) {
-        <div class="alert">@tempError</div>
-    }
-
     <div class="admin-form-card">
         <div class="admin-form-heading">
             <div>
@@ -101,6 +94,14 @@
                     <img src="@Model.Alta.Imagen" alt="Imagen actual"
                          onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
                     <a asp-page="/Funkos/Descargar" asp-route-ruta="@Model.Alta.Imagen">Descargar</a>
+                    @* No anidar formularios: el botón usa el formulario principal,
+                       pero envía el POST al handler RemoveImage. *@
+                    <input type="hidden" name="imageFunkoId" value="@Model.Alta.Id"/>
+                    <button type="submit" class="danger-button"
+                            formaction="?handler=RemoveImage" formmethod="post"
+                            data-confirm="¿Seguro que quieres eliminar la imagen de este Funko?">
+                        Eliminar imagen
+                    </button>
                 </div>
             }
 
@@ -131,11 +132,31 @@
                     </div>
                     <div class="admin-item-actions">
                         <a class="secondary-button" asp-page="/Admin/Funkos" asp-route-editar="@funko.Id">Editar</a>
-                        <form method="post" asp-page-handler="Delete"
-                              onsubmit="return confirm('¿Seguro que quieres eliminar este Funko?');">
-                            <input type="hidden" name="DeleteId" value="@funko.Id"/>
-                            <button type="submit" class="danger-button">Eliminar</button>
-                        </form>
+                        @if (!string.IsNullOrWhiteSpace(funko.Imagen) &&
+                             !funko.Imagen.EndsWith("funko-sin-imagen.svg", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <form method="post" asp-page-handler="RemoveImage"
+                                  data-confirm="¿Seguro que quieres eliminar la imagen de este Funko?">
+                                <input type="hidden" name="imageFunkoId" value="@funko.Id"/>
+                                <button type="submit" class="danger-button">Eliminar imagen</button>
+                            </form>
+                        }
+                        @if (funko.Activo)
+                        {
+                            <form method="post" asp-page-handler="Delete"
+                                  data-confirm="¿Seguro que quieres dar de baja este Funko?">
+                                <input type="hidden" name="DeleteId" value="@funko.Id"/>
+                                <button type="submit" class="danger-button">Eliminar</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page-handler="Restore"
+                                  data-confirm="¿Quieres recuperar este Funko y volver a activarlo?">
+                                <input type="hidden" name="DeleteId" value="@funko.Id"/>
+                                <button type="submit" class="secondary-button">Recuperar</button>
+                            </form>
+                        }
                     </div>
                 </article>
             }

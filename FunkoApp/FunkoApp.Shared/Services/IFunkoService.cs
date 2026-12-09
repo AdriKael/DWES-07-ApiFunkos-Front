@@ -45,4 +45,10 @@ public interface IFunkoService
     /// <param name="cancellationToken">Token de cancelación.</param>
     /// <returns>true si se dio de baja; false si no existía.</returns>
     Task<bool> DeleteAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>Reactiva un funko dado de baja.</summary>
+    Task<bool> RestoreAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>Valida y descuenta el stock de todas las líneas de una compra.</summary>
+    Task<bool> ComprarAsync(IReadOnlyCollection<LineaCarrito> lineas, CancellationToken cancellationToken = default);
 }

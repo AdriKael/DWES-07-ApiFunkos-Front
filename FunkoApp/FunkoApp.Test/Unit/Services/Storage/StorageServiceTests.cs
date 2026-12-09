@@ -276,4 +276,54 @@ public class StorageServiceTests
         // Assert
         resultado.Should().BeNull();
     }
+    [Test]
+    public void Delete_RutaDelAlmacenYFicheroExistente_EliminaElFicheroYDevuelveTrue()
+    {
+        // Arrange
+        var carpeta = Path.Combine(_wwwroot, "uploads", "funkos");
+        Directory.CreateDirectory(carpeta);
+        var fisica = Path.Combine(carpeta, "batman.png");
+        File.WriteAllBytes(fisica, Png());
+
+        // Act
+        var resultado = _servicio.Delete("/uploads/funkos/batman.png");
+
+        // Assert
+        resultado.Should().BeTrue();
+        File.Exists(fisica).Should().BeFalse();
+        _ambiente.VerifyGet(a => a.WebRootPath, Times.AtLeastOnce);
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    [TestCase("/images/logo.png")]
+    [TestCase("/uploads/funkos/../privado.txt")]
+    [TestCase("/uploads/funkos/subcarpeta/imagen.png")]
+    public void Delete_RutaNoGestionadaOVacia_NoEliminaYDevuelveFalse(string? ruta)
+    {
+        // Arrange
+        var carpeta = Path.Combine(_wwwroot, "uploads", "funkos");
+        Directory.CreateDirectory(carpeta);
+        var protegido = Path.Combine(_wwwroot, "privado.txt");
+        File.WriteAllText(protegido, "no borrar");
+
+        // Act
+        var resultado = _servicio.Delete(ruta);
+
+        // Assert
+        resultado.Should().BeFalse();
+        File.Exists(protegido).Should().BeTrue();
+    }
+
+    [Test]
+    public void Delete_FicheroInexistente_DevuelveFalse()
+    {
+        // Act
+        var resultado = _servicio.Delete("/uploads/funkos/no-existe.png");
+
+        // Assert
+        resultado.Should().BeFalse();
+    }
+
 }

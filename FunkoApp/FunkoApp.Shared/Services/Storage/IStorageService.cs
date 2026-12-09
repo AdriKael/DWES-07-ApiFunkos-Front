@@ -24,4 +24,7 @@ public interface IStorageService
     /// <param name="rutaPublica">Ruta pública (por ejemplo, /uploads/funkos/foto.jpg).</param>
     /// <returns>La ruta física, o null si la ruta escapa de wwwroot o no existe.</returns>
     string? GetPhysicalPath(string? rutaPublica);
+
+    /// <summary>Elimina del disco una imagen gestionada por el almacén.</summary>
+    bool Delete(string? rutaPublica);
 }

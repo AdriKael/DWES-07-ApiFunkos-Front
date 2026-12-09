@@ -82,6 +82,7 @@ public sealed class FunkosModel(
             return Page();
         }
 
+        var imagenAnterior = Alta.Id == 0 ? null : (await servicio.GetByIdAsync(Alta.Id, ct))?.Imagen;
         var funko = Alta.ToEntity();
 
         // La imagen la guarda el servicio de almacenamiento: valida tipo, tamaño y firma
@@ -118,6 +119,10 @@ public sealed class FunkosModel(
         }
 
         var actualizado = await servicio.UpdateAsync(Alta.Id, funko, ct);
+        if (actualizado is not null && !string.IsNullOrWhiteSpace(imagenAnterior) &&
+            imagenAnterior != actualizado.Imagen)
+            await EliminarSiNoEstaAsociadaAsync(imagenAnterior, ct);
+
         TempData[actualizado is null ? "Error" : "Success"] = actualizado is null
             ? "Ya existe otro Funko con ese nombre."
             : "Funko actualizado correctamente.";
@@ -136,6 +141,55 @@ public sealed class FunkosModel(
             ? "Funko eliminado correctamente."
             : "No se ha encontrado el Funko que quieres eliminar.";
         return RedirectToPage();
+    }
+
+    /// <summary>Recupera un funko que estaba dado de baja.</summary>
+    public async Task<IActionResult> OnPostRestoreAsync(CancellationToken ct = default)
+    {
+        var recuperado = await servicio.RestoreAsync(DeleteId, ct);
+        TempData[recuperado ? "Success" : "Error"] = recuperado
+            ? "Funko recuperado correctamente."
+            : "No se ha encontrado el Funko que quieres recuperar.";
+        return RedirectToPage();
+    }
+
+    /// <summary>Desasocia la imagen de un funko y elimina el fichero si ya no lo usa nadie.</summary>
+    public async Task<IActionResult> OnPostRemoveImageAsync(long imageFunkoId, CancellationToken ct = default)
+    {
+        var existente = await servicio.GetByIdAsync(imageFunkoId, ct);
+        if (existente is null)
+        {
+            TempData["Error"] = "No se ha encontrado el Funko.";
+            return RedirectToPage();
+        }
+
+        var imagenAnterior = existente.Imagen;
+        var entidad = new FunkoApp.Shared.Models.Funko
+        {
+            Id = existente.Id, Nombre = existente.Nombre, Categoria = existente.Categoria,
+            Anio = existente.Anio, PrecioReferencia = existente.PrecioReferencia,
+            Imagen = null, Activo = existente.Activo, EsNovedad = existente.EsNovedad,
+            Stock = existente.Stock, Etiquetas = existente.Etiquetas.ToList()
+        };
+
+        var actualizado = await servicio.UpdateAsync(imageFunkoId, entidad, ct);
+        if (actualizado is null)
+        {
+            TempData["Error"] = "No se pudo quitar la imagen.";
+            return RedirectToPage();
+        }
+
+        await EliminarSiNoEstaAsociadaAsync(imagenAnterior, ct);
+        TempData["Success"] = "Imagen eliminada correctamente.";
+        return RedirectToPage();
+    }
+
+    private async Task EliminarSiNoEstaAsociadaAsync(string? ruta, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(ruta)) return;
+        var sigueAsociada = (await servicio.GetAllAsync(ct)).Any(f =>
+            string.Equals(f.Imagen, ruta, StringComparison.OrdinalIgnoreCase));
+        if (!sigueAsociada) almacenamiento.Delete(ruta);
     }
 
     /// <summary>

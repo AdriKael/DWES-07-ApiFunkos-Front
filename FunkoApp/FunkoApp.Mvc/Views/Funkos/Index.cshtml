@@ -13,14 +13,6 @@
 }
 <section class="catalog-section page-section">
     @* El aviso de TempData cruza el redirect del patrón PRG y se borra al leerse. *@
-    @if (TempData["Success"] is string success)
-    {
-        <div class="alert success-alert">@success</div>
-    }
-    @if (TempData["Error"] is string tempError)
-    {
-        <div class="alert">@tempError</div>
-    }
     <div class="section-heading">
         <div><span class="eyebrow">CATÁLOGO · VISIÓN MVC</span>
             <h2>El catálogo <em>Funko</em></h2></div>
@@ -59,7 +51,7 @@
                 <a class="catalogo-lista-fila" asp-action="Detalle" asp-route-id="@funko.Id">
                     <strong>@funko.Nombre</strong>
                     <span>@funko.Categoria · Año @funko.Anio</span>
-                    <span>@funko.PrecioReferencia.ToString("C")</span>
+                    <span>@funko.PrecioFinal.ToString("C") · Stock: @funko.Stock</span>
                 </a>
             }
         </div>

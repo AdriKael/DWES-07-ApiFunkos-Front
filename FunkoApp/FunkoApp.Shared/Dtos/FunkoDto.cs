@@ -30,4 +30,10 @@ public record FunkoDto(
     /// para no romper las construcciones que no tienen etiquetas.
     /// </summary>
     public IReadOnlyList<string> Etiquetas { get; init; } = [];
+
+    /// <summary>Unidades disponibles en el inventario.</summary>
+    public int Stock { get; init; } = 10;
+
+    /// <summary>Precio final mostrado al comprador, con IVA general del 21 % y redondeo a céntimos.</summary>
+    public decimal PrecioFinal => decimal.Round(PrecioReferencia * 1.21m, 2, MidpointRounding.AwayFromZero);
 }

@@ -27,11 +27,13 @@ public static class AuthenticationConfig
             options.Password.RequiredLength = 8;
             options.Password.RequireDigit = true;
             options.Password.RequireUppercase = true;
+            options.Password.RequireLowercase = true;
             options.Password.RequireNonAlphanumeric = true;
 
             // Dos usuarios no pueden compartir correo.
             options.User.RequireUniqueEmail = true;
         })
+        .AddErrorDescriber<SpanishIdentityErrorDescriber>()
         .AddEntityFrameworkStores<AppDbContext>()
         .AddDefaultTokenProviders();
 

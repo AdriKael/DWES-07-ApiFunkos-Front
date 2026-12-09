@@ -8,14 +8,6 @@
    ============================================================================
 *@
 @model FunkoDto
-@{
-    // Tipo de IVA general aplicado al precio de referencia para enseñar el precio final.
-    const decimal iva = 0.21m;
-
-    // Función local (punto 04): la regla del precio con IVA vive con la tarjeta,
-    // para que un cambio de IVA se toque en un solo sitio (punto 05).
-    string PrecioConIva(decimal precioReferencia) => (precioReferencia * (1 + iva)).ToString("C");
-}
 <article class="product-card">
     <div class="product-image"><span class="product-tag">@Model.Categoria</span>
         @* Tag Helper propio: pinta el sello de "nuevo" solo si el funko es novedad. *@
@@ -29,13 +21,13 @@
                 <a asp-action="Detalle" asp-route-id="@Model.Id">@Model.Nombre</a>
             </h3><span class="product-id">#@Model.Id.ToString("D3")</span></div>
         <div class="product-bottom">
-            @* La función local calcula el precio con IVA; el HTML solo pinta el resultado. *@
-            <strong>@PrecioConIva(Model.PrecioReferencia)</strong>
+            @* El precio final se calcula en el DTO para que tarjeta, ficha y carrito coincidan. *@
+            <div class="product-price-stock"><strong>@Model.PrecioFinal.ToString("C")</strong><span class="stock-label @(Model.Stock > 0 ? "stock-ok" : "stock-out")">@(Model.Stock > 0 ? $"Stock: {Model.Stock}" : "Agotado")</span></div>
             @* Añadir a la cesta desde la propia tarjeta: POST con su token, el mismo
                formulario que en la ficha. *@
             <form method="post" asp-controller="Carrito" asp-action="Anadir">
                 <input type="hidden" name="id" value="@Model.Id"/>
-                <button type="submit" class="secondary-button">Añadir al carrito</button>
+                <button type="submit" class="secondary-button" disabled="@(Model.Stock <= 0)">Añadir al carrito</button>
             </form>
         </div>
         @* Gestión del funko: crear, actualizar y borrar es cosa del Admin. La vista
@@ -45,7 +37,7 @@
             <div class="admin-item-actions">
                 <a class="secondary-button" asp-controller="Funkos" asp-action="Editar" asp-route-id="@Model.Id">Actualizar</a>
                 <form method="post" asp-controller="Funkos" asp-action="Baja" asp-route-id="@Model.Id"
-                      onsubmit="return confirm('¿Seguro que quieres dar de baja este Funko?');">
+                      data-confirm="¿Seguro que quieres dar de baja este Funko?">
                     <button type="submit" class="danger-button">Borrar</button>
                 </form>
             </div>

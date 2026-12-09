@@ -11,11 +11,8 @@ namespace FunkoApp.Mvc.ViewModels;
 /// <param name="Vistas">Vistas acumuladas del funko, contando esta.</param>
 public record FichaViewModel(FunkoDto Funko, int Vistas)
 {
-    /// <summary>Tipo de IVA general aplicado al precio de referencia.</summary>
-    private const decimal Iva = 0.21m;
-
-    /// <summary>Precio de referencia con IVA, ya formateado para la vista.</summary>
-    public string PrecioConIva => (Funko.PrecioReferencia * (1 + Iva)).ToString("C");
+    /// <summary>Precio final con IVA, ya formateado para la vista.</summary>
+    public string PrecioConIva => Funko.PrecioFinal.ToString("C");
 
     /// <summary>Título de la ficha.</summary>
     public string Titulo => $"Ficha de {Funko.Nombre}";

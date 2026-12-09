@@ -33,13 +33,14 @@
             <div class="product-bottom">
                 <span>Precio con IVA</span>
                 <strong>@Model.PrecioConIva</strong>
+                <span class="stock-label @(Model.Funko.Stock > 0 ? "stock-ok" : "stock-out")">@(Model.Funko.Stock > 0 ? $"Stock disponible: {Model.Funko.Stock}" : "Agotado")</span>
             </div>
             @* Las vistas del funko: un dato de todos, que suma cada ficha servida. *@
             <p class="field-help">@Model.Vistas vistas</p>
         </div>
     </article>
 
-    <div class="pagination">
+    <div class="page-actions">
         <a asp-action="Index">← Volver al catálogo</a>
         @if (!string.IsNullOrWhiteSpace(Model.Funko.Imagen))
         {
@@ -54,7 +55,7 @@
     </div>
     <form method="post" asp-controller="Carrito" asp-action="Anadir">
         <input type="hidden" name="id" value="@Model.Funko.Id"/>
-        <button type="submit" class="primary-button">Añadir al carrito <span>→</span></button>
+        <button type="submit" class="primary-button" disabled="@(Model.Funko.Stock <= 0)">Añadir al carrito <span>→</span></button>
     </form>
     <div class="admin-list-heading">
         <div><span class="eyebrow">GESTIÓN</span>
@@ -63,7 +64,7 @@
     <div class="admin-item-actions">
         <a class="secondary-button" asp-action="Editar" asp-route-id="@Model.Funko.Id">Editar Funko</a>
         <form method="post" asp-action="Baja" asp-route-id="@Model.Funko.Id"
-              onsubmit="return confirm('¿Seguro que quieres dar de baja este Funko?');">
+              data-confirm="¿Seguro que quieres dar de baja este Funko?">
             <button type="submit" class="danger-button">Dar de baja</button>
         </form>
     </div>

@@ -123,6 +123,40 @@ public class FunkoService(AppDbContext context, ILogger<FunkoService> logger) : 
         return existente.ToDto();
     }
 
+
+    /// <inheritdoc />
+    public async Task<bool> RestoreAsync(long id, CancellationToken cancellationToken = default)
+    {
+        var existente = await context.Funkos.FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
+        if (existente is null) return false;
+        existente.Activo = true;
+        await context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> ComprarAsync(IReadOnlyCollection<LineaCarrito> lineas, CancellationToken cancellationToken = default)
+    {
+        if (lineas.Count == 0 || lineas.Any(l => l.Cantidad <= 0)) return false;
+
+        var ids = lineas.Select(l => l.FunkoId).Distinct().ToList();
+        var funkos = await context.Funkos
+            .Where(f => ids.Contains(f.Id) && f.Activo)
+            .ToListAsync(cancellationToken);
+
+        // Primero se valida todo el pedido: si una sola línea falla, no se descuenta nada.
+        if (funkos.Count != ids.Count || lineas.Any(l =>
+                funkos.First(f => f.Id == l.FunkoId).Stock < l.Cantidad))
+            return false;
+
+        foreach (var linea in lineas)
+            funkos.First(f => f.Id == linea.FunkoId).Stock -= linea.Cantidad;
+
+        await context.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Compra realizada: {Lineas} líneas", lineas.Count);
+        return true;
+    }
+
     /// <inheritdoc />
     public async Task<bool> DeleteAsync(long id, CancellationToken cancellationToken = default)
     {

@@ -47,19 +47,8 @@
                 <a class="catalogo-lista-fila" asp-page="/Funkos/Ficha" asp-route-id="@funko.Id">
                     <strong>@funko.Nombre</strong>
                     <span>@funko.Categoria · Año @funko.Anio</span>
-                    <span>@funko.PrecioReferencia.ToString("C")</span>
+                    <span>@funko.PrecioFinal.ToString("C")</span>
                 </a>
-            }
-        </div>
-        <div class="pagination">
-            @if (Model.Pagina > 1) {
-                <a asp-page="/Catalogo" asp-route-Pagina="@(Model.Pagina - 1)" asp-route-Nombre="@Model.Nombre">←
-                    Anterior</a>
-            }
-            <span>Página @Model.Pagina de @Model.TotalPaginas</span>
-            @if (Model.Pagina < Model.TotalPaginas) {
-                <a asp-page="/Catalogo" asp-route-Pagina="@(Model.Pagina + 1)" asp-route-Nombre="@Model.Nombre">Siguiente
-                    →</a>
             }
         </div>
     }
@@ -67,17 +56,6 @@
         <div class="product-grid">
             @foreach (var funko in Model.Funkos) {
                 <partial name="_TarjetaFunko" model="funko" />
-            }
-        </div>
-        <div class="pagination">
-            @if (Model.Pagina > 1) {
-                <a asp-page="/Catalogo" asp-route-Pagina="@(Model.Pagina - 1)" asp-route-Nombre="@Model.Nombre">←
-                    Anterior</a>
-            }
-            <span>Página @Model.Pagina de @Model.TotalPaginas</span>
-            @if (Model.Pagina < Model.TotalPaginas) {
-                <a asp-page="/Catalogo" asp-route-Pagina="@(Model.Pagina + 1)" asp-route-Nombre="@Model.Nombre">Siguiente
-                    →</a>
             }
         </div>
     }

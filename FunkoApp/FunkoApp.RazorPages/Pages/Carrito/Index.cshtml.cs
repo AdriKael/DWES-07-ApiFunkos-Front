@@ -55,11 +55,45 @@ public sealed class IndexModel(
             return RedirectToPage();
         }
 
-        cart.Anadir(funko);
+        if (!cart.Anadir(funko))
+        {
+            TempData["Error"] = "No hay más unidades disponibles de este Funko.";
+            return RedirectToPage();
+        }
         logger.LogInformation("Funko {Id} añadido al carrito", id);
 
         // El aviso "funko añadido" cruza el redirect en TempData y se borra al leerse.
         TempData["Success"] = "Funko añadido al carrito.";
+        return RedirectToPage();
+    }
+
+
+    public async Task<IActionResult> OnPostAumentarAsync(long id, CancellationToken ct = default)
+    {
+        if (User.Identity?.IsAuthenticated != true) return RedirectToPage("/Account/Login");
+        var funko = await servicio.GetByIdAsync(id, ct);
+        if (funko is null || !cart.Anadir(funko)) TempData["Error"] = "No hay stock suficiente para añadir otra unidad.";
+        return RedirectToPage();
+    }
+
+    public IActionResult OnPostReducirAsync(long id)
+    {
+        cart.Reducir(id);
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostComprarAsync(CancellationToken ct = default)
+    {
+        if (User.Identity?.IsAuthenticated != true) return RedirectToPage("/Account/Login");
+        var lineas = cart.Lineas;
+        if (lineas.Count == 0) { TempData["Error"] = "El carrito está vacío."; return RedirectToPage(); }
+        if (!await servicio.ComprarAsync(lineas, ct))
+        {
+            TempData["Error"] = "No se pudo completar la compra: revisa el stock disponible.";
+            return RedirectToPage();
+        }
+        cart.Vaciar();
+        TempData["Success"] = "Compra realizada correctamente. ¡Gracias!";
         return RedirectToPage();
     }
 

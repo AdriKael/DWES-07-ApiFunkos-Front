@@ -1,0 +1,16 @@
+@using FunkoApp.Shared.Models.Enums
+@model ListadoViewModel
+@{
+    ViewData["Title"] = "Categorías";
+    var categorias = (IReadOnlyList<Categoria>)ViewData["Categorias"]!;
+    var seleccionada = (Categoria?)ViewData["CategoriaSeleccionada"];
+}
+<section class="catalog-section page-section">
+    <div class="section-heading"><div><span class="eyebrow">EXPLORA POR TEMÁTICA</span><h2>Catálogo por <em>categoría</em></h2></div>@if (seleccionada is not null) { <span class="result-count">@Model.Total artículos</span> }</div>
+    <form method="get" asp-action="Categorias" class="filters category-page-filters">
+        <label class="category-select category-select-large"><span>Selecciona una categoría</span><select name="categoria" onchange="this.form.submit()"><option value="">Elige una categoría...</option>@foreach (var categoria in categorias) { <option value="@categoria" selected="@(seleccionada == categoria)">@categoria</option> }</select></label>
+    </form>
+    @if (seleccionada is null) { <div class="empty-state"><div>✦</div><h3>Elige una categoría</h3><p>Selecciona una categoría para ver los Funkos disponibles y su stock.</p></div> }
+    else if (!Model.HayFunkos) { <div class="empty-state"><div>✦</div><h3>No hay Funkos en esta categoría</h3><p>No hay figuras registradas en @seleccionada.</p></div> }
+    else { <div class="category-result-heading"><span class="eyebrow">CATEGORÍA SELECCIONADA</span><h3>@seleccionada</h3></div><div class="product-grid">@foreach (var funko in Model.Funkos) { <partial name="_TarjetaFunko" model="funko" /> }</div> }
+</section>

@@ -11,7 +11,7 @@ namespace FunkoApp.Test.Unit.Services;
 
 /// <summary>
 /// Tests unitarios del servicio de la cesta (<see cref="CartService"/>).
-/// La cesta vive en la sesión del visitante, así que el doble de prueba es una
+/// La cesta vive en la sesión y se separa por identidad, así que el doble de prueba es una
 /// <see cref="SesionFake"/> enganchada a un HttpContext de mentira: sin servidor,
 /// sin cookies y sin tocar la sesión de verdad. Patrón AAA en todos los casos.
 /// </summary>
@@ -43,7 +43,7 @@ public class CartServiceTests
         var linea = _servicio.Lineas.Should().ContainSingle().Subject;
         linea.FunkoId.Should().Be(1);
         linea.Nombre.Should().Be("Batman");
-        linea.PrecioReferencia.Should().Be(19.99m);
+        linea.PrecioUnitario.Should().Be(24.19m);
         linea.Cantidad.Should().Be(1);
     }
 
@@ -117,7 +117,32 @@ public class CartServiceTests
 
         // Assert
         resumen.Unidades.Should().Be(3);
-        resumen.Total.Should().Be(25m);
+        resumen.Total.Should().Be(30.25m);
+    }
+
+    [Test]
+    public void Carrito_DosUsuariosEnLaMismaSesion_MantieneCestasSeparadas()
+    {
+        var contexto = ContextoConSesion.Crear(_sesion);
+        contexto.User = new System.Security.Claims.ClaimsPrincipal(
+            new System.Security.Claims.ClaimsIdentity(
+                [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, "usuario-1")], "test"));
+        var accessor = new AccessorFake { HttpContext = contexto };
+        var servicioUsuario1 = new CartService(accessor, NullLogger<CartService>.Instance);
+        servicioUsuario1.Anadir(new FunkoDto(1, "Batman", Categoria.Dc, 2024, 10m, "/images/batman.svg", true, false));
+
+        contexto.User = new System.Security.Claims.ClaimsPrincipal(
+            new System.Security.Claims.ClaimsIdentity(
+                [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, "usuario-2")], "test"));
+        var servicioUsuario2 = new CartService(accessor, NullLogger<CartService>.Instance);
+
+        servicioUsuario2.Lineas.Should().BeEmpty();
+        servicioUsuario2.Anadir(new FunkoDto(2, "Joker", Categoria.Dc, 2024, 5m, "/images/joker.svg", true, false));
+
+        contexto.User = new System.Security.Claims.ClaimsPrincipal(
+            new System.Security.Claims.ClaimsIdentity(
+                [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, "usuario-1")], "test"));
+        servicioUsuario1.Lineas.Should().ContainSingle().Which.FunkoId.Should().Be(1);
     }
 
     [Test]

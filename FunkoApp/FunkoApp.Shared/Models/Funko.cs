@@ -47,6 +47,10 @@ public class Funko
     /// <summary>Si el funko sigue en el catálogo. La baja lógica lo pone a false.</summary>
     public bool Activo { get; set; } = true;
 
+    /// <summary>Unidades disponibles en el inventario.</summary>
+    [Range(0, int.MaxValue, ErrorMessage = "El stock no puede ser negativo")]
+    public int Stock { get; set; } = 10;
+
     /// <summary>Si el funko entra en el escaparate de novedades.</summary>
     public bool EsNovedad { get; set; }
 }

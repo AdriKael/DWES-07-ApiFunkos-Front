@@ -15,7 +15,10 @@ public interface ICartService
     /// Añade un funko a la cesta; si ya está, sube la cantidad de su línea.
     /// </summary>
     /// <param name="funko">Funko a añadir.</param>
-    void Anadir(FunkoDto funko);
+    bool Anadir(FunkoDto funko);
+
+    /// <summary>Reduce en una unidad la cantidad de una línea.</summary>
+    bool Reducir(long funkoId);
 
     /// <summary>Quita la línea de un funko.</summary>
     /// <param name="funkoId">Identificador del funko.</param>

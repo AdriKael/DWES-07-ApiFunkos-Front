@@ -5,12 +5,16 @@ namespace FunkoApp.Shared.Models;
 /// </summary>
 /// <param name="FunkoId">Identificador del funko.</param>
 /// <param name="Nombre">Nombre del funko, para pintar la línea sin consultar nada.</param>
-/// <param name="PrecioReferencia">Precio de referencia del funko al añadirlo.</param>
+/// <param name="PrecioUnitario">Precio unitario final (IVA incluido) al añadirlo.</param>
 /// <param name="Cantidad">Unidades de esa línea.</param>
-public record LineaCarrito(long FunkoId, string Nombre, decimal PrecioReferencia, int Cantidad);
+public record LineaCarrito(long FunkoId, string Nombre, decimal PrecioUnitario, int Cantidad)
+{
+    /// <summary>Último stock conocido; el servidor lo vuelve a comprobar al comprar.</summary>
+    public int StockDisponible { get; init; }
+}
 
 /// <summary>
-/// La cesta del visitante: una línea por funko. El objeto entero se guarda en la
+/// La cesta de una cuenta o sesión: una línea por funko. El objeto entero se guarda en la
 /// sesión serializado como JSON (con SetJson/GetJson).
 /// </summary>
 public class Carrito

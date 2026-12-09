@@ -30,7 +30,10 @@ public sealed class FichaModel(
     public FunkoDto Funko { get; private set; } = null!;
 
     /// <summary>Precio de referencia con IVA, ya formateado para la vista.</summary>
-    public string PrecioConIva => (Funko.PrecioReferencia * 1.21m).ToString("C");
+    public string PrecioConIva => Funko.PrecioFinal.ToString("C");
+
+    /// <summary>Precio de referencia sin IVA.</summary>
+    public string PrecioSinIva => Funko.PrecioReferencia.ToString("C");
 
     /// <summary>Vistas acumuladas del funko, contando esta.</summary>
     public int Vistas { get; private set; }

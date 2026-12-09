@@ -2,13 +2,14 @@ using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Extensions;
 using FunkoApp.Shared.Models;
 using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 using Microsoft.Extensions.Logging;
 
 namespace FunkoApp.Shared.Services.Cart;
 
 /// <summary>
-/// Implementación de la cesta sobre la sesión del visitante.
-/// La cesta pide la sesión al contexto (HttpContext.Session) y, si no hay petición
+/// Implementación de la cesta en sesión, con una clave independiente por usuario autenticado.
+/// La cesta pide la sesión y la identidad al contexto (HttpContext.Session y User) y, si no hay petición
 /// detrás, lanza una <see cref="InvalidOperationException"/> con mensaje claro en lugar
 /// de un NullReferenceException a medias. El objeto entero se guarda con SetJson.
 /// </summary>
@@ -17,7 +18,19 @@ namespace FunkoApp.Shared.Services.Cart;
 public class CartService(IHttpContextAccessor accessor, ILogger<CartService> logger) : ICartService
 {
     /// <summary>Clave de la cesta dentro de la sesión.</summary>
-    private const string Clave = "carrito";
+    private const string ClaveAnonimo = "carrito:anonimo";
+
+    /// <summary>Clave distinta para cada cuenta autenticada dentro de la sesión.</summary>
+    private string Clave
+    {
+        get
+        {
+            var usuarioId = accessor.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return string.IsNullOrWhiteSpace(usuarioId)
+                ? ClaveAnonimo
+                : $"carrito:usuario:{usuarioId}";
+        }
+    }
 
     /// <summary>
     /// Sesión de la petición actual.
@@ -30,24 +43,40 @@ public class CartService(IHttpContextAccessor accessor, ILogger<CartService> log
     public IReadOnlyList<LineaCarrito> Lineas => Cargar().Lineas;
 
     /// <inheritdoc />
-    public void Anadir(FunkoDto funko)
+    public bool Anadir(FunkoDto funko)
     {
         var carrito = Cargar();
         var linea = carrito.Lineas.FirstOrDefault(l => l.FunkoId == funko.Id);
 
-        // Añadir el mismo funko sube la cantidad en la misma línea, en vez de repetirla.
+        // El límite se comprueba en servidor, nunca solo en el botón de la vista.
+        if (funko.Stock <= 0 || (linea?.Cantidad ?? 0) >= funko.Stock) return false;
+
         if (linea is null)
         {
-            carrito.Lineas.Add(new LineaCarrito(funko.Id, funko.Nombre, funko.PrecioReferencia, 1));
-            logger.LogInformation("Funko {Id} añadido a la cesta", funko.Id);
+            carrito.Lineas.Add(new LineaCarrito(funko.Id, funko.Nombre, funko.PrecioFinal, 1)
+                { StockDisponible = funko.Stock });
         }
         else
         {
-            carrito.Lineas[carrito.Lineas.IndexOf(linea)] = linea with { Cantidad = linea.Cantidad + 1 };
-            logger.LogInformation("Funko {Id} repetido en la cesta: cantidad {Cantidad}", funko.Id, linea.Cantidad + 1);
+            carrito.Lineas[carrito.Lineas.IndexOf(linea)] = linea with
+                { Cantidad = linea.Cantidad + 1, StockDisponible = funko.Stock };
         }
 
         Guardar(carrito);
+        logger.LogInformation("Funko {Id} añadido a la cesta", funko.Id);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool Reducir(long funkoId)
+    {
+        var carrito = Cargar();
+        var linea = carrito.Lineas.FirstOrDefault(l => l.FunkoId == funkoId);
+        if (linea is null) return false;
+        if (linea.Cantidad <= 1) carrito.Lineas.Remove(linea);
+        else carrito.Lineas[carrito.Lineas.IndexOf(linea)] = linea with { Cantidad = linea.Cantidad - 1 };
+        Guardar(carrito);
+        return true;
     }
 
     /// <inheritdoc />
@@ -72,7 +101,7 @@ public class CartService(IHttpContextAccessor accessor, ILogger<CartService> log
         var carrito = Cargar();
         return new ResumenCarrito(
             carrito.Lineas.Sum(l => l.Cantidad),
-            carrito.Lineas.Sum(l => l.PrecioReferencia * l.Cantidad));
+            carrito.Lineas.Sum(l => l.PrecioUnitario * l.Cantidad));
     }
 
     /// <summary>Carga la cesta de la sesión; si no hay nada, devuelve una vacía.</summary>

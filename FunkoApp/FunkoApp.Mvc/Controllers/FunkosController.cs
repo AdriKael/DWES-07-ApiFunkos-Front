@@ -2,6 +2,7 @@ using FunkoApp.Mvc.ViewModels;
 using FunkoApp.Shared.Data.Seed;
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Extensions;
+using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
 using FunkoApp.Shared.Services.Visitas;
@@ -69,6 +70,18 @@ public class FunkosController(
         ViewData["Modo"] = ViewPreference.Normaliza(Request.Cookies[ViewPreference.CookieName]);
 
         logger.LogInformation("Catálogo servido con {Total} funkos", funkos.Count);
+        return View(new ListadoViewModel(funkos));
+    }
+
+    /// <summary>Listado del catálogo filtrado por categoría.</summary>
+    public async Task<IActionResult> Categorias(Categoria? categoria, CancellationToken ct = default)
+    {
+        ViewData["Categorias"] = Enum.GetValues<Categoria>().ToList();
+        ViewData["CategoriaSeleccionada"] = categoria;
+        var todos = await servicio.GetAllAsync(ct);
+        List<FunkoDto> funkos = categoria is null
+            ? new List<FunkoDto>()
+            : todos.Where(f => f.Activo && f.Categoria == categoria).ToList();
         return View(new ListadoViewModel(funkos));
     }
 

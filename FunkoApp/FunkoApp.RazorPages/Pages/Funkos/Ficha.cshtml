@@ -33,13 +33,16 @@
                 <p>@string.Join(" · ", Model.Funko.Etiquetas)</p>
             }
             <div class="product-bottom">
+                <span>Precio sin IVA (referencia)</span>
+                <strong>@Model.PrecioSinIva</strong>
                 <span>Precio con IVA</span>
                 <strong>@Model.PrecioConIva</strong>
+                <span class="stock-label @(Model.Funko.Stock > 0 ? "stock-ok" : "stock-out")">@(Model.Funko.Stock > 0 ? $"Stock disponible: {Model.Funko.Stock}" : "Agotado")</span>
             </div>
         </div>
     </article>
 
-    <div class="pagination">
+    <div class="page-actions">
         <a asp-page="/Catalogo">← Volver al catálogo</a>
         @if (!string.IsNullOrWhiteSpace(Model.Funko.Imagen))
         {
@@ -54,6 +57,6 @@
     </div>
     <form method="post" asp-page="/Carrito/Index" asp-page-handler="Anadir">
         <input type="hidden" name="id" value="@Model.Funko.Id"/>
-        <button type="submit" class="primary-button">Añadir al carrito <span>→</span></button>
+        <button type="submit" class="primary-button" disabled="@(Model.Funko.Stock <= 0)">Añadir al carrito <span>→</span></button>
     </form>
 </section>

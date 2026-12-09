@@ -49,16 +49,5 @@
                 <partial name="_TarjetaFunko" model="funko" />
             }
         </div>
-        <div class="pagination">
-            @if (Model.Pagina > 1) {
-                <a asp-page="/Categorias" asp-route-Pagina="@(Model.Pagina - 1)" asp-route-Nombre="@Model.Nombre"
-                   asp-route-Categoria="@Model.Categoria">← Anterior</a>
-            }
-            <span>Página @Model.Pagina de @Model.TotalPaginas</span>
-            @if (Model.Pagina < Model.TotalPaginas) {
-                <a asp-page="/Categorias" asp-route-Pagina="@(Model.Pagina + 1)" asp-route-Nombre="@Model.Nombre"
-                   asp-route-Categoria="@Model.Categoria">Siguiente →</a>
-            }
-        </div>
     }
 </section>

@@ -15,8 +15,6 @@ namespace FunkoApp.RazorPages.Pages;
 /// <param name="logger">Logger de la página.</param>
 public sealed class CategoriasModel(IFunkoService servicio, ILogger<CategoriasModel> logger) : PageModel
 {
-    private const int TamanoPagina = 12;
-
     /// <summary>Categorías del catálogo (los valores del enum).</summary>
     public List<Categoria> Categorias { get; private set; } = [];
 
@@ -25,12 +23,6 @@ public sealed class CategoriasModel(IFunkoService servicio, ILogger<CategoriasMo
 
     /// <summary>Total de funkos que cumplen el filtro.</summary>
     public int TotalResultados { get; private set; }
-
-    /// <summary>Total de páginas del listado.</summary>
-    public int TotalPaginas { get; private set; }
-
-    /// <summary>Página actual.</summary>
-    public int Pagina { get; private set; } = 1;
 
     /// <summary>Categoría seleccionada (se enlaza desde la query string con su nombre).</summary>
     [BindProperty(SupportsGet = true)]
@@ -43,13 +35,11 @@ public sealed class CategoriasModel(IFunkoService servicio, ILogger<CategoriasMo
     /// <summary>
     /// Pinta el catálogo de la categoría pedida.
     /// </summary>
-    /// <param name="pagina">Página a mostrar.</param>
     /// <param name="ct">Token de cancelación.</param>
     /// <returns>Tarea asíncrona.</returns>
-    public async Task OnGetAsync(int pagina = 1, CancellationToken ct = default)
+    public async Task OnGetAsync(CancellationToken ct = default)
     {
-        Pagina = Math.Max(1, pagina);
-        logger.LogDebug("Leyendo el catálogo de la categoría {Categoria}, página {Pagina}", Categoria, Pagina);
+        logger.LogDebug("Leyendo el catálogo completo de la categoría {Categoria}", Categoria);
 
         Categorias = Enum.GetValues<Categoria>().ToList();
 
@@ -73,8 +63,6 @@ public sealed class CategoriasModel(IFunkoService servicio, ILogger<CategoriasMo
         }
 
         TotalResultados = filtrados.Count;
-        TotalPaginas = Math.Max(1, (int)Math.Ceiling(TotalResultados / (double)TamanoPagina));
-        Pagina = Math.Min(Pagina, TotalPaginas);
-        Funkos = filtrados.Skip((Pagina - 1) * TamanoPagina).Take(TamanoPagina).ToList();
+        Funkos = filtrados;
     }
 }

@@ -29,7 +29,8 @@ public static class FunkoMapper
                 funko.Activo,
                 funko.EsNovedad)
             {
-                Etiquetas = funko.Etiquetas.ToList()
+                Etiquetas = funko.Etiquetas.ToList(),
+                Stock = funko.Stock
             };
 
     /// <summary>

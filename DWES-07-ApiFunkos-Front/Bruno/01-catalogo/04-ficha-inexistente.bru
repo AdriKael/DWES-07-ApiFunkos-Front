@@ -1,0 +1,19 @@
+meta {
+  name: Ficha de un funko inexistente
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/funkos/9999
+}
+
+tests {
+  test("Un funko que no existe responde 404", () => {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+settings {
+  followRedirects: false
+}

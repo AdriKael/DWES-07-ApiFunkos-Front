@@ -1,0 +1,19 @@
+meta {
+  name: Gestión sin identidad
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/Admin/Funkos
+}
+
+tests {
+  test("Sin identidad, la gestión redirige al acceso (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

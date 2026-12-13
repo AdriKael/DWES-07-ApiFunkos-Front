@@ -1,0 +1,25 @@
+meta {
+  name: Quitar la línea de la cesta
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/Carrito?handler=Quitar
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_carrito}}
+  id: {{id_carrito}}
+}
+
+tests {
+  test("El envío cierra con PRG (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Añadir al carrito desde la tarjeta
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/Carrito?handler=Anadir
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_carrito}}
+  id: {{id_carrito}}
+}
+
+tests {
+  test("El envío cierra con PRG (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

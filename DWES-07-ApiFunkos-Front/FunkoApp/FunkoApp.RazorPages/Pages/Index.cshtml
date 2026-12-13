@@ -1,0 +1,68 @@
+@* ============================================================================
+   Index.cshtml - la portada de la tienda
+   En esta página conviven las técnicas de la práctica: directivas (@page, @model)
+   y estructuras de control (@if / else con el estado vacío y @foreach) para
+   pintar el listado de destacados. La tarjeta de cada funko es el parcial
+   _TarjetaFunko: el mismo HTML que en catálogo y categorías (punto 05).
+   ============================================================================
+*@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = Localizador["Welcome"];
+}
+<section class="hero home-hero">
+    <div class="hero-copy">
+        <span class="eyebrow"><i></i> @Localizador["HomeEyebrow"]</span>
+        <h1>@Localizador["HomeTitle"] <em>@Localizador["HomeTreasure"]</em></h1>
+        <p>@Localizador["HomeDescription"]</p>
+        <a class="hero-cta" asp-page="/Catalogo">@Localizador["ExploreCatalog"] <span>→</span></a>
+    </div>
+    <div class="hero-art">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-sticker">POP!<small>COLLECTION</small></div>
+        <div class="hero-cube">F</div>
+        <span class="spark spark-a">✦</span><span class="spark spark-b">✧</span>
+    </div>
+</section>
+<section class="home-welcome">
+    <span class="eyebrow">@Localizador["Welcome"]</span>
+    <h2>@Localizador["CollectionStarts"] <em>@Localizador["Here"]</em></h2>
+    <p>@Localizador["WelcomeDescription"]</p>
+    <div class="home-links">
+        <a asp-page="/Catalogo">@Localizador["ViewCatalog"] <span>↗</span></a>
+        <a asp-page="/Categorias">@Localizador["ExploreCategories"] <span>↗</span></a>
+    </div>
+</section>
+<section class="catalog-section page-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">@Localizador["Latest"]</span>
+            <h2>@Localizador["CatalogNews"] <em>@Localizador["Catalog"]</em></h2></div>
+        <span class="result-count">@Model.Destacados.Count @Localizador["Items"] · @Localizador["Visit"] @ViewData["Visitas"]</span>
+    </div>
+
+    @* Estructura if / else con el estado vacío: una lista sin datos no deja un hueco. *@
+    @if (Model.Destacados.Count == 0)
+    {
+        <div class="empty-state">
+            <div>✦</div>
+            <h3>@Localizador["NoNews"]</h3>
+            <p>@Localizador["NoNewsDescription"]</p>
+            <a asp-page="/Catalogo">@Localizador["ViewCatalog"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @* Estructura foreach: una tarjeta por cada funko destacado.
+               La tarjeta es un parcial: el mismo HTML en portada, catálogo y categorías. *@
+            @foreach (var funko in Model.Destacados)
+            {
+                <partial name="_TarjetaFunko" model="funko" />
+            }
+        </div>
+        <div class="home-catalog-link">
+            <a asp-page="/Catalogo">@Localizador["ViewFullCatalog"] →</a>
+        </div>
+    }
+</section>

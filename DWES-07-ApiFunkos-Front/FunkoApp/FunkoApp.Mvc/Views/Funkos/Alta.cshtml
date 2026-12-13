@@ -1,0 +1,42 @@
+@* ============================================================================
+   Alta.cshtml - el formulario de alta de un funko (visión MVC)
+   La vista pinta el AltaViewModel que prepara FunkosController.Alta y lo envía
+   de vuelta con el patrón Post-Redirect-Get: el POST guarda y redirige al
+   listado; si algo falla, la vista vuelve con el aviso.
+   Los campos viven en el partial _FormularioFunko, que comparte con la edición.
+   ============================================================================
+*@
+@model AltaViewModel
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">NUEVO ELEMENTO</span>
+            <h2>@Model.Titulo</h2>
+            <p class="admin-intro">Crea una nueva figura para el catálogo de FunkoVerse.</p>
+        </div>
+    </div>
+
+    <div class="admin-form-card">
+        @* El enctype es obligatorio: sin él el fichero viaja vacío y el Tag Helper del
+           form no lo pone solo. *@
+        <form method="post" asp-controller="Funkos" asp-action="Alta" enctype="multipart/form-data" class="admin-form">
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+            <partial name="_FormularioFunko" model="Model"/>
+
+            <button type="submit" class="primary-button">Crear Funko <span>→</span></button>
+        </form>
+    </div>
+
+    <div class="admin-list-heading">
+        <a asp-action="Index" class="back-link">Volver al catálogo</a>
+    </div>
+</section>
+
+@* Validación en el cliente; el servidor vuelve a validar igual con JavaScript desactivado. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

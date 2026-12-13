@@ -1,0 +1,30 @@
+meta {
+  name: Catálogo para coger una tarjeta
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/Catalogo
+}
+
+tests {
+  test("El catálogo responde 200 con tarjetas", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include("Añadir al carrito");
+  });
+
+  test("Se guardan el token y el funko de la primera tarjeta", () => {
+    const html = res.getBody();
+    const token = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/);
+    const tarjeta = html.match(/name="id" value="(\d+)"/);
+    expect(token).to.not.be.null;
+    expect(tarjeta).to.not.be.null;
+    bru.setVar("token_carrito", token[1]);
+    bru.setVar("id_carrito", tarjeta[1]);
+  });
+}
+
+settings {
+  followRedirects: false
+}

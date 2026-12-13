@@ -1,0 +1,27 @@
+meta {
+  name: Los datos del catálogo con el funko nuevo
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base_url_mvc}}/Funkos/Datos
+}
+
+tests {
+  test("Los datos del catálogo responde 200", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Se guarda el identificador del funko nuevo", () => {
+    // El cuerpo de un JSON ya llega convertido en objeto: no hay que parsearlo.
+    const datos = res.getBody();
+    const funko = datos.find(f => f.nombre === bru.getVar("nombre_mvc"));
+    expect(funko).to.not.be.undefined;
+    bru.setVar("id_funko_mvc", String(funko.id));
+  });
+}
+
+settings {
+  followRedirects: false
+}

@@ -1,0 +1,76 @@
+@* ============================================================================
+   _FormularioFunko.cshtml - PARCIAL
+   Los campos del formulario de alta y edición de un funko. Lo comparten las dos
+   pantallas (Alta.cshtml y Editar.cshtml) sin tocarlo, como el ejemplo comparte
+   su _FormularioProducto: la única diferencia entre alta y edición está en el
+   modelo, que en la edición ya viene relleno.
+   ============================================================================
+*@
+@model AltaViewModel
+
+<label asp-for="Nombre">Nombre del Funko
+    <input asp-for="Nombre" placeholder="Ej. Funko Pop! Batman"/>
+    <span asp-validation-for="Nombre" class="validation"></span>
+</label>
+
+<div class="admin-form-grid">
+    <label asp-for="Categoria">Categoría
+        <select asp-for="Categoria">
+            @foreach (var categoria in Model.Categorias)
+            {
+                <option value="@categoria">@categoria</option>
+            }
+        </select>
+    </label>
+    <label asp-for="Anio">Año de edición
+        <input asp-for="Anio" type="number" min="2000" max="2030"/>
+    </label>
+</div>
+
+<div class="admin-form-grid">
+    <label asp-for="PrecioReferencia">Precio de referencia (€)
+        <input asp-for="PrecioReferencia" type="number" min="0.01" step="0.01"/>
+    </label>
+    <label asp-for="EsNovedad" class="casilla">
+        <input asp-for="EsNovedad"/> Marcar como novedad
+    </label>
+</div>
+
+@* Colección de etiquetas con casillas: varias casillas con el mismo name
+   enlazan la lista completa Etiquetas del ViewModel. *@
+<fieldset class="admin-form-grid">
+    <legend>Etiquetas</legend>
+    @foreach (var etiqueta in Model.EtiquetasDisponibles)
+    {
+        if (Model.Etiquetas.Contains(etiqueta))
+        {
+            <label class="casilla"><input type="checkbox" name="Etiquetas" value="@etiqueta" checked="checked"/> @etiqueta</label>
+        }
+        else
+        {
+            <label class="casilla"><input type="checkbox" name="Etiquetas" value="@etiqueta"/> @etiqueta</label>
+        }
+    }
+</fieldset>
+
+@* La imagen es opcional: el servicio de almacenamiento valida tipo, tamaño y firma
+   y decide el nombre del fichero. *@
+<label asp-for="ImagenFile">Imagen del Funko (opcional)
+    <input asp-for="ImagenFile" type="file" accept=".jpg,.jpeg,.png,.gif"/>
+    <span class="field-help">Formatos admitidos: JPG, PNG o GIF. Tamaño máximo: 5 MB.</span>
+    <span asp-validation-for="ImagenFile" class="validation"></span>
+</label>
+
+@* El campo oculto trae la ruta de la imagen actual en la edición: si no se sube
+   ninguna nueva, ToEntity conserva esta ruta en vez de dejarla vacía. *@
+<input type="hidden" asp-for="Imagen"/>
+
+@if (!string.IsNullOrWhiteSpace(Model.Imagen))
+{
+    <div class="current-image">
+        <span>Imagen actual</span>
+        <img src="@Model.Imagen" alt="Imagen actual"
+             onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
+        <a asp-action="Descargar" asp-route-ruta="@Model.Imagen">Descargar</a>
+    </div>
+}

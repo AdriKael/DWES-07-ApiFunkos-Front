@@ -1,0 +1,27 @@
+meta {
+  name: Panel de gestión con su formulario
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/Admin/Funkos
+}
+
+tests {
+  test("El panel de gestión responde 200 con el rol Admin", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include("Gestionar");
+  });
+
+  test("Se guarda el token del formulario de gestión", () => {
+    const html = res.getBody();
+    const coincidencia = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/);
+    expect(coincidencia).to.not.be.null;
+    bru.setVar("token_gestion", coincidencia[1]);
+  });
+}
+
+settings {
+  followRedirects: false
+}

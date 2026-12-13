@@ -1,0 +1,25 @@
+meta {
+  name: Portada
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/
+}
+
+tests {
+  test("La portada responde 200", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("La portada muestra la tienda y sus tarjetas", () => {
+    const html = res.getBody();
+    expect(html).to.include("FUNKOVERSE");
+    expect(html).to.include("Añadir al carrito");
+  });
+}
+
+settings {
+  followRedirects: false
+}

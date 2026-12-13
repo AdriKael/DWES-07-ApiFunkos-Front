@@ -1,0 +1,950 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>FunkoApp.Shared</name>
+    </assembly>
+    <members>
+        <member name="T:FunkoApp.Shared.Binders.DecimalModelBinder">
+            <summary>
+            Model binding propio para decimales.
+            En un navegador español el precio llega como "1.299,00" y en uno inglés como "1,299.00":
+            este binder acepta las dos formas y siempre guarda el número con InvariantCulture,
+            que es la cultura invariable con la que la tarea 7 resuelve el precio con punto decimal.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Binders.DecimalModelBinder.BindModelAsync(Microsoft.AspNetCore.Mvc.ModelBinding.ModelBindingContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:FunkoApp.Shared.Binders.DecimalModelBinderProvider">
+            <summary>
+            Proveedor del binder de decimales.
+            Se registra en la primera posición de la lista de providers para que gane al
+            SimpleTypeModelBinder de por defecto, que solo sabe leer el punto decimal
+            según la cultura de la petición.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Binders.DecimalModelBinderProvider.GetBinder(Microsoft.AspNetCore.Mvc.ModelBinding.ModelBinderProviderContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:FunkoApp.Shared.Data.AppDbContext">
+            <summary>
+            Contexto de EF Core contra la base de datos en memoria.
+            Vive en Data/, que es donde va el DbContext; los servicios lo reciben
+            por inyección de dependencias y nunca crean uno nuevo a mano.
+            Es un <see cref="T:Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityDbContext`1"/> con un único contexto: las tablas de
+            Identity (AspNetUsers, AspNetRoles...) y la del catálogo conviven en el mismo
+            esquema, que es lo que pide la tarea 11 con su <c>AppDbContext</c>.
+            </summary>
+            <param name="options">Opciones del contexto (las monta DatabaseConfig).</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Data.AppDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{FunkoApp.Shared.Data.AppDbContext})">
+            <summary>
+            Contexto de EF Core contra la base de datos en memoria.
+            Vive en Data/, que es donde va el DbContext; los servicios lo reciben
+            por inyección de dependencias y nunca crean uno nuevo a mano.
+            Es un <see cref="T:Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityDbContext`1"/> con un único contexto: las tablas de
+            Identity (AspNetUsers, AspNetRoles...) y la del catálogo conviven en el mismo
+            esquema, que es lo que pide la tarea 11 con su <c>AppDbContext</c>.
+            </summary>
+            <param name="options">Opciones del contexto (las monta DatabaseConfig).</param>
+        </member>
+        <member name="P:FunkoApp.Shared.Data.AppDbContext.Funkos">
+            <summary>Funkos del catálogo.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Data.AppDbContext.OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:FunkoApp.Shared.Data.Seed.FunkoSeeder">
+            <summary>
+            Semilla del catálogo de funkos.
+            Es una clase inyectable con un <c>SeedAsync()</c> y no un método estático: así puede usar
+            el contexto y el logger como cualquier otro servicio, y se puede sustituir en los tests.
+            La resuelve DatabaseInitializationExtensions justo después de crear el esquema.
+            </summary>
+            <param name="context">Contexto de la base de datos.</param>
+            <param name="logger">Logger para dejar constancia de lo que se siembra.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Data.Seed.FunkoSeeder.#ctor(FunkoApp.Shared.Data.AppDbContext,Microsoft.Extensions.Logging.ILogger{FunkoApp.Shared.Data.Seed.FunkoSeeder})">
+            <summary>
+            Semilla del catálogo de funkos.
+            Es una clase inyectable con un <c>SeedAsync()</c> y no un método estático: así puede usar
+            el contexto y el logger como cualquier otro servicio, y se puede sustituir en los tests.
+            La resuelve DatabaseInitializationExtensions justo después de crear el esquema.
+            </summary>
+            <param name="context">Contexto de la base de datos.</param>
+            <param name="logger">Logger para dejar constancia de lo que se siembra.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Data.Seed.FunkoSeeder.SeedAsync">
+            <summary>
+            Siembra el catálogo solo si está vacío: recargar la app no duplica datos.
+            </summary>
+            <returns>Tarea asíncrona.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Data.Seed.UserSeeder">
+            <summary>
+            Semilla de usuarios de Identity: crea el rol Admin y su cuenta de prueba.
+            Es una clase inyectable con un <c>SeedAsync()</c> y no un método estático: así puede
+            usar el gestor de usuarios y el logger como cualquier otro servicio.
+            La resuelve DatabaseInitializationExtensions antes que la del catálogo.
+            </summary>
+            <param name="usuarios">Gestor de usuarios de Identity.</param>
+            <param name="roles">Gestor de roles de Identity.</param>
+            <param name="logger">Logger para dejar constancia de lo que se siembra.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Data.Seed.UserSeeder.#ctor(Microsoft.AspNetCore.Identity.UserManager{FunkoApp.Shared.Models.AppUser},Microsoft.AspNetCore.Identity.RoleManager{Microsoft.AspNetCore.Identity.IdentityRole},Microsoft.Extensions.Logging.ILogger{FunkoApp.Shared.Data.Seed.UserSeeder})">
+            <summary>
+            Semilla de usuarios de Identity: crea el rol Admin y su cuenta de prueba.
+            Es una clase inyectable con un <c>SeedAsync()</c> y no un método estático: así puede
+            usar el gestor de usuarios y el logger como cualquier otro servicio.
+            La resuelve DatabaseInitializationExtensions antes que la del catálogo.
+            </summary>
+            <param name="usuarios">Gestor de usuarios de Identity.</param>
+            <param name="roles">Gestor de roles de Identity.</param>
+            <param name="logger">Logger para dejar constancia de lo que se siembra.</param>
+        </member>
+        <member name="F:FunkoApp.Shared.Data.Seed.UserSeeder.RolAdmin">
+            <summary>Rol de quien gestiona la tienda.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Data.Seed.UserSeeder.SeedAsync">
+            <summary>
+            Siembra los usuarios solo si no hay ninguno: recargar la app no duplica cuentas.
+            </summary>
+            <returns>Tarea asíncrona.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Dtos.FunkoDto">
+            <summary>
+            Representación pública de un funko para las vistas.
+            Envuelve la entidad sin exponer el modelo de la base de datos:
+            las vistas solo conocen este tipo y el modelo siguen siendo intercambiables.
+            </summary>
+            <param name="Id">Identificador del funko.</param>
+            <param name="Nombre">Nombre visible.</param>
+            <param name="Categoria">Categoría (el enum, para que la vista pueda hacer switch).</param>
+            <param name="Anio">Año de la edición del funko.</param>
+            <param name="PrecioReferencia">Precio de referencia en euros.</param>
+            <param name="Imagen">Ruta de la imagen, ya resuelta con la de por defecto.</param>
+            <param name="Activo">Si el funko sigue en el catálogo.</param>
+            <param name="EsNovedad">Si el funko entra en el escaparate de novedades.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Dtos.FunkoDto.#ctor(System.Int64,System.String,FunkoApp.Shared.Models.Enums.Categoria,System.Int32,System.Decimal,System.String,System.Boolean,System.Boolean)">
+            <summary>
+            Representación pública de un funko para las vistas.
+            Envuelve la entidad sin exponer el modelo de la base de datos:
+            las vistas solo conocen este tipo y el modelo siguen siendo intercambiables.
+            </summary>
+            <param name="Id">Identificador del funko.</param>
+            <param name="Nombre">Nombre visible.</param>
+            <param name="Categoria">Categoría (el enum, para que la vista pueda hacer switch).</param>
+            <param name="Anio">Año de la edición del funko.</param>
+            <param name="PrecioReferencia">Precio de referencia en euros.</param>
+            <param name="Imagen">Ruta de la imagen, ya resuelta con la de por defecto.</param>
+            <param name="Activo">Si el funko sigue en el catálogo.</param>
+            <param name="EsNovedad">Si el funko entra en el escaparate de novedades.</param>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.Id">
+            <summary>Identificador del funko.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.Nombre">
+            <summary>Nombre visible.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.Categoria">
+            <summary>Categoría (el enum, para que la vista pueda hacer switch).</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.Anio">
+            <summary>Año de la edición del funko.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.PrecioReferencia">
+            <summary>Precio de referencia en euros.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.Imagen">
+            <summary>Ruta de la imagen, ya resuelta con la de por defecto.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.Activo">
+            <summary>Si el funko sigue en el catálogo.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.EsNovedad">
+            <summary>Si el funko entra en el escaparate de novedades.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.Etiquetas">
+            <summary>
+            Etiquetas libres del funko. Va como propiedad y no como parámetro posicional
+            para no romper las construcciones que no tienen etiquetas.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.Stock">
+            <summary>Unidades disponibles en el inventario.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.FunkoDto.PrecioFinal">
+            <summary>Precio final mostrado al comprador, con IVA general del 21 % y redondeo a céntimos.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Dtos.ResumenCarrito">
+            <summary>
+            Resumen del carrito para el componente de vista: unidades y total.
+            </summary>
+            <param name="Unidades">Unidades que hay en el carrito.</param>
+            <param name="Total">Importe total del carrito.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Dtos.ResumenCarrito.#ctor(System.Int32,System.Decimal)">
+            <summary>
+            Resumen del carrito para el componente de vista: unidades y total.
+            </summary>
+            <param name="Unidades">Unidades que hay en el carrito.</param>
+            <param name="Total">Importe total del carrito.</param>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.ResumenCarrito.Unidades">
+            <summary>Unidades que hay en el carrito.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Dtos.ResumenCarrito.Total">
+            <summary>Importe total del carrito.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Extensions.SessionExtensions">
+            <summary>
+            Extensiones de la sesión para guardar objetos completos.
+            La sesión solo almacena cadenas, así que cualquier objeto va y viene por JSON:
+            <c>SetJson</c> serializa al guardar y <c>GetJson</c> devuelve el objeto o el
+            default del tipo si la clave no existe (la primera visita no tiene nada escrito).
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Extensions.SessionExtensions.SetJson(Microsoft.AspNetCore.Http.ISession,System.String,System.Object)">
+            <summary>Guarda un objeto en la sesión serializado como JSON.</summary>
+            <param name="session">Sesión de la petición.</param>
+            <param name="clave">Clave donde guardar.</param>
+            <param name="valor">Objeto a guardar.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Extensions.SessionExtensions.GetJson``1(Microsoft.AspNetCore.Http.ISession,System.String)">
+            <summary>Recupera un objeto de la sesión.</summary>
+            <typeparam name="T">Tipo del objeto guardado.</typeparam>
+            <param name="session">Sesión de la petición.</param>
+            <param name="clave">Clave donde se guardó.</param>
+            <returns>El objeto, o el default del tipo si la clave no existe.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Extensions.ViewPreference">
+            <summary>
+            Preferencia de vista del catálogo, guardada en una cookie que escribe el servidor.
+            El nombre y los valores válidos viven aquí para que las dos visiones lean y
+            escriban exactamente lo mismo. Un valor que el servidor no escribió (una cookie
+            manipulada) cae en el modo por defecto en vez de llegar a la vista.
+            </summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Extensions.ViewPreference.CookieName">
+            <summary>Nombre de la cookie de preferencias.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Extensions.ViewPreference.Fichas">
+            <summary>Modo fichas: el catálogo en rejilla de tarjetas.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Extensions.ViewPreference.Lista">
+            <summary>Modo lista: el catálogo en filas compactas.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Extensions.ViewPreference.PorDefecto">
+            <summary>Modo por defecto, para visitas nuevas y cookies manipuladas.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Extensions.ViewPreference.EsValida(System.String)">
+            <summary>Comprueba si un valor de cookie lo escribió el servidor.</summary>
+            <param name="valor">Valor leído de la cookie.</param>
+            <returns>True si es uno de los modos válidos.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Extensions.ViewPreference.Normaliza(System.String)">
+            <summary>Normaliza un valor de cookie al modo que se debe pintar.</summary>
+            <param name="valor">Valor leído de la cookie.</param>
+            <returns>El modo válido, o el modo por defecto.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.AuthenticationConfig">
+            <summary>
+            Configuración de ASP.NET Core Identity con cookie de acceso.
+            La colección de servicios es la misma para las dos visiones: solo cambia el nombre
+            de la cookie, que se recibe como parámetro. Las cookies ignoran el puerto, así que
+            con la misma cookie las dos visión se pisarían la identidad al alternar entre una y otra.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.AuthenticationConfig.AddIdentityCookies(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Registra Identity sobre el contexto del catálogo y configura su cookie.
+            </summary>
+            <param name="services">Colección de servicios.</param>
+            <param name="vista">Nombre de la visión: "MVC" o "RazorPages"; va al final de la cookie.</param>
+            <returns>IServiceCollection para encadenar.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.DatabaseConfig">
+            <summary>
+            Configuración de la base de datos.
+            El DbContext y el seeder se registran aquí, no en Program.cs.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.DatabaseConfig.AddDatabase(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Registra EF Core en memoria y el seeder del catálogo.
+            El enunciado pide EF Core InMemory como persistencia de laboratorio, así que
+            no hay cadena de conexión ni fichero que gestionar: la base nace con la app.
+            </summary>
+            <param name="services">Colección de servicios.</param>
+            <returns>IServiceCollection para encadenar.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.DatabaseInitializationExtensions">
+            <summary>
+            Extensiones de inicialización de la base de datos.
+            El patrón es el del ejemplo de clase: una extensión de WebApplication que crea su propio
+            scope, comprueba el esquema y resuelve el seeder desde ahí.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.DatabaseInitializationExtensions.InitializeDatabaseAsync(Microsoft.AspNetCore.Builder.WebApplication,System.Boolean)">
+            <summary>
+            Crea (o recrea) la base de datos y la siembra si hace falta.
+            Development: la base en memoria nace vacía en cada arranque, así que la semilla
+            deja siempre los mismos datos de partida conocidos.
+            Cualquier otro entorno: crea el esquema si no existe y no siembra nada.
+            </summary>
+            <param name="app">Aplicación construida.</param>
+            <param name="isDevelopment">Si el entorno actual es Development.</param>
+            <returns>Tarea asíncrona.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.LocalizationConfig">
+            <summary>Configuración compartida de localización para las dos visiones.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.LocalizationConfig.AddAppLocalization(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>Registra localizadores y culturas admitidas por la aplicación.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.LocalizationConfig.UseAppLocalization(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>Activa la cultura de cada petición antes del enrutamiento.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.PerformanceConfig">
+            <summary>
+            Configuración compartida de caché y compresión HTTP para las dos visiones.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.PerformanceConfig.AddPerformanceFeatures(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Registra Output Cache, Response Caching y compresión GZIP.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.PerformanceConfig.UsePerformanceCaching(Microsoft.AspNetCore.Builder.WebApplication)">
+            <summary>
+            Añade Response Caching y Output Cache después de autenticación/autorización.
+            La compresión se instala por separado antes de los archivos estáticos.
+            </summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.PublicCatalogEndpointExtensions">
+            <summary>
+            Endpoints públicos compartidos por las dos visiones para consultar el catálogo.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.PublicCatalogEndpointExtensions.MapPublicCatalogEndpoint(Microsoft.AspNetCore.Builder.WebApplication)">
+            <summary>
+            Expone el catálogo activo en JSON con Output Cache y Response Caching.
+            No utiliza sesión, identidad ni carrito, por lo que su respuesta es pública.
+            </summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.ServicesConfig">
+            <summary>
+            Configuración de servicios de negocio.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.ServicesConfig.AddServices(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Registra los servicios del catálogo en el contenedor de dependencias.
+            </summary>
+            <param name="services">Colección de servicios.</param>
+            <returns>IServiceCollection para encadenar.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.SessionConfig">
+            <summary>
+            Configuración de la sesión del visitante.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.SessionConfig.AddSessionState(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Registra la sesión con su almacén y sus cookies.
+            </summary>
+            <param name="services">Colección de servicios.</param>
+            <param name="nombreCookie">Nombre de la cookie de sesión; cada visión pone la suya,
+            porque las cookies ignoran el puerto y las dos visión se pisarían la sesión.</param>
+            <returns>IServiceCollection para encadenar.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.SpanishIdentityErrorDescriber">
+            <summary>
+            Traduce al español los errores de validación de contraseñas que genera Identity.
+            Se registra en la configuración compartida para que MVC y Razor Pages muestren
+            exactamente los mismos mensajes.
+            </summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Mappers.FunkoMapper">
+            <summary>
+            Mapeador de funkos: conversión entre la entidad del modelo de dominio y el DTO.
+            Centraliza el mapeo para que los servicios y las páginas no repitan
+            el mismo código de asignación de propiedades en cada acción.
+            Los métodos son de extensión: se escriben <c>funko.ToDto()</c> y se leen como el propio DTO.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Mappers.FunkoMapper.ToDto(FunkoApp.Shared.Models.Funko)">
+            <summary>
+            Convierte una entidad de funko en su DTO para la vista.
+            </summary>
+            <param name="funko">Funko (o null); un null se devuelve como null sin comprobaciones extra.</param>
+            <returns>El funko convertido en DTO, o null si no hay funko.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Mappers.FunkoMapper.ToDtoList(System.Collections.Generic.IEnumerable{FunkoApp.Shared.Models.Funko})">
+            <summary>
+            Convierte una colección de funkos en una lista de DTOs.
+            </summary>
+            <param name="funkos">Colección de funkos.</param>
+            <returns>Lista de DTOs (vacía si la entrada es null).</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Mappers.FunkoMapper.ImagenOrDefault(FunkoApp.Shared.Models.Funko)">
+            <summary>
+            Devuelve la imagen del funko o la de por defecto si no tiene.
+            </summary>
+            <param name="funko">Funko a consultar.</param>
+            <returns>Ruta de imagen usable en la vista.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Models.AppUser">
+            <summary>
+            Usuario de Identity: la cuenta con la que se entra en la tienda.
+            El correo es el nombre de acceso y la clave se guarda hasheada por Identity.
+            </summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Models.LineaCarrito">
+            <summary>
+            Línea de la cesta: un funko, con la cantidad que lleva el visitante.
+            </summary>
+            <param name="FunkoId">Identificador del funko.</param>
+            <param name="Nombre">Nombre del funko, para pintar la línea sin consultar nada.</param>
+            <param name="PrecioUnitario">Precio unitario final (IVA incluido) al añadirlo.</param>
+            <param name="Cantidad">Unidades de esa línea.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Models.LineaCarrito.#ctor(System.Int64,System.String,System.Decimal,System.Int32)">
+            <summary>
+            Línea de la cesta: un funko, con la cantidad que lleva el visitante.
+            </summary>
+            <param name="FunkoId">Identificador del funko.</param>
+            <param name="Nombre">Nombre del funko, para pintar la línea sin consultar nada.</param>
+            <param name="PrecioUnitario">Precio unitario final (IVA incluido) al añadirlo.</param>
+            <param name="Cantidad">Unidades de esa línea.</param>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.LineaCarrito.FunkoId">
+            <summary>Identificador del funko.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.LineaCarrito.Nombre">
+            <summary>Nombre del funko, para pintar la línea sin consultar nada.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.LineaCarrito.PrecioUnitario">
+            <summary>Precio unitario final (IVA incluido) al añadirlo.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.LineaCarrito.Cantidad">
+            <summary>Unidades de esa línea.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.LineaCarrito.StockDisponible">
+            <summary>Último stock conocido; el servidor lo vuelve a comprobar al comprar.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Models.Carrito">
+            <summary>
+            La cesta de una cuenta o sesión: una línea por funko. El objeto entero se guarda en la
+            sesión serializado como JSON (con SetJson/GetJson).
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Carrito.Lineas">
+            <summary>Líneas de la cesta.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Models.Enums.Categoria">
+            <summary>
+            Categorías del catálogo de Funkos.
+            El enunciado pone <c>Categoria</c> como propiedad del Funko; como en el ejemplo
+            (<c>ProductCategory</c>), la categoría es un enum y no una entidad, de modo que la
+            vista de categorías puede recorrer los valores y el formulario enlazarlos sin tabla aparte.
+            </summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Models.Enums.Categoria.Marvel">
+            <summary>Personajes y series de Marvel.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Models.Enums.Categoria.Dc">
+            <summary>Personajes y series de DC.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Models.Enums.Categoria.Anime">
+            <summary>Personajes de anime y manga.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Models.Enums.Categoria.Cine">
+            <summary>Personajes de cine.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Models.Enums.Categoria.Series">
+            <summary>Personajes de series de televisión.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Models.Enums.Categoria.Musica">
+            <summary>Artistas y bandas de música.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Models.Enums.Categoria.Videojuegos">
+            <summary>Personajes de videojuegos.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Models.Enums.Categoria.Deportes">
+            <summary>Deportistas.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Models.Funko">
+            <summary>
+            Entidad de funko del catálogo.
+            El modelo se valida también en el formulario con DataAnnotations:
+            aquí solo quedan las restricciones de la base de datos.
+            Sus propiedades son las que pide el enunciado de la práctica: Id, Nombre, Categoria,
+            Anio, PrecioReferencia, Imagen (opcional), Etiquetas (opcional), Activo y EsNovedad.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.Id">
+            <summary>Identificador único del funko (clave primaria).</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.Nombre">
+            <summary>Nombre del funko (obligatorio, hasta 200 caracteres).</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.Categoria">
+            <summary>Categoría del catálogo.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.Anio">
+            <summary>Año de la edición del funko (entre 2000 y 2030).</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.PrecioReferencia">
+            <summary>Precio de referencia en euros. La coma o el punto del formulario los normaliza el binder.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.Imagen">
+            <summary>
+            Ruta pública de la imagen subida, por ejemplo <c>/uploads/funkos/20261105101010_ab12cd34_foto.jpg</c>.
+            Si está vacía, la vista usa la de por defecto.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.Etiquetas">
+            <summary>
+            Etiquetas libres del funko (oferta, recomendado...). Es una colección en memoria;
+            con EF Core InMemory no hace falta la conversión a una sola columna de texto
+            que el ejemplo define para SQLite.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.Activo">
+            <summary>Si el funko sigue en el catálogo. La baja lógica lo pone a false.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.Stock">
+            <summary>Unidades disponibles en el inventario.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Models.Funko.EsNovedad">
+            <summary>Si el funko entra en el escaparate de novedades.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Resources.SharedResource">
+            <summary>Marcador para los recursos de traducción compartidos por MVC y Razor Pages.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Cart.CartService">
+            <summary>
+            Implementación de la cesta en sesión, con una clave independiente por usuario autenticado.
+            La cesta pide la sesión y la identidad al contexto (HttpContext.Session y User) y, si no hay petición
+            detrás, lanza una <see cref="T:System.InvalidOperationException"/> con mensaje claro en lugar
+            de un NullReferenceException a medias. El objeto entero se guarda con SetJson.
+            </summary>
+            <param name="accessor">Acceso al HttpContext de la petición.</param>
+            <param name="logger">Logger del servicio.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.CartService.#ctor(Microsoft.AspNetCore.Http.IHttpContextAccessor,Microsoft.Extensions.Logging.ILogger{FunkoApp.Shared.Services.Cart.CartService})">
+            <summary>
+            Implementación de la cesta en sesión, con una clave independiente por usuario autenticado.
+            La cesta pide la sesión y la identidad al contexto (HttpContext.Session y User) y, si no hay petición
+            detrás, lanza una <see cref="T:System.InvalidOperationException"/> con mensaje claro en lugar
+            de un NullReferenceException a medias. El objeto entero se guarda con SetJson.
+            </summary>
+            <param name="accessor">Acceso al HttpContext de la petición.</param>
+            <param name="logger">Logger del servicio.</param>
+        </member>
+        <member name="F:FunkoApp.Shared.Services.Cart.CartService.ClaveAnonimo">
+            <summary>Clave de la cesta dentro de la sesión.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Services.Cart.CartService.Clave">
+            <summary>Clave distinta para cada cuenta autenticada dentro de la sesión.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Services.Cart.CartService.Sesion">
+            <summary>
+            Sesión de la petición actual.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Services.Cart.CartService.Lineas">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.CartService.Anadir(FunkoApp.Shared.Dtos.FunkoDto)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.CartService.Reducir(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.CartService.Quitar(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.CartService.Vaciar">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.CartService.Resumen">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.CartService.Cargar">
+            <summary>Carga la cesta de la sesión; si no hay nada, devuelve una vacía.</summary>
+            <returns>La cesta del visitante.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.CartService.Guardar(FunkoApp.Shared.Models.Carrito)">
+            <summary>Guarda la cesta completa en la sesión.</summary>
+            <param name="carrito">Cesta a guardar.</param>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Cart.ICartService">
+            <summary>
+            La cesta del visitante, guardada en la sesión.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Services.Cart.ICartService.Lineas">
+            <summary>Líneas actuales de la cesta.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.ICartService.Anadir(FunkoApp.Shared.Dtos.FunkoDto)">
+            <summary>
+            Añade un funko a la cesta; si ya está, sube la cantidad de su línea.
+            </summary>
+            <param name="funko">Funko a añadir.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.ICartService.Reducir(System.Int64)">
+            <summary>Reduce en una unidad la cantidad de una línea.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.ICartService.Quitar(System.Int64)">
+            <summary>Quita la línea de un funko.</summary>
+            <param name="funkoId">Identificador del funko.</param>
+            <returns>True si había una línea que quitar.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.ICartService.Vaciar">
+            <summary>Vacía la cesta entera.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Cart.ICartService.Resumen">
+            <summary>Resumen de la cesta (unidades y total) para el componente de vista.</summary>
+            <returns>El resumen con lo que hay ahora mismo.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.FunkoService">
+            <summary>
+            Implementación del catálogo sobre EF Core en memoria.
+            Primary constructor: los parámetros ya son los campos, sin repetir el mapeo a mano.
+            </summary>
+            <param name="context">Contexto de la base de datos.</param>
+            <param name="logger">Logger del servicio.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.FunkoService.#ctor(FunkoApp.Shared.Data.AppDbContext,Microsoft.Extensions.Logging.ILogger{FunkoApp.Shared.Services.FunkoService})">
+            <summary>
+            Implementación del catálogo sobre EF Core en memoria.
+            Primary constructor: los parámetros ya son los campos, sin repetir el mapeo a mano.
+            </summary>
+            <param name="context">Contexto de la base de datos.</param>
+            <param name="logger">Logger del servicio.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.FunkoService.GetAllAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.FunkoService.GetByIdAsync(System.Int64,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.FunkoService.CreateAsync(FunkoApp.Shared.Models.Funko,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.FunkoService.UpdateAsync(System.Int64,FunkoApp.Shared.Models.Funko,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.FunkoService.RestoreAsync(System.Int64,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.FunkoService.ComprarAsync(System.Collections.Generic.IReadOnlyCollection{FunkoApp.Shared.Models.LineaCarrito},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.FunkoService.DeleteAsync(System.Int64,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:FunkoApp.Shared.Services.IFunkoService">
+            <summary>
+            Catálogo de funkos: las operaciones que necesita la tienda.
+            El servicio trabaja con la entidad y devuelve DTOs: la vista nunca toca el modelo de la base de datos.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.IFunkoService.GetAllAsync(System.Threading.CancellationToken)">
+            <summary>Devuelve todo el catálogo ordenado por nombre.</summary>
+            <param name="cancellationToken">Token de cancelación.</param>
+            <returns>Lista de funkos en formato DTO.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.IFunkoService.GetByIdAsync(System.Int64,System.Threading.CancellationToken)">
+            <summary>Busca un funko por su identificador.</summary>
+            <param name="id">Identificador del funko.</param>
+            <param name="cancellationToken">Token de cancelación.</param>
+            <returns>El funko en formato DTO, o null si no existe.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.IFunkoService.CreateAsync(FunkoApp.Shared.Models.Funko,System.Threading.CancellationToken)">
+            <summary>
+            Crea un funko nuevo.
+            El índice único de nombre en la base de datos garantiza que no se repita:
+            si ya existe, no lanza excepción, devuelve null y el formulario avisa al usuario.
+            </summary>
+            <param name="funko">Funko a crear (con Id a 0).</param>
+            <param name="cancellationToken">Token de cancelación.</param>
+            <returns>El funko creado en formato DTO, o null si el nombre ya existía.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.IFunkoService.UpdateAsync(System.Int64,FunkoApp.Shared.Models.Funko,System.Threading.CancellationToken)">
+            <summary>Actualiza un funko existente.</summary>
+            <param name="id">Identificador del funko a actualizar.</param>
+            <param name="funko">Funko con los datos nuevos.</param>
+            <param name="cancellationToken">Token de cancelación.</param>
+            <returns>El funko actualizado en formato DTO, o null si no existe.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.IFunkoService.DeleteAsync(System.Int64,System.Threading.CancellationToken)">
+            <summary>
+            Da de baja un funko del catálogo.
+            Es una baja lógica: el funko se conserva pero queda marcado como inactivo.
+            </summary>
+            <param name="id">Identificador del funko a dar de baja.</param>
+            <param name="cancellationToken">Token de cancelación.</param>
+            <returns>true si se dio de baja; false si no existía.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.IFunkoService.RestoreAsync(System.Int64,System.Threading.CancellationToken)">
+            <summary>Reactiva un funko dado de baja.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.IFunkoService.ComprarAsync(System.Collections.Generic.IReadOnlyCollection{FunkoApp.Shared.Models.LineaCarrito},System.Threading.CancellationToken)">
+            <summary>Valida y descuenta el stock de todas las líneas de una compra.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Localization.CurrencyConverter">
+            <summary>
+            Convierte importes cuyo valor original está almacenado en euros y los formatea
+            para la moneda asociada al idioma actual. Los tipos de cambio son manuales y
+            orientativos: deben actualizarse cuando se quiera reflejar otra cotización.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Localization.CurrencyConverter.ConvertFromEuro(System.Decimal,System.String)">
+            <summary>Convierte un importe en euros según la cultura solicitada.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Localization.CurrencyConverter.Format(System.Decimal,System.String)">
+            <summary>Convierte y muestra el importe con el símbolo y formato de su moneda.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Storage.IStorageService">
+            <summary>
+            Servicio de almacenamiento de imágenes subidas.
+            Toda la decisión de guardar un fichero vive aquí: el controlador y el PageModel
+            solo preguntan si se pudo guardar y qué ruta pública usar.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.IStorageService.SaveAsync(Microsoft.AspNetCore.Http.IFormFile,System.Threading.CancellationToken)">
+            <summary>
+            Guarda una imagen subida si pasa las comprobaciones (extensión, tamaño y firma)
+            con un nombre que decide el servidor.
+            </summary>
+            <param name="archivo">Imagen que llega del formulario.</param>
+            <param name="cancellationToken">Token de cancelación.</param>
+            <returns>Resultado con la ruta pública o con el motivo del rechazo.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.IStorageService.GetPhysicalPath(System.String)">
+            <summary>
+            Convierte una ruta pública en la ruta física de disco, siempre dentro de wwwroot.
+            </summary>
+            <param name="rutaPublica">Ruta pública (por ejemplo, /uploads/funkos/foto.jpg).</param>
+            <returns>La ruta física, o null si la ruta escapa de wwwroot o no existe.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.IStorageService.Delete(System.String)">
+            <summary>Elimina del disco una imagen gestionada por el almacén.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Storage.StorageResult">
+            <summary>
+            Resultado de guardar un fichero: si salió bien, su ruta pública; si no, el motivo.
+            El controlador y el PageModel no abren ficheros: solo preguntan a este resultado.
+            </summary>
+            <param name="Ok">Si el fichero se guardó.</param>
+            <param name="Mensaje">Motivo del rechazo, si lo hubo.</param>
+            <param name="Ruta">Ruta pública del fichero guardado, si salió bien.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageResult.#ctor(System.Boolean,System.String,System.String)">
+            <summary>
+            Resultado de guardar un fichero: si salió bien, su ruta pública; si no, el motivo.
+            El controlador y el PageModel no abren ficheros: solo preguntan a este resultado.
+            </summary>
+            <param name="Ok">Si el fichero se guardó.</param>
+            <param name="Mensaje">Motivo del rechazo, si lo hubo.</param>
+            <param name="Ruta">Ruta pública del fichero guardado, si salió bien.</param>
+        </member>
+        <member name="P:FunkoApp.Shared.Services.Storage.StorageResult.Ok">
+            <summary>Si el fichero se guardó.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Services.Storage.StorageResult.Mensaje">
+            <summary>Motivo del rechazo, si lo hubo.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.Services.Storage.StorageResult.Ruta">
+            <summary>Ruta pública del fichero guardado, si salió bien.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageResult.Exito(System.String)">
+            <summary>Resultado de éxito con la ruta pública del fichero.</summary>
+            <param name="ruta">Ruta pública guardada.</param>
+            <returns>El resultado de éxito.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageResult.Fallo(System.String)">
+            <summary>Resultado de rechazo con el motivo.</summary>
+            <param name="mensaje">Motivo del rechazo.</param>
+            <returns>El resultado de rechazo.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Storage.StorageService">
+            <summary>
+                Implementación del servicio de almacenamiento sobre wwwroot/uploads/funkos.
+                Las comprobaciones, en orden: extensión (lista blanca), tamaño por fichero y firma
+                de los primeros bytes. El nombre lo decide el servidor, nunca el cliente: combina
+                fecha, un fragmento de GUID y el nombre saneado, de modo que dos subidas con el
+                mismo nombre no se pisan y un nombre con "../" no escribe fuera del almacén.
+            </summary>
+            <param name="env">Entorno de la aplicación, para localizar wwwroot.</param>
+            <param name="configuration">Configuración (sección Storage).</param>
+            <param name="logger">Logger del servicio.</param>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageService.#ctor(Microsoft.AspNetCore.Hosting.IWebHostEnvironment,Microsoft.Extensions.Configuration.IConfiguration,Microsoft.Extensions.Logging.ILogger{FunkoApp.Shared.Services.Storage.StorageService})">
+            <summary>
+                Implementación del servicio de almacenamiento sobre wwwroot/uploads/funkos.
+                Las comprobaciones, en orden: extensión (lista blanca), tamaño por fichero y firma
+                de los primeros bytes. El nombre lo decide el servidor, nunca el cliente: combina
+                fecha, un fragmento de GUID y el nombre saneado, de modo que dos subidas con el
+                mismo nombre no se pisan y un nombre con "../" no escribe fuera del almacén.
+            </summary>
+            <param name="env">Entorno de la aplicación, para localizar wwwroot.</param>
+            <param name="configuration">Configuración (sección Storage).</param>
+            <param name="logger">Logger del servicio.</param>
+        </member>
+        <member name="F:FunkoApp.Shared.Services.Storage.StorageService._carpeta">
+            <summary>Carpeta del almacén dentro de wwwroot.</summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Services.Storage.StorageService._extensionesPorDefecto">
+            <summary>Extensión y tamaño por defecto si la configuración no los fija.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageService.SaveAsync(Microsoft.AspNetCore.Http.IFormFile,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageService.GetPhysicalPath(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageService.Delete(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageService.FirmaValidaAsync(Microsoft.AspNetCore.Http.IFormFile,System.String,System.Threading.CancellationToken)">
+            <summary>
+                Comprueba la firma de los primeros bytes contra la extensión declarada.
+            </summary>
+            <param name="archivo">Imagen subida.</param>
+            <param name="extension">Extensión declarada, en minúsculas.</param>
+            <param name="cancellationToken">Token de cancelación.</param>
+            <returns>True si la firma corresponde al formato.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageService.RootWeb">
+            <summary>Devuelve la raíz wwwroot de la visión que ejecuta el servicio.</summary>
+            <returns>La ruta física de wwwroot.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Storage.StorageService.Sanea(System.String)">
+            <summary>
+                Deja el nombre del fichero reducido a letras y números, para que no viajen
+                separadores de ruta ni caracteres raros desde el cliente.
+            </summary>
+            <param name="nombre">Nombre original, sin extensión.</param>
+            <returns>El nombre saneado.</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Visitas.ContadorVistas">
+            <summary>
+            Implementación del contador de vistas sobre un diccionario compartido.
+            Es el "contador de altas en un servicio AddSingleton" del punto 17: una sola
+            instancia para toda la aplicación, la misma para todas las peticiones, de modo
+            que tres visitas seguidas al mismo funko ven 1, 2, 3 venga quien venga.
+            El diccionario es concurrente porque las peticiones llegan a la vez.
+            </summary>
+        </member>
+        <member name="F:FunkoApp.Shared.Services.Visitas.ContadorVistas._vistas">
+            <summary>Vistas acumuladas por funko.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Visitas.ContadorVistas.Incrementar(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Visitas.ContadorVistas.De(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Visitas.IContadorVistas">
+            <summary>
+            Contador de vistas de los funkos: un dato que es de todos los visitantes,
+            no de ninguno en particular (punto 17.5.1: el recuento de reproducciones de un
+            vídeo es de todos). Vive como servicio único de la aplicación y cada ficha de
+            funko le suma una vista cuando se muestra.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Visitas.IContadorVistas.Incrementar(System.Int64)">
+            <summary>
+            Suma una vista al funko y devuelve el total acumulado.
+            </summary>
+            <param name="funkoId">Identificador del funko visto.</param>
+            <returns>Las vistas que lleva ese funko, contando la que acaba de sumarse.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Visitas.IContadorVistas.De(System.Int64)">
+            <summary>
+            Consulta las vistas de un funko sin sumar nada.
+            </summary>
+            <param name="funkoId">Identificador del funko.</param>
+            <returns>Las vistas que lleva ese funko (0 si nadie lo ha visto).</returns>
+        </member>
+        <member name="T:FunkoApp.Shared.ViewModels.AltaViewModel">
+            <summary>
+            ViewModel del formulario de alta y edición de un funko: los datos del formulario
+            y solo ellos. Es una clase con propiedades y comportamiento (POO de verdad): además
+            de enlazar con el formulario —el objeto completo, con su prefijo de enlazado—, sabe
+            convertirse en la entidad que se guarda. Las dos visiones usan este mismo ViewModel,
+            como el ejemplo usa su <c>ProductFormViewModel</c> compartido.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.Id">
+            <summary>Identificador del funko (0 en el alta; lo usa la edición).</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.Nombre">
+            <summary>Nombre del funko.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.Categoria">
+            <summary>Categoría del catálogo; obligatoria, así que el formulario empieza sin elegir.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.Anio">
+            <summary>Año de la edición del funko.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.PrecioReferencia">
+            <summary>Precio de referencia en euros (el binder lo lee con cultura invariable).</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.Etiquetas">
+            <summary>Etiquetas marcadas en las casillas del formulario.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.EsNovedad">
+            <summary>Si el funko entra en el escaparate de novedades.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.Imagen">
+            <summary>
+            Imagen actual del funko (la ruta pública guardada). Se conserva en la edición
+            cuando no se sube ninguna nueva.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.ImagenFile">
+            <summary>
+            Imagen subida en el formulario (opcional). La guarda el servicio de almacenamiento:
+            el ViewModel solo transporta el fichero, no decide su nombre ni dónde vive.
+            </summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.Categorias">
+            <summary>Categorías disponibles en el desplegable del formulario.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.EtiquetasDisponibles">
+            <summary>Etiquetas disponibles en las casillas del formulario.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.EsEdicion">
+            <summary>Si el formulario está editando un funko en vez de dando de alta.</summary>
+        </member>
+        <member name="P:FunkoApp.Shared.ViewModels.AltaViewModel.Titulo">
+            <summary>Título del formulario.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.ViewModels.AltaViewModel.ToFormViewModel(FunkoApp.Shared.Dtos.FunkoDto)">
+            <summary>
+            Precarga el formulario con los datos de un funko que ya existe (edición).
+            El mapeo vive en el ViewModel compartido para que las dos visiones lo hagan
+            exactamente igual, como el ejemplo guarda su <c>ToFormViewModel</c>.
+            </summary>
+            <param name="funko">DTO que devuelve el servicio del catálogo.</param>
+            <returns>El propio formulario, listo para la vista de edición.</returns>
+        </member>
+        <member name="M:FunkoApp.Shared.ViewModels.AltaViewModel.ToEntity">
+            <summary>
+            Convierte el formulario en la entidad que se guarda en el catálogo.
+            Los textos se reciben con <c>?? string.Empty</c> porque el binder devuelve null en
+            los campos vacíos y este método puede llamarse antes de comprobar el ModelState:
+            aquí no se puede permitir un nulo. Los textos se recortan aquí y no en la vista.
+            La imagen vacía vuelve a null: el campo oculto del formulario manda la ruta actual
+            y, si no se sube ninguna nueva, esa ruta es la que se conserva.
+            </summary>
+            <returns>La entidad Funko lista para guardar.</returns>
+        </member>
+    </members>
+</doc>

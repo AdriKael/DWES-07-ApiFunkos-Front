@@ -1,0 +1,141 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="Spanish" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>Inglés</value>
+  </data>
+  <data name="Japanese" xml:space="preserve">
+    <value>Japonés</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>Catálogo</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categorías</value>
+  </data>
+  <data name="AddFunko" xml:space="preserve">
+    <value>Añadir Funko</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="Access" xml:space="preserve">
+    <value>Acceso</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Crear cuenta</value>
+  </data>
+  <data name="MyArea" xml:space="preserve">
+    <value>Mi zona</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Cerrar sesión</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Administrar</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="HeroEyebrow" xml:space="preserve">
+    <value>TU UNIVERSO COLECCIONABLE</value>
+  </data>
+  <data name="HeroTitle" xml:space="preserve">
+    <value>Encuentra tu próximo tesoro.</value>
+  </data>
+  <data name="HeroDescription" xml:space="preserve">
+    <value>Explora figuras, personajes y ediciones para completar tu colección. Descubre todos los Funkos disponibles en FunkoVerse.</value>
+  </data>
+  <data name="ExploreCatalog" xml:space="preserve">
+    <value>Explorar catálogo</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>BIENVENIDO A FUNKOVERSE</value>
+  </data>
+  <data name="CollectionStarts" xml:space="preserve">
+    <value>Tu colección empieza aquí.</value>
+  </data>
+  <data name="WelcomeDescription" xml:space="preserve">
+    <value>Consulta nuestro catálogo, descubre Funkos por categoría y encuentra las figuras que todavía faltan en tu colección.</value>
+  </data>
+  <data name="ViewCatalog" xml:space="preserve">
+    <value>Ver catálogo</value>
+  </data>
+  <data name="ExploreCategories" xml:space="preserve">
+    <value>Explorar categorías</value>
+  </data>
+  <data name="Latest" xml:space="preserve">
+    <value>LO MÁS NUEVO</value>
+  </data>
+  <data name="CatalogNews" xml:space="preserve">
+    <value>Novedades del catálogo</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>artículos</value>
+  </data>
+  <data name="VisitNumber" xml:space="preserve">
+    <value>Visita nº</value>
+  </data>
+  <data name="NoNews" xml:space="preserve">
+    <value>Todavía no hay novedades</value>
+  </data>
+  <data name="NoNewsDescription" xml:space="preserve">
+    <value>Cuando haya Funkos marcados como novedad, aparecerán aquí.</value>
+  </data>
+  <data name="FullCatalog" xml:space="preserve">
+    <value>Ver el catálogo completo</value>
+  </data>
+  <data name="LoginHeading" xml:space="preserve">
+    <value>Entra en la tienda</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Correo electrónico</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Mantener la sesión abierta</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="NoAccount" xml:space="preserve">
+    <value>¿TODAVÍA NO TIENES CUENTA?</value>
+  </data>
+  <data name="StoreRegistration" xml:space="preserve">
+    <value>Alta de la tienda</value>
+  </data>
+  <data name="ViewAs" xml:space="preserve">
+    <value>Ver como:</value>
+  </data>
+  <data name="Cards" xml:space="preserve">
+    <value>Fichas</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>Lista</value>
+  </data>
+  <data name="NoFunkos" xml:space="preserve">
+    <value>No hay Funkos registrados</value>
+  </data>
+  <data name="AddOne" xml:space="preserve">
+    <value>Cuando añadas uno, aparecerá aquí.</value>
+  </data>
+</root>

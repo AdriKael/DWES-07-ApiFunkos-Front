@@ -1,0 +1,23 @@
+meta {
+  name: El funko dado de baja sale del catálogo
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{base_url}}/Catalogo
+}
+
+tests {
+  test("El catálogo responde 200", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("El funko dado de baja ya no aparece", () => {
+    expect(res.getBody()).to.not.include(bru.getVar("nombre_editado"));
+  });
+}
+
+settings {
+  followRedirects: false
+}

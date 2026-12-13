@@ -1,0 +1,24 @@
+meta {
+  name: Vaciar la cesta
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/Carrito?handler=Vaciar
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_carrito}}
+}
+
+tests {
+  test("El envío cierra con PRG (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

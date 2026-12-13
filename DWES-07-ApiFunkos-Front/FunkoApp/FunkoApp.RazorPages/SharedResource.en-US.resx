@@ -1,0 +1,160 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="BrandCatalog" xml:space="preserve">
+    <value>Catalog</value>
+  </data>
+    <data name="BrandCategories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+    <data name="BrandAddFunko" xml:space="preserve">
+    <value>Add Funko</value>
+  </data>
+    <data name="BrandAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+    <data name="Cart" xml:space="preserve">
+    <value>Cart</value>
+  </data>
+    <data name="BrandManage" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+    <data name="BrandMyArea" xml:space="preserve">
+    <value>My account</value>
+  </data>
+    <data name="BrandSignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+    <data name="BrandLogin" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+    <data name="BrandRegister" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+    <data name="HomeEyebrow" xml:space="preserve">
+    <value>YOUR COLLECTIBLE UNIVERSE</value>
+  </data>
+    <data name="HomeTitle" xml:space="preserve">
+    <value>Find your next</value>
+  </data>
+    <data name="HomeTreasure" xml:space="preserve">
+    <value>treasure.</value>
+  </data>
+    <data name="HomeDescription" xml:space="preserve">
+    <value>Explore figures, characters and editions to complete your collection. Discover all the Funkos available at FunkoVerse.</value>
+  </data>
+    <data name="ExploreCatalog" xml:space="preserve">
+    <value>Explore catalog</value>
+  </data>
+    <data name="Welcome" xml:space="preserve">
+    <value>WELCOME TO FUNKOVERSE</value>
+  </data>
+    <data name="CollectionStarts" xml:space="preserve">
+    <value>Your collection starts</value>
+  </data>
+    <data name="Here" xml:space="preserve">
+    <value>here.</value>
+  </data>
+    <data name="WelcomeDescription" xml:space="preserve">
+    <value>Browse our catalog, discover Funkos by category and find the figures still missing from your collection.</value>
+  </data>
+    <data name="ViewCatalog" xml:space="preserve">
+    <value>View catalog</value>
+  </data>
+    <data name="ViewFullCatalog" xml:space="preserve">
+    <value>View the full catalog</value>
+  </data>
+    <data name="ExploreCategories" xml:space="preserve">
+    <value>Explore categories</value>
+  </data>
+    <data name="Latest" xml:space="preserve">
+    <value>LATEST</value>
+  </data>
+    <data name="CatalogNews" xml:space="preserve">
+    <value>New in the</value>
+  </data>
+    <data name="Catalog" xml:space="preserve">
+    <value>catalog</value>
+  </data>
+    <data name="Items" xml:space="preserve">
+    <value>items</value>
+  </data>
+    <data name="Visit" xml:space="preserve">
+    <value>Visit no.</value>
+  </data>
+    <data name="NoNews" xml:space="preserve">
+    <value>There are no new arrivals yet</value>
+  </data>
+    <data name="NoNewsDescription" xml:space="preserve">
+    <value>New arrivals will appear here when Funkos are marked as new.</value>
+  </data>
+    <data name="LoginEyebrow" xml:space="preserve">
+    <value>SIGN IN</value>
+  </data>
+    <data name="LoginTitle" xml:space="preserve">
+    <value>Enter the</value>
+  </data>
+    <data name="Shop" xml:space="preserve">
+    <value>store</value>
+  </data>
+    <data name="Email" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+    <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+    <data name="RememberMe" xml:space="preserve">
+    <value>Keep me signed in</value>
+  </data>
+    <data name="Enter" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+    <data name="NoAccount" xml:space="preserve">
+    <value>DON’T HAVE AN ACCOUNT YET?</value>
+  </data>
+    <data name="ShopRegistration" xml:space="preserve">
+    <value>Create your account</value>
+  </data>
+    <data name="CreateAccount" xml:space="preserve">
+    <value>Create an account</value>
+  </data>
+    <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+    <data name="Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+    <data name="Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+    <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+    <data name="FooterCourse" xml:space="preserve">
+    <value>2nd year · Server-side Web Development · ApiFunkos</value>
+  </data>
+    <data name="ViewAs" xml:space="preserve">
+    <value>View as:</value>
+  </data>
+    <data name="Cards" xml:space="preserve">
+    <value>Cards</value>
+  </data>
+    <data name="List" xml:space="preserve">
+    <value>List</value>
+  </data>
+</root>

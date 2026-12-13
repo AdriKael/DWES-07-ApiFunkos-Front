@@ -1,0 +1,30 @@
+meta {
+  name: Edición con el Id manipulado
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{base_url_mvc}}/Funkos/Editar/{{id_funko_mvc}}
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_gestion_mvc}}
+  Id: 9999
+  Nombre: Funko Truco
+  Categoria: Marvel
+  Anio: 2024
+  PrecioReferencia: 19.99
+}
+
+tests {
+  test("El formulario vuelve con el aviso (200), sin tocar nada", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include("no coincide con el de la ruta");
+  });
+}
+
+settings {
+  followRedirects: false
+}

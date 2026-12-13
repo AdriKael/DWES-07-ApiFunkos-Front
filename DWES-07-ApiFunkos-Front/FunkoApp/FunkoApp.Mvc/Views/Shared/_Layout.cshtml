@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>@ViewData["Title"] - FunkoVerse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" asp-controller="Funkos" asp-action="Index"><span class="brand-mark">F</span><span>FUNKO<span
+                class="brand-light">VERSE</span></span></a>
+    <nav>
+        <a asp-controller="Funkos" asp-action="Index">@Localizador["BrandCatalog"]</a>
+        <a asp-controller="Funkos" asp-action="Categorias">@Localizador["BrandCategories"]</a>
+        <a asp-controller="Funkos" asp-action="Alta">@Localizador["BrandAddFunko"]</a>
+    </nav>
+    <div class="topbar-actions">
+        @* Componente de vista: el resumen del carrito se recalcula en cada petición. *@
+        <vc:resumen-carrito />
+        @if (User.Identity?.IsAuthenticated == true) {
+            <span class="login-link">@User.Identity?.Name</span>
+            <a class="login-link" asp-controller="Cuenta" asp-action="MiCuenta">@Localizador["BrandMyArea"] <span>↗</span></a>
+            <a class="login-link" asp-controller="Cuenta" asp-action="Salir">@Localizador["BrandSignOut"] <span>↗</span></a>
+        }
+        else {
+            <a class="login-link" asp-controller="Cuenta" asp-action="Login">@Localizador["BrandLogin"] <span>↗</span></a>
+            <a class="login-link" asp-controller="Cuenta" asp-action="Registro">@Localizador["BrandRegister"]</a>
+        }
+        <div class="language-switcher" aria-label="Idioma">
+            <a asp-controller="Idioma" asp-action="Index" asp-route-lang="es-ES">ES</a>
+            <a asp-controller="Idioma" asp-action="Index" asp-route-lang="en-US">EN</a>
+            <a asp-controller="Idioma" asp-action="Index" asp-route-lang="ja-JP">日本語</a>
+        </div>
+    </div>
+</header>
+<main>@RenderBody()</main>
+<dialog id="app-dialog" class="app-dialog" data-message="@((TempData["Success"] as string) ?? (TempData["Error"] as string))" data-kind="@(TempData["Error"] is string ? "error" : "success")">
+    <div class="app-dialog-content"><p id="app-dialog-message"></p><div class="app-dialog-actions"><button type="button" id="app-dialog-cancel" class="secondary-button">@Localizador["Cancel"]</button><button type="button" id="app-dialog-ok" class="danger-button">@Localizador["Accept"]</button></div></div>
+</dialog>
+<footer><span>FUNKO<span class="brand-light">VERSE</span></span><span>@Localizador["FooterCourse"]</span>
+</footer>
+<script>
+(() => {
+  const dialog = document.getElementById('app-dialog');
+  const message = document.getElementById('app-dialog-message');
+  const cancel = document.getElementById('app-dialog-cancel');
+  const ok = document.getElementById('app-dialog-ok');
+  let pendingForm = null;
+  let pendingSubmitter = null;
+
+  const close = () => {
+    if (dialog.open) dialog.close();
+    pendingForm = null;
+    pendingSubmitter = null;
+  };
+
+  cancel.addEventListener('click', close);
+  ok.addEventListener('click', () => {
+    const form = pendingForm;
+    const submitter = pendingSubmitter;
+    close();
+    if (!form) return;
+
+    // requestSubmit conserva el botón pulsado (formaction, formmethod y name/value).
+    form.dataset.confirmed = 'true';
+    if (submitter && submitter.form === form) form.requestSubmit(submitter);
+    else form.requestSubmit();
+    delete form.dataset.confirmed;
+  });
+
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.dataset.confirmed === 'true') return;
+
+    const submitter = event.submitter;
+    const confirmation = submitter?.dataset.confirm || form.dataset.confirm;
+    if (!confirmation) return;
+
+    event.preventDefault();
+    pendingForm = form;
+    pendingSubmitter = submitter;
+    message.textContent = confirmation;
+    cancel.hidden = false;
+    ok.textContent = '@Localizador["Confirm"]';
+    dialog.showModal();
+  });
+
+  const initialMessage = dialog.dataset.message;
+  if (initialMessage) {
+    message.textContent = initialMessage;
+    cancel.hidden = true;
+    ok.textContent = '@Localizador["Close"]';
+    dialog.showModal();
+  }
+})();
+</script>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

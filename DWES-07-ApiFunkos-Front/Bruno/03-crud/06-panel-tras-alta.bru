@@ -1,0 +1,28 @@
+meta {
+  name: El funko creado aparece en el panel
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base_url}}/Admin/Funkos
+}
+
+tests {
+  test("El panel responde 200 y muestra el funko nuevo", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include(bru.getVar("nombre_nuevo"));
+  });
+
+  test("Se guarda el identificador del funko nuevo", () => {
+    const html = res.getBody();
+    const desdeElNombre = html.slice(html.indexOf(bru.getVar("nombre_nuevo")));
+    const coincidencia = desdeElNombre.match(/#(\d{3})/);
+    expect(coincidencia).to.not.be.null;
+    bru.setVar("id_funko", String(parseInt(coincidencia[1], 10)));
+  });
+}
+
+settings {
+  followRedirects: false
+}

@@ -16,10 +16,10 @@ public static class PublicCatalogEndpointExtensions
     /// </summary>
     public static WebApplication MapPublicCatalogEndpoint(this WebApplication app)
     {
-        app.MapGet("/api/catalogo", async (HttpContext http, ICatalogoService servicio, CancellationToken ct) =>
+        app.MapGet("/app/catalogo", async (HttpContext http, ICatalogoService servicio, CancellationToken ct) =>
         {
-            // ResponseCacheAttribute es metadata de MVC y no ejecuta su filtro en
-            // Minimal APIs. Publicamos explícitamente la política HTTP para que
+            // ResponseCacheAttribute es metadata de MVC
+            // Publicamos explícitamente la política HTTP para que
             // Response Caching y los clientes vean la misma cabecera en ambas vistas.
             http.Response.Headers.CacheControl = "public,max-age=60";
             return Results.Ok((await servicio.GetAllFunkosAsync(ct)).Where(funko => funko.Activo));

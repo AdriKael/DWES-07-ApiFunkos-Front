@@ -132,16 +132,6 @@
         <member name="P:FunkoApp.Shared.Dtos.ResumenCarrito.Total">
             <summary>Importe total del carrito.</summary>
         </member>
-        <member name="T:FunkoApp.Shared.Errors.StorageErrors">
-            <summary>
-            Errores de almacenamiento de archivos (subida, borrado y validación de ficheros).
-            </summary>
-        </member>
-        <member name="M:FunkoApp.Shared.Errors.StorageErrors.#ctor(System.String)">
-            <summary>
-            Errores de almacenamiento de archivos (subida, borrado y validación de ficheros).
-            </summary>
-        </member>
         <member name="T:FunkoApp.Shared.Extensions.SessionExtensions">
             <summary>
             Extensiones de la sesión para guardar objetos completos.

@@ -31,10 +31,10 @@ public class RazorPagesTests
     }
 
     [Test]
-    public async Task ApiCatalogo_PublicaCabecerasDeCache()
+    public async Task appCatalogo_PublicaCabecerasDeCache()
     {
         // Act: endpoint JSON sin sesión, identidad ni datos personalizados.
-        var respuesta = await _cliente.GetAsync("/api/catalogo");
+        var respuesta = await _cliente.GetAsync("/app/catalogo");
 
         // Assert: Response Caching publica una política de 60 segundos.
         respuesta.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -45,10 +45,10 @@ public class RazorPagesTests
     }
 
     [Test]
-    public async Task ApiCatalogo_AceptaCompresionGzip()
+    public async Task appCatalogo_AceptaCompresionGzip()
     {
         // Arrange
-        using var peticion = new HttpRequestMessage(HttpMethod.Get, "/api/catalogo");
+        using var peticion = new HttpRequestMessage(HttpMethod.Get, "/app/catalogo");
         peticion.Headers.AcceptEncoding.ParseAdd("gzip");
 
         // Act

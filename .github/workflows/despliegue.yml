@@ -1,41 +1,81 @@
-# Despliegue de FunkoVerse (punto 25, tarea 16 de la práctica).
-# Dos trabajos encadenados por needs: las pruebas mandan, y si fallan no se publica nada.
-# Las órdenes del YAML son las mismas que se ejecutan a mano: restore, build, test y
-# docker build/push de las dos visiones.
 name: Despliegue
 
 on:
+  pull_request:
+    branches:
+      - dev
+      - main
+
   push:
-    branches: [main]
+    branches:
+      - dev
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   DOTNET_VERSION: '10.0.x'
 
 jobs:
+
   pruebas:
+    name: Formato, compilación y tests
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-      - run: dotnet restore FunkoApp/FunkoApp.slnx
-      - run: dotnet build FunkoApp/FunkoApp.slnx --no-restore --configuration Release
-      # El back entero: unitarias y de integración. Las de navegador (FunkoApp.Test.E2E)
-      # no van aquí: exigen las dos aplicaciones levantadas en sus puertos.
-      - run: dotnet test FunkoApp/FunkoApp.Test/FunkoApp.Test.csproj --configuration Release --no-build
+
+      - name: Restaurar dependencias
+        run: dotnet restore FunkoApp/FunkoApp.slnx
+
+      - name: Comprobar formato del código
+        run: dotnet format whitespace FunkoApp/FunkoApp.slnx --verify-no-changes --no-restore
+
+      - name: Compilar solución
+        run: dotnet build FunkoApp/FunkoApp.slnx --no-restore --configuration Release
+
+      - name: Ejecutar tests
+        run: dotnet test FunkoApp/FunkoApp.Test/FunkoApp.Test.csproj --configuration Release --no-build
 
   publicar:
+    name: Publicar imágenes Docker
     needs: pruebas
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Iniciar sesión en Docker Hub
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USER }}
           password: ${{ secrets.DOCKERHUB_PASS }}
-      # Una imagen por visión, cada una con su Dockerfile por fases.
-      - run: docker build -f FunkoApp/FunkoApp.RazorPages/Dockerfile -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0" FunkoApp
-      - run: docker build -f FunkoApp/FunkoApp.Mvc/Dockerfile -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-mvc:1.0" FunkoApp
-      - run: docker push "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0"
-      - run: docker push "${{ secrets.DOCKERHUB_USER }}/funkoverse-mvc:1.0"
+
+      - name: Construir imagen Razor Pages
+        run: docker build -f FunkoApp/FunkoApp.RazorPages/Dockerfile -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0" FunkoApp
+
+      - name: Construir imagen MVC
+        run: docker build -f FunkoApp/FunkoApp.Mvc/Dockerfile -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-mvc:1.0" FunkoApp
+
+      - name: Publicar imagen Razor Pages
+        run: docker push "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0"
+
+      - name: Publicar imagen MVC
+        run: docker push "${{ secrets.DOCKERHUB_USER }}/funkoverse-mvc:1.0"

@@ -13,6 +13,17 @@
         },
         "runtime": {
           "FunkoApp.Shared.dll": {}
+        },
+        "resources": {
+          "en-US/FunkoApp.Shared.resources.dll": {
+            "locale": "en-US"
+          },
+          "es-ES/FunkoApp.Shared.resources.dll": {
+            "locale": "es-ES"
+          },
+          "ja-JP/FunkoApp.Shared.resources.dll": {
+            "locale": "ja-JP"
+          }
         }
       },
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.12": {

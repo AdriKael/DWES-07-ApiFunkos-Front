@@ -430,6 +430,12 @@
             <param name="ct">Token de cancelación de la petición.</param>
             <returns>La página, o 404 si el funko no existe.</returns>
         </member>
+        <member name="T:FunkoApp.RazorPages.Pages.IdiomaModel">
+            <summary>Guarda el idioma elegido en la cookie estándar de ASP.NET Core.</summary>
+        </member>
+        <member name="M:FunkoApp.RazorPages.Pages.IdiomaModel.#ctor(Microsoft.Extensions.Options.IOptions{Microsoft.AspNetCore.Builder.RequestLocalizationOptions})">
+            <summary>Guarda el idioma elegido en la cookie estándar de ASP.NET Core.</summary>
+        </member>
         <member name="T:FunkoApp.RazorPages.Pages.IndexModel">
             <summary>
             Portada de la tienda. El PageModel solo hace una cosa: pedirle los datos al servicio
@@ -461,6 +467,9 @@
             </summary>
             <param name="ct">Token de cancelación de la petición.</param>
             <returns>Tarea asíncrona.</returns>
+        </member>
+        <member name="T:FunkoApp.RazorPages.SharedResource">
+            <summary>Clase marcadora de los recursos de traducción de Razor Pages.</summary>
         </member>
         <!-- Badly formed XML comment ignored for member "T:FunkoApp.RazorPages.TagHelpers.SelloNuevoTagHelper" -->
         <member name="P:FunkoApp.RazorPages.TagHelpers.SelloNuevoTagHelper.EsNovedad">

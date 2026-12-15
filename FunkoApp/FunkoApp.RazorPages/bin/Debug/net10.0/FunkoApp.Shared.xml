@@ -297,6 +297,42 @@
             <param name="isDevelopment">Si el entorno actual es Development.</param>
             <returns>Tarea asíncrona.</returns>
         </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.LocalizationConfig">
+            <summary>Configuración compartida de localización para las dos visiones.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.LocalizationConfig.AddAppLocalization(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>Registra localizadores y culturas admitidas por la aplicación.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.LocalizationConfig.UseAppLocalization(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>Activa la cultura de cada petición antes del enrutamiento.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.PerformanceConfig">
+            <summary>
+            Configuración compartida de caché y compresión HTTP para las dos visiones.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.PerformanceConfig.AddPerformanceFeatures(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Registra Output Cache, Response Caching y compresión GZIP.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.PerformanceConfig.UsePerformanceCaching(Microsoft.AspNetCore.Builder.WebApplication)">
+            <summary>
+            Añade Response Caching y Output Cache después de autenticación/autorización.
+            La compresión se instala por separado antes de los archivos estáticos.
+            </summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Infrastructures.PublicCatalogEndpointExtensions">
+            <summary>
+            Endpoints públicos compartidos por las dos visiones para consultar el catálogo.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Infrastructures.PublicCatalogEndpointExtensions.MapPublicCatalogEndpoint(Microsoft.AspNetCore.Builder.WebApplication)">
+            <summary>
+            Expone el catálogo activo en JSON con Output Cache y Response Caching.
+            No utiliza sesión, identidad ni carrito, por lo que su respuesta es pública.
+            </summary>
+        </member>
         <member name="T:FunkoApp.Shared.Infrastructures.ServicesConfig">
             <summary>
             Configuración de servicios de negocio.
@@ -485,6 +521,9 @@
         <member name="P:FunkoApp.Shared.Models.Funko.EsNovedad">
             <summary>Si el funko entra en el escaparate de novedades.</summary>
         </member>
+        <member name="T:FunkoApp.Shared.Resources.SharedResource">
+            <summary>Marcador para los recursos de traducción compartidos por MVC y Razor Pages.</summary>
+        </member>
         <member name="T:FunkoApp.Shared.Services.Cart.CartService">
             <summary>
             Implementación de la cesta en sesión, con una clave independiente por usuario autenticado.
@@ -656,6 +695,19 @@
         </member>
         <member name="M:FunkoApp.Shared.Services.IFunkoService.ComprarAsync(System.Collections.Generic.IReadOnlyCollection{FunkoApp.Shared.Models.LineaCarrito},System.Threading.CancellationToken)">
             <summary>Valida y descuenta el stock de todas las líneas de una compra.</summary>
+        </member>
+        <member name="T:FunkoApp.Shared.Services.Localization.CurrencyConverter">
+            <summary>
+            Convierte importes cuyo valor original está almacenado en euros y los formatea
+            para la moneda asociada al idioma actual. Los tipos de cambio son manuales y
+            orientativos: deben actualizarse cuando se quiera reflejar otra cotización.
+            </summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Localization.CurrencyConverter.ConvertFromEuro(System.Decimal,System.String)">
+            <summary>Convierte un importe en euros según la cultura solicitada.</summary>
+        </member>
+        <member name="M:FunkoApp.Shared.Services.Localization.CurrencyConverter.Format(System.Decimal,System.String)">
+            <summary>Convierte y muestra el importe con el símbolo y formato de su moneda.</summary>
         </member>
         <member name="T:FunkoApp.Shared.Services.Storage.IStorageService">
             <summary>

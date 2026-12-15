@@ -12,6 +12,14 @@
         },
         "runtime": {
           "FunkoApp.RazorPages.dll": {}
+        },
+        "resources": {
+          "en-US/FunkoApp.RazorPages.resources.dll": {
+            "locale": "en-US"
+          },
+          "ja-JP/FunkoApp.RazorPages.resources.dll": {
+            "locale": "ja-JP"
+          }
         }
       },
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.12": {
@@ -75,6 +83,17 @@
           "FunkoApp.Shared.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
+          }
+        },
+        "resources": {
+          "en-US/FunkoApp.Shared.resources.dll": {
+            "locale": "en-US"
+          },
+          "es-ES/FunkoApp.Shared.resources.dll": {
+            "locale": "es-ES"
+          },
+          "ja-JP/FunkoApp.Shared.resources.dll": {
+            "locale": "ja-JP"
           }
         }
       }

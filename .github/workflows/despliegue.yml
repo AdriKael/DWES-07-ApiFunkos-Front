@@ -29,6 +29,41 @@ jobs:
     name: Formato, compilación y tests
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: funkos
+          POSTGRES_USER: funko
+          POSTGRES_PASSWORD: funko_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U funko -d funkos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
     steps:
       - name: Descargar código
         uses: actions/checkout@v4

@@ -24,6 +24,9 @@ public class FunkoService(AppDbContext context, ILogger<FunkoService> logger) : 
             .OrderBy(f => f.Nombre)
             .ToListAsync(cancellationToken);
 
+        // Information al listar: cada lectura del catálogo deja su trazo (punto 23).
+        logger.LogInformation("Listando el catálogo completo: {Total} funkos", funkos.Count);
+
         return funkos.ToDtoList();
     }
 
@@ -60,10 +63,11 @@ public class FunkoService(AppDbContext context, ILogger<FunkoService> logger) : 
             context.Funkos.Add(funko);
             await context.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex)
         {
             // Caso de dos peticiones simultáneas con el mismo nombre: gana una, la otra recibe null.
-            logger.LogWarning("No se pudo crear {Nombre}: el nombre ya existe en la base de datos", funko.Nombre);
+            // Error con excepción: el fallo del guardado queda en el registro con su pila (punto 23).
+            logger.LogError(ex, "No se pudo crear {Nombre}: error al guardar en la base de datos", funko.Nombre);
             context.Entry(funko).State = EntityState.Detached;
             return null;
         }
@@ -114,9 +118,10 @@ public class FunkoService(AppDbContext context, ILogger<FunkoService> logger) : 
         {
             await context.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex)
         {
-            logger.LogWarning("No se pudo actualizar {Id}: el nombre {Nombre} ya existe", id, funko.Nombre);
+            // Error con excepción: el fallo del guardado queda en el registro con su pila (punto 23).
+            logger.LogError(ex, "No se pudo actualizar {Id}: error al guardar el funko {Nombre}", id, funko.Nombre);
             return null;
         }
 
@@ -145,9 +150,21 @@ public class FunkoService(AppDbContext context, ILogger<FunkoService> logger) : 
             .ToListAsync(cancellationToken);
 
         // Primero se valida todo el pedido: si una sola línea falla, no se descuenta nada.
-        if (funkos.Count != ids.Count || lineas.Any(l =>
-                funkos.First(f => f.Id == l.FunkoId).Stock < l.Cantidad))
+        if (funkos.Count != ids.Count)
             return false;
+
+        foreach (var linea in lineas)
+        {
+            var disponible = funkos.First(f => f.Id == linea.FunkoId).Stock;
+
+            if (disponible < linea.Cantidad)
+            {
+                // Warning sin stock: el pedido se rechaza entero y queda el aviso en el registro.
+                logger.LogWarning("Stock insuficiente para el funko {FunkoId}: quedan {Stock} unidades y se piden {Cantidad}",
+                    linea.FunkoId, disponible, linea.Cantidad);
+                return false;
+            }
+        }
 
         foreach (var linea in lineas)
             funkos.First(f => f.Id == linea.FunkoId).Stock -= linea.Cantidad;

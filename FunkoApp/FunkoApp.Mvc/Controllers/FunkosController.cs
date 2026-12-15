@@ -1,15 +1,20 @@
 using FunkoApp.Mvc.ViewModels;
+using FunkoApp.Shared.Config;
 using FunkoApp.Shared.Data.Seed;
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Extensions;
+using FunkoApp.Shared.Infrastructures;
 using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services;
+using FunkoApp.Shared.Services.Precios;
 using FunkoApp.Shared.Services.Storage;
 using FunkoApp.Shared.Services.Visitas;
 using FunkoApp.Shared.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.Options;
 
 namespace FunkoApp.Mvc.Controllers;
 
@@ -23,11 +28,17 @@ namespace FunkoApp.Mvc.Controllers;
 /// <param name="servicio">Servicio del catálogo.</param>
 /// <param name="almacenamiento">Servicio de almacenamiento de imágenes.</param>
 /// <param name="visitas">Contador de vistas compartido por todos los visitantes.</param>
+/// <param name="tienda">Configuración de la tienda (sección Tienda de la configuración).</param>
+/// <param name="precios">Servicio de precios con su caché en memoria (tarea 13).</param>
+/// <param name="cacheSalida">Almacén de la caché de salida, para vaciar su etiqueta al escribir.</param>
 /// <param name="logger">Logger del controlador.</param>
 public class FunkosController(
     IFunkoService servicio,
     IStorageService almacenamiento,
     IContadorVistas visitas,
+    IOptions<TiendaConfig> tienda,
+    IPrecioService precios,
+    IOutputCacheStore cacheSalida,
     ILogger<FunkosController> logger) : Controller
 {
     /// <summary>
@@ -37,6 +48,7 @@ public class FunkosController(
     /// <param name="modo">Nuevo modo de vista, si se pide cambiar la preferencia.</param>
     /// <param name="ct">Token de cancelación de la petición.</param>
     /// <returns>La vista Index con su ListadoViewModel.</returns>
+    [OutputCache(PolicyName = OutputCacheConfig.Etiqueta)]
     public async Task<IActionResult> Index(string? modo, CancellationToken ct = default)
     {
         // Cambiar la preferencia es un GET que solo escribe una cookie y redirige:
@@ -64,6 +76,12 @@ public class FunkosController(
         var visitas = HttpContext.Session.GetInt32("visitas") ?? 0;
         ViewData["Visitas"] = visitas + 1;
         HttpContext.Session.SetInt32("visitas", visitas + 1);
+
+        // La configuración de la tienda viaja en ViewData con los otros datos sueltos
+        // de la página: una sección del JSON convertida en objeto (tarea 12).
+        ViewData["TiendaNombre"] = tienda.Value.Nombre;
+        ViewData["TiendaMoneda"] = tienda.Value.Moneda;
+        ViewData["TiendaIva"] = tienda.Value.Iva;
 
         // El modo activo viaja en ViewData, como los otros datos sueltos de la página.
         // Un valor manipulado cae en el modo por defecto.
@@ -96,6 +114,7 @@ public class FunkosController(
     /// <param name="ct">Token de cancelación de la petición.</param>
     /// <returns>La vista Detalle con su FichaViewModel, o 404 si el funko no existe.</returns>
     [HttpGet("funkos/{id:int}")]
+    [OutputCache(PolicyName = OutputCacheConfig.Etiqueta)]
     public async Task<IActionResult> Detalle(long id, CancellationToken ct = default)
     {
         var funko = await servicio.GetByIdAsync(id, ct);
@@ -107,7 +126,11 @@ public class FunkosController(
             return NotFound();
         }
 
-        return View(new FichaViewModel(funko, visitas.Incrementar(id)));
+        // El precio con IVA se calcula una vez cada caducidad: el servicio de precios lo
+        // guarda en la caché en memoria y la segunda petición no vuelve a calcular (tarea 13).
+        var precio = await precios.PrecioConIvaAsync(funko, ct);
+
+        return View(new FichaViewModel(funko, visitas.Incrementar(id), precio, precios.Linea));
     }
 
     /// <summary>
@@ -166,6 +189,10 @@ public class FunkosController(
             ModelState.AddModelError(nameof(modelo.Nombre), "Ya existe un Funko con ese nombre.");
             return View(modelo);
         }
+
+        // La caché de salida enseña el catálogo: se vacía su etiqueta en cuanto se escribe,
+        // para que el listado refleje el alta sin esperar a la caducidad (tarea 13).
+        await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
 
         // Patrón PRG: el POST no pinta nada, redirige al listado y el aviso de éxito
         // viaja en TempData, que sobrevive exactamente esta petición.
@@ -264,6 +291,10 @@ public class FunkosController(
             return RedirectToAction(nameof(Index));
         }
 
+        // La caché de salida enseña el catálogo: se vacía su etiqueta en cuanto se escribe,
+        // para que la ficha y el listado reflejen la edición sin esperar a la caducidad (tarea 13).
+        await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
+
         // Patrón PRG: el POST no pinta nada, redirige al listado y el aviso de éxito
         // viaja en TempData, igual que en la visión Razor Pages.
         TempData["Success"] = "Funko actualizado correctamente.";
@@ -284,6 +315,14 @@ public class FunkosController(
     public async Task<IActionResult> Baja(long id, CancellationToken ct = default)
     {
         var eliminado = await servicio.DeleteAsync(id, ct);
+
+        // La caché de salida se vacía solo si la baja ha tenido efecto: si no, el listado
+        // guardado sigue siendo cierto y no hay nada que refrescar (tarea 13).
+        if (eliminado)
+        {
+            await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
+        }
+
         logger.LogInformation("Baja del funko {Id}: {Resultado}", id, eliminado ? "hecha" : "no existía");
         return RedirectToAction(nameof(Index));
     }

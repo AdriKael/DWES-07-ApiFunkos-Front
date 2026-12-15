@@ -1,10 +1,13 @@
 using FluentAssertions;
 using FunkoApp.Mvc.Controllers;
 using FunkoApp.Mvc.ViewModels;
+using FunkoApp.Shared.Config;
 using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Infrastructures;
 using FunkoApp.Shared.Models;
 using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services;
+using FunkoApp.Shared.Services.Precios;
 using FunkoApp.Shared.Services.Storage;
 using FunkoApp.Shared.Services.Visitas;
 using FunkoApp.Shared.ViewModels;
@@ -12,7 +15,9 @@ using FunkoApp.Test.Fixtures;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using NUnit.Framework;
 
@@ -32,6 +37,8 @@ public class FunkosControllerTests
     private Mock<IFunkoService> _servicio = null!;
     private Mock<IStorageService> _almacenamiento = null!;
     private Mock<IContadorVistas> _visitas = null!;
+    private Mock<IPrecioService> _precios = null!;
+    private Mock<IOutputCacheStore> _cacheSalida = null!;
     private FunkosController _controlador = null!;
 
     [SetUp]
@@ -40,10 +47,15 @@ public class FunkosControllerTests
         _servicio = new Mock<IFunkoService>();
         _almacenamiento = new Mock<IStorageService>();
         _visitas = new Mock<IContadorVistas>();
+        _precios = new Mock<IPrecioService>();
+        _cacheSalida = new Mock<IOutputCacheStore>();
         _controlador = new FunkosController(
             _servicio.Object,
             _almacenamiento.Object,
             _visitas.Object,
+            Options.Create(new TiendaConfig { Nombre = "FunkoVerse", Moneda = "EUR", Iva = 21m }),
+            _precios.Object,
+            _cacheSalida.Object,
             NullLogger<FunkosController>.Instance);
 
         // TempData de verdad, con un proveedor en memoria: sin él, los avisos de PRG
@@ -243,5 +255,101 @@ public class FunkosControllerTests
 
         // Assert
         resultado.Should().BeOfType<NotFoundResult>();
+    }
+
+    [Test]
+    public async Task Alta_FormularioValido_VaciaLaEtiquetaDeLaCacheDeSalida()
+    {
+        // Arrange
+        _servicio.Setup(s => s.CreateAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(FunkoGuardado(9));
+
+        // Act
+        var resultado = await _controlador.Alta(FormularioValido());
+
+        // Assert
+        resultado.Should().BeOfType<RedirectToActionResult>();
+
+        // Verify: el alta vacía la etiqueta de la caché de salida exactamente una vez,
+        // para que el listado refleje el funko nuevo sin esperar a la caducidad (tarea 13).
+        _cacheSalida.Verify(
+            c => c.EvictByTagAsync(OutputCacheConfig.Etiqueta, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task Alta_NombreDuplicado_NoTocaLaCacheDeSalida()
+    {
+        // Arrange: el alta rechazada no cambia datos, así que la caché sigue siendo cierta.
+        _servicio.Setup(s => s.CreateAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((FunkoDto?)null);
+
+        // Act
+        await _controlador.Alta(FormularioValido());
+
+        // Assert + Verify: el formulario vuelve con el aviso y la caché no se vacía.
+        _cacheSalida.Verify(
+            c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Test]
+    public async Task Editar_FormularioValido_VaciaLaEtiquetaDeLaCacheDeSalida()
+    {
+        // Arrange
+        _servicio.Setup(s => s.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(FunkoGuardado());
+        _servicio.Setup(s => s.UpdateAsync(1, It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(FunkoGuardado());
+
+        // Act
+        await _controlador.Editar(1, FormularioValido(id: 1));
+
+        // Verify: la edición reflejada al instante vacía la etiqueta una sola vez.
+        _cacheSalida.Verify(
+            c => c.EvictByTagAsync(OutputCacheConfig.Etiqueta, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task Editar_ConIdDeFormularioDistinto_NoTocaLaCacheDeSalida()
+    {
+        // Act
+        await _controlador.Editar(1, FormularioValido(id: 2));
+
+        // Verify: el intento con el Id manipulado no llega a escribir nada (tarea 13).
+        _cacheSalida.Verify(
+            c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Test]
+    public async Task Baja_FunkoExistente_VaciaLaEtiquetaDeLaCacheDeSalida()
+    {
+        // Arrange
+        _servicio.Setup(s => s.DeleteAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        // Act
+        await _controlador.Baja(1);
+
+        // Verify: la fila que desaparece deja de estar en la caché de salida al instante.
+        _cacheSalida.Verify(
+            c => c.EvictByTagAsync(OutputCacheConfig.Etiqueta, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task Baja_FunkoNoExistente_NoTocaLaCacheDeSalida()
+    {
+        // Arrange: si la baja no tiene efecto, el listado guardado sigue siendo cierto.
+        _servicio.Setup(s => s.DeleteAsync(99, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+        // Act
+        await _controlador.Baja(99);
+
+        // Verify
+        _cacheSalida.Verify(
+            c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 }

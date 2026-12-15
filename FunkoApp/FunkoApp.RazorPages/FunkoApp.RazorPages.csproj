@@ -5,6 +5,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>
         <RootNamespace>FunkoApp.RazorPages</RootNamespace>
+        <!-- Enlaza el proyecto con su carpeta de user-secrets (punto 20). -->
+        <UserSecretsId>466761a5-6f67-4671-9669-318515a43853</UserSecretsId>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <!-- CS1570 y CS1587: los comentarios XML de las vistas .cshtml no son XML bien formado -->
         <NoWarn>$(NoWarn);NU1902;NU1903;CS1591;CS1570;CS1587</NoWarn>

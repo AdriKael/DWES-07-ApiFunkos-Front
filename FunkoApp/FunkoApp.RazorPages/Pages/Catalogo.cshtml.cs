@@ -1,8 +1,10 @@
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Extensions;
+using FunkoApp.Shared.Infrastructures;
 using FunkoApp.Shared.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoApp.RazorPages.Pages;
 
@@ -13,6 +15,7 @@ namespace FunkoApp.RazorPages.Pages;
 /// </summary>
 /// <param name="servicio">Servicio del catálogo.</param>
 /// <param name="logger">Logger de la página.</param>
+[OutputCache(PolicyName = OutputCacheConfig.Etiqueta)]
 public sealed class CatalogoModel(IFunkoService servicio, ILogger<CatalogoModel> logger) : PageModel
 {
     /// <summary>Funkos que se pintan en la página actual.</summary>

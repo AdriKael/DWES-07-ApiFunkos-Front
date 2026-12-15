@@ -16,9 +16,6 @@
         <span class="eyebrow"><i></i> @Localizador["HomeEyebrow"]</span>
         <h1>@Localizador["HomeTitle"] <em>@Localizador["HomeTreasure"]</em></h1>
         <p>@Localizador["HomeDescription"]</p>
-        @* La configuración de la tienda viene de IOptions<TiendaConfig> (tarea 12):
-           la sección Tienda del JSON gobierna nombre, moneda e IVA sin tocar código. *@
-        <p class="tienda-datos">@Model.Nombre · @Model.Moneda · IVA @Model.Iva %</p>
         <a class="hero-cta" asp-page="/Catalogo">@Localizador["ExploreCatalog"] <span>→</span></a>
     </div>
     <div class="hero-art">

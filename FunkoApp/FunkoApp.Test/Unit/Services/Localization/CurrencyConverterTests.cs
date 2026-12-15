@@ -32,9 +32,9 @@ public class CurrencyConverterTests
         CurrencyConverter.ConvertFromEuro(19.99m, "fr-FR").Should().Be(19.99m);
     }
 
-    [TestCase("en-US", "$" )]
-    [TestCase("ja-JP", "¥") ]
-    [TestCase("es-ES", "€") ]
+    [TestCase("en-US", "$")]
+    [TestCase("ja-JP", "¥")]
+    [TestCase("es-ES", "€")]
     public void Format_UtilizaElSimboloDeLaMoneda(string culture, string symbol)
     {
         CurrencyConverter.Format(19.99m, culture).Should().Contain(symbol);

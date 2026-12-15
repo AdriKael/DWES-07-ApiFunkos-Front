@@ -2,7 +2,11 @@ using FunkoApp.Shared.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Configuration;
 
 namespace FunkoApp.Test.Integration;
 
@@ -21,9 +25,18 @@ public class FunkoAppWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
     /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // La semilla del catálogo y de los usuarios solo corre en Development:
-        // la app de los tests arranca como en desarrollo para partir de los datos de ejemplo.
-        builder.UseEnvironment("Development");
+        // Testing es un entorno independiente: nunca debe ejecutar el borrado total
+        // de PostgreSQL/MongoDB reservado al arranque real en Development.
+        builder.UseEnvironment("Testing");
+
+        // Cada fábrica utiliza una base Mongo independiente para que los seeders
+        // de integración no escriban en la base funkos de Development/Production.
+        var nombreMongo = $"funkos-test-{Guid.NewGuid():N}";
+        builder.ConfigureAppConfiguration((_, configuration) =>
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["MongoDB:DatabaseName"] = nombreMongo
+            }));
 
         builder.ConfigureServices(services =>
         {
@@ -32,15 +45,21 @@ public class FunkoAppWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
             // El nombre se decide UNA vez: dentro del lambda cambiaría en cada scope
             // y cada petición acabaría en una base distinta.
             var nombreBase = $"funkos-test-{Guid.NewGuid():N}";
-            var descriptor = services.SingleOrDefault(
-                d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-            if (descriptor is not null)
-            {
-                services.Remove(descriptor);
-            }
+            // AddDbContext de la aplicación registra la configuración de Npgsql
+            // mediante IDbContextOptionsConfiguration. Quitar solo DbContextOptions
+            // no basta: EF combinaría Npgsql e InMemory y lanzaría la excepción
+            // "Only a single database provider can be registered" al crear el contexto.
+            services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
+            services.RemoveAll<DbContextOptions<AppDbContext>>();
+            services.RemoveAll<DbContextOptions>();
 
             services.AddDbContext<AppDbContext>(options =>
                 options.UseInMemoryDatabase(nombreBase));
+
+            // Los tests sustituyen Redis por caché en memoria: no necesitan un
+            // servidor externo y prueban la misma abstracción IDistributedCache.
+            services.RemoveAll<IDistributedCache>();
+            services.AddDistributedMemoryCache();
         });
     }
 }

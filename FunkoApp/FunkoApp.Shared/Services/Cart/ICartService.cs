@@ -9,7 +9,10 @@ namespace FunkoApp.Shared.Services.Cart;
 public interface ICartService
 {
     /// <summary>Líneas actuales de la cesta.</summary>
-    IReadOnlyList<LineaCarrito> Lineas { get; }
+    IReadOnlyList<LineaCarrito> Lineas
+    {
+        get;
+    }
 
     /// <summary>
     /// Añade un funko a la cesta; si ya está, sube la cantidad de su línea.

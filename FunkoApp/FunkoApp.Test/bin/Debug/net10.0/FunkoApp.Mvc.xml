@@ -1,0 +1,363 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>FunkoApp.Mvc</name>
+    </assembly>
+    <members>
+        <member name="T:FunkoApp.Mvc.Controllers.CarritoController">
+            <summary>
+            La cesta del visitante, guardada en la sesión (visión MVC).
+            Los tres movimientos (añadir, quitar y vaciar) cierran con el patrón
+            Post-Redirect-Get: el POST devuelve 302 y el mensaje viaja en TempData.
+            Equivale a la página Pages/Carrito/Index de la visión Razor Pages.
+            </summary>
+            <param name="cart">Cesta del visitante.</param>
+            <param name="servicio">Servicio del catálogo.</param>
+            <param name="logger">Logger del controlador.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CarritoController.#ctor(FunkoApp.Shared.Services.Cart.ICartService,FunkoApp.Shared.Services.ICatalogoService,Microsoft.Extensions.Logging.ILogger{FunkoApp.Mvc.Controllers.CarritoController})">
+            <summary>
+            La cesta del visitante, guardada en la sesión (visión MVC).
+            Los tres movimientos (añadir, quitar y vaciar) cierran con el patrón
+            Post-Redirect-Get: el POST devuelve 302 y el mensaje viaja en TempData.
+            Equivale a la página Pages/Carrito/Index de la visión Razor Pages.
+            </summary>
+            <param name="cart">Cesta del visitante.</param>
+            <param name="servicio">Servicio del catálogo.</param>
+            <param name="logger">Logger del controlador.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CarritoController.Index">
+            <summary>La cesta, con sus líneas y su resumen.</summary>
+            <returns>La vista Carrito/Index.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CarritoController.Anadir(System.Int64,System.Threading.CancellationToken)">
+            <summary>
+            Añade un funko a la cesta; si ya estaba, sube la cantidad de su línea.
+            Comprar es de quien se ha identificado: el botón lo ve todo el mundo, pero
+            sin identidad el [Authorize] manda al visitante al acceso (apartado 19).
+            </summary>
+            <param name="id">Identificador del funko.</param>
+            <param name="ct">Token de cancelación.</param>
+            <returns>Redirección a la cesta con el aviso en TempData.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CarritoController.Quitar(System.Int64)">
+            <summary>Quita la línea de un funko de la cesta.</summary>
+            <param name="id">Identificador del funko.</param>
+            <returns>Redirección a la cesta con el aviso en TempData.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CarritoController.Vaciar">
+            <summary>Vacía la cesta entera.</summary>
+            <returns>Redirección a la cesta con el aviso en TempData.</returns>
+        </member>
+        <member name="T:FunkoApp.Mvc.Controllers.CuentaController">
+            <summary>
+            Cuentas de la tienda con Identity (visión MVC): alta, acceso, salida y acceso denegado.
+            Responde en las mismas URLs /Account/... que espera la cookie de identidad (LoginPath
+            y AccessDeniedPath de AuthenticationConfig), como en la visión Razor Pages.
+            </summary>
+            <param name="usuarios">Gestor de usuarios de Identity.</param>
+            <param name="signInManager">Gestor de accesos de Identity.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.#ctor(Microsoft.AspNetCore.Identity.UserManager{FunkoApp.Shared.Models.AppUser},Microsoft.AspNetCore.Identity.SignInManager{FunkoApp.Shared.Models.AppUser})">
+            <summary>
+            Cuentas de la tienda con Identity (visión MVC): alta, acceso, salida y acceso denegado.
+            Responde en las mismas URLs /Account/... que espera la cookie de identidad (LoginPath
+            y AccessDeniedPath de AuthenticationConfig), como en la visión Razor Pages.
+            </summary>
+            <param name="usuarios">Gestor de usuarios de Identity.</param>
+            <param name="signInManager">Gestor de accesos de Identity.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.Login">
+            <summary>Pinta el formulario de acceso.</summary>
+            <returns>La vista Login.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.Login(System.String,System.String,System.Boolean)">
+            <summary>
+            Recibe el formulario de acceso. PasswordSignInAsync comprueba el hash de la clave
+            contra la base y, si coincide, escribe la cookie de identidad.
+            </summary>
+            <param name="email">Correo de la cuenta.</param>
+            <param name="password">Clave de la cuenta.</param>
+            <param name="rememberMe">Si la cookie debe sobrevivir al cerrar el navegador.</param>
+            <returns>302 al listado, o la misma vista con el error.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.Registro">
+            <summary>Pinta el formulario de alta.</summary>
+            <returns>La vista Registro.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.Registro(System.String,System.String,System.String)">
+            <summary>
+            Recibe el formulario de alta: crea la cuenta y entra con ella (patrón PRG).
+            La política de claves de Identity rechaza las claves flojas.
+            </summary>
+            <param name="email">Correo de la cuenta nueva.</param>
+            <param name="password">Clave de la cuenta nueva.</param>
+            <param name="password2">Repeticón de la clave.</param>
+            <returns>302 al listado, o la misma vista con el error.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.Salir">
+            <summary>Cierre de sesión: borra la identidad y vuelve al catálogo.</summary>
+            <returns>302 al listado.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.MiCuenta">
+            <summary>
+            Mi zona de la tienda: el perfil de quien se ha identificado (el correo con el
+            que entró) y el cambio de contraseña, con Identity. Protegida con [Authorize]:
+            sin identidad, el visitante aterriza en el acceso (apartado 19).
+            </summary>
+            <returns>La vista MiCuenta, o 302 al acceso.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.CambiarClave(System.String,System.String,System.String)">
+            <summary>
+            Cambia la contraseña de la cuenta conectada (patrón PRG).
+            La política de claves de Identity vuelve a aplicarse aquí: una clave floja
+            llega como error de la cuenta y se pinta en el formulario.
+            </summary>
+            <param name="claveActual">Contraseña actual, para comprobar que quien cambia es su dueño.</param>
+            <param name="claveNueva">Contraseña nueva.</param>
+            <param name="claveNueva2">Repeticón de la contraseña nueva.</param>
+            <returns>La vista con el error, o 302 a Mi zona con el éxito.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.CuentaController.AccessDenied">
+            <summary>La página de acceso denegado: aquí aterriza el Forbid de la zona de gestión.</summary>
+            <returns>La vista AccessDenied.</returns>
+        </member>
+        <member name="T:FunkoApp.Mvc.Controllers.FunkosController">
+            <summary>
+            Catálogo de Funkos en MVC.
+            Es el equivalente a los PageModels de la visión Razor Pages: recibe la petición,
+            pide los datos al servicio y devuelve una vista. La diferencia es que aquí un solo
+            controlador agrupa varias pantallas como acciones, en vez de una página con varios handlers.
+            Cada acción devuelve el resultado que le corresponde: vista, JSON o redirección según el caso.
+            </summary>
+            <param name="servicio">Servicio del catálogo.</param>
+            <param name="almacenamiento">Servicio de almacenamiento de imágenes.</param>
+            <param name="visitas">Contador de vistas compartido por todos los visitantes.</param>
+            <param name="logger">Logger del controlador.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.#ctor(FunkoApp.Shared.Services.ICatalogoService,FunkoApp.Shared.Services.Storage.IStorageService,FunkoApp.Shared.Services.Visitas.IContadorVistas,Microsoft.Extensions.Logging.ILogger{FunkoApp.Mvc.Controllers.FunkosController})">
+            <summary>
+            Catálogo de Funkos en MVC.
+            Es el equivalente a los PageModels de la visión Razor Pages: recibe la petición,
+            pide los datos al servicio y devuelve una vista. La diferencia es que aquí un solo
+            controlador agrupa varias pantallas como acciones, en vez de una página con varios handlers.
+            Cada acción devuelve el resultado que le corresponde: vista, JSON o redirección según el caso.
+            </summary>
+            <param name="servicio">Servicio del catálogo.</param>
+            <param name="almacenamiento">Servicio de almacenamiento de imágenes.</param>
+            <param name="visitas">Contador de vistas compartido por todos los visitantes.</param>
+            <param name="logger">Logger del controlador.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Index(System.String,System.Threading.CancellationToken)">
+            <summary>
+            El listado del catálogo. Responde a la ruta por convención "/Funkos".
+            Con el parámetro <c>modo</c> cambia la preferencia de vista (cookie) y redirige.
+            </summary>
+            <param name="modo">Nuevo modo de vista, si se pide cambiar la preferencia.</param>
+            <param name="ct">Token de cancelación de la petición.</param>
+            <returns>La vista Index con su ListadoViewModel.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Categorias(System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Listado del catálogo filtrado por categoría.</summary>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Detalle(System.Int64,System.Threading.CancellationToken)">
+            <summary>
+            La ficha de un funko. Responde SOLO a "/funkos/{id}".
+            Lleva su propia plantilla de ruta con atributo, que es el equivalente en MVC
+            a la línea @page "{id:int}" de Razor Pages: el ":int" obliga al identificador
+            a ser numérico y cualquier otro texto ni siquiera llega a la acción.
+            Cada ficha servida es una vista del funko y suma uno al contador compartido.
+            </summary>
+            <param name="id">Identificador que viene en la ruta.</param>
+            <param name="ct">Token de cancelación de la petición.</param>
+            <returns>La vista Detalle con su FichaViewModel, o 404 si el funko no existe.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Alta(System.Threading.CancellationToken)">
+            <summary>
+            El formulario de alta: GET pinta la vista con su AltaViewModel.
+            Zona de gestión: solo el rol Admin entra (tarea 11); quien no lo tiene
+            aterriza en la página de acceso denegado.
+            </summary>
+            <returns>La vista Alta con el formulario vacío.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Alta(FunkoApp.Shared.ViewModels.AltaViewModel,System.Threading.CancellationToken)">
+            <summary>
+            Recibe el formulario de alta: guarda el funko y redirige al listado (patrón PRG).
+            Si el nombre ya existe, vuelve a la vista con el aviso: vista o redirección según el caso.
+            El token antifalsificación es obligatorio: un envío sin él responde 400 sin tocar nada.
+            </summary>
+            <param name="modelo">Formulario que envía la vista.</param>
+            <param name="ct">Token de cancelación de la petición.</param>
+            <returns>Redirección al listado, o la vista Alta si hay errores.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Editar(System.Int64,System.Threading.CancellationToken)">
+            <summary>
+            Formulario de edición precargado. Equivale a la precarga con "?editar=" de la
+            visión Razor Pages: si el Id no existe, se redirige al listado con aviso.
+            Zona de gestión: solo el rol Admin entra (tarea 11).
+            </summary>
+            <param name="id">Identificador del funko a editar (solo de la ruta).</param>
+            <param name="ct">Token de cancelación de la petición.</param>
+            <returns>La vista Editar con el formulario relleno, o redirect si no existe.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Editar(System.Int64,FunkoApp.Shared.ViewModels.AltaViewModel,System.Threading.CancellationToken)">
+            <summary>
+            Recibe la edición. El identificador llega dos veces: en la ruta, que es la que enlazó
+            el catálogo y que por eso es fiable, y en el campo oculto del formulario, que lo pinta
+            el servidor pero que el cliente puede cambiar. Los dos tienen que decir lo mismo.
+            Zona de gestión: solo el rol Admin entra (tarea 11).
+            </summary>
+            <param name="id">Identificador de la ruta, el que enlazó el catálogo.</param>
+            <param name="modelo">Formulario con el Id oculto.</param>
+            <param name="ct">Token de cancelación de la petición.</param>
+            <returns>Redirección al listado, o la vista Editar si hay errores.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Baja(System.Int64,System.Threading.CancellationToken)">
+            <summary>
+            Da de baja un funko del catálogo (baja lógica) y redirige al listado.
+            El token antifalsificación es obligatorio: un envío sin él responde 400 sin tocar nada.
+            </summary>
+            <param name="id">Identificador del funko a dar de baja.</param>
+            <param name="ct">Token de cancelación de la petición.</param>
+            <returns>Redirección al listado.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Descargar(System.String)">
+            <summary>
+            Descarga de una imagen del catálogo con Content-Disposition: attachment.
+            La ruta pública se resuelve contra wwwroot con la defensa contra rutas trucadas:
+            si escapa del directorio de subidas, la respuesta es 404 y no se sirve nada.
+            </summary>
+            <param name="ruta">Ruta pública de la imagen (por ejemplo, /uploads/funkos/foto.jpg).</param>
+            <returns>El fichero como descarga, o 404 si la ruta no es válida.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Datos(System.Threading.CancellationToken)">
+            <summary>
+            El catálogo en JSON: el mismo dato que el listado, para clientes que no son un
+            navegador. Es la tercera forma de resultado de la tarea 5: vista, JSON o redirección.
+            </summary>
+            <param name="ct">Token de cancelación de la petición.</param>
+            <returns>El listado en formato application/json.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.ToForm(FunkoApp.Shared.Dtos.FunkoDto)">
+            <summary>
+            Pasa del DTO del servicio al formulario. El mapeo vive en el proyecto compartido
+            para que las dos visiones lo hagan exactamente igual.
+            </summary>
+            <param name="funko">DTO devuelto por el servicio.</param>
+            <returns>Formulario listo para la vista de edición.</returns>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.FunkosController.Error">
+            <summary>
+            La vista de error del sistema UseExceptionHandler.
+            </summary>
+            <returns>La vista Error con el detalle del fallo, si lo hubo.</returns>
+        </member>
+        <member name="T:FunkoApp.Mvc.Controllers.IdiomaController">
+            <summary>Guarda el idioma elegido en la cookie estándar de ASP.NET Core.</summary>
+        </member>
+        <member name="M:FunkoApp.Mvc.Controllers.IdiomaController.#ctor(Microsoft.Extensions.Options.IOptions{Microsoft.AspNetCore.Builder.RequestLocalizationOptions})">
+            <summary>Guarda el idioma elegido en la cookie estándar de ASP.NET Core.</summary>
+        </member>
+        <member name="T:FunkoApp.Mvc.SharedResource">
+            <summary>Clase marcadora de los recursos de traducción de la visión MVC.</summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:FunkoApp.Mvc.TagHelpers.SelloNuevoTagHelper" -->
+        <member name="P:FunkoApp.Mvc.TagHelpers.SelloNuevoTagHelper.EsNovedad">
+            <summary>Si el funko es novedad y debe llevar el sello.</summary>
+        </member>
+        <member name="M:FunkoApp.Mvc.TagHelpers.SelloNuevoTagHelper.Process(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext,Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput)">
+            <inheritdoc />
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:FunkoApp.Mvc.ViewComponents.ResumenCarritoViewComponent" -->
+        <!-- Badly formed XML comment ignored for member "M:FunkoApp.Mvc.ViewComponents.ResumenCarritoViewComponent.#ctor(FunkoApp.Shared.Services.Cart.ICartService)" -->
+        <member name="M:FunkoApp.Mvc.ViewComponents.ResumenCarritoViewComponent.Invoke">
+            <summary>
+            Monta el resumen y devuelve su vista por defecto.
+            </summary>
+            <returns>Vista del componente con el resumen ya calculado.</returns>
+        </member>
+        <member name="T:FunkoApp.Mvc.ViewModels.ErrorViewModel">
+            <summary>
+            ViewModel de la página de error del sistema UseExceptionHandler.
+            </summary>
+            <param name="Ruta">Ruta de la petición que falló.</param>
+            <param name="Mensaje">Detalle del fallo; se muestra solo si lo hay.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.ViewModels.ErrorViewModel.#ctor(System.String,System.String)">
+            <summary>
+            ViewModel de la página de error del sistema UseExceptionHandler.
+            </summary>
+            <param name="Ruta">Ruta de la petición que falló.</param>
+            <param name="Mensaje">Detalle del fallo; se muestra solo si lo hay.</param>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.ErrorViewModel.Ruta">
+            <summary>Ruta de la petición que falló.</summary>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.ErrorViewModel.Mensaje">
+            <summary>Detalle del fallo; se muestra solo si lo hay.</summary>
+        </member>
+        <member name="T:FunkoApp.Mvc.ViewModels.FichaViewModel">
+            <summary>
+            ViewModel de la ficha de un funko: el funko más lo que la vista necesita calcular.
+            El precio con IVA se calcula aquí (POO de verdad): la vista solo pinta el resultado,
+            igual que la tarjeta del listado con su función local.
+            </summary>
+            <param name="Funko">Funko cuya ficha se pinta.</param>
+            <param name="Vistas">Vistas acumuladas del funko, contando esta.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.ViewModels.FichaViewModel.#ctor(FunkoApp.Shared.Dtos.FunkoDto,System.Int32)">
+            <summary>
+            ViewModel de la ficha de un funko: el funko más lo que la vista necesita calcular.
+            El precio con IVA se calcula aquí (POO de verdad): la vista solo pinta el resultado,
+            igual que la tarjeta del listado con su función local.
+            </summary>
+            <param name="Funko">Funko cuya ficha se pinta.</param>
+            <param name="Vistas">Vistas acumuladas del funko, contando esta.</param>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.FichaViewModel.Funko">
+            <summary>Funko cuya ficha se pinta.</summary>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.FichaViewModel.Vistas">
+            <summary>Vistas acumuladas del funko, contando esta.</summary>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.FichaViewModel.PrecioConIva">
+            <summary>Precio final con IVA, ya formateado para la vista.</summary>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.FichaViewModel.Titulo">
+            <summary>Título de la ficha.</summary>
+        </member>
+        <member name="T:FunkoApp.Mvc.ViewModels.ListadoViewModel">
+            <summary>
+            ViewModel del listado del catálogo: lo que la vista del listado necesita, nada más.
+            La vista no pinta la entidad Funko: pinta este modelo, que ya trae calculados
+            el recuento y el estado del listado.
+            </summary>
+            <param name="Funkos">Funkos que se pintan en el listado.</param>
+        </member>
+        <member name="M:FunkoApp.Mvc.ViewModels.ListadoViewModel.#ctor(System.Collections.Generic.IReadOnlyList{FunkoApp.Shared.Dtos.FunkoDto})">
+            <summary>
+            ViewModel del listado del catálogo: lo que la vista del listado necesita, nada más.
+            La vista no pinta la entidad Funko: pinta este modelo, que ya trae calculados
+            el recuento y el estado del listado.
+            </summary>
+            <param name="Funkos">Funkos que se pintan en el listado.</param>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.ListadoViewModel.Funkos">
+            <summary>Funkos que se pintan en el listado.</summary>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.ListadoViewModel.Total">
+            <summary>Total de funkos del listado.</summary>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.ListadoViewModel.HayFunkos">
+            <summary>Si el listado tiene algo que pintar.</summary>
+        </member>
+        <member name="P:FunkoApp.Mvc.ViewModels.ListadoViewModel.Novedades">
+            <summary>Cuántos funkos del listado son novedades.</summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

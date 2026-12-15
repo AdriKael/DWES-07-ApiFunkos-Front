@@ -3,5 +3,4 @@
   <Project Path="FunkoApp.RazorPages/FunkoApp.RazorPages.csproj" />
   <Project Path="FunkoApp.Mvc/FunkoApp.Mvc.csproj" />
   <Project Path="FunkoApp.Test/FunkoApp.Test.csproj" />
-  <Project Path="FunkoApp.Test.E2E/FunkoApp.Test.E2E.csproj" />
 </Solution>

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace FunkoApp.Shared.Data;
 
 /// <summary>
-/// Contexto de EF Core contra la base de datos en memoria.
+/// Contexto de EF Core contra PostgreSQL.
 /// Vive en Data/, que es donde va el DbContext; los servicios lo reciben
 /// por inyección de dependencias y nunca crean uno nuevo a mano.
 /// Es un <see cref="IdentityDbContext{TUser}"/> con un único contexto: las tablas de
@@ -17,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 {
     /// <summary>Funkos del catálogo.</summary>
     public DbSet<Funko> Funkos => Set<Funko>();
+    public DbSet<CategoriaCatalogo> Categorias => Set<CategoriaCatalogo>();
+    // Proveedores se almacenan en MongoDB y no forman parte de este DbContext.
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -35,10 +37,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             // y el motivo de que CreateAsync devuelva null si ya existe.
             entity.HasIndex(f => f.Nombre).IsUnique();
 
-            // Las etiquetas se quedan como colección en memoria: el enunciado pide
-            // EF Core InMemory como persistencia de laboratorio, así que no hace falta
-            // la conversión a una sola columna de texto que usa el ejemplo en SQLite.
+            // Las etiquetas se almacenan como array de texto de PostgreSQL mediante el soporte
+            // de colecciones primitivas de Npgsql.
             entity.Property(f => f.Etiquetas);
+            entity.HasOne(f => f.CategoriaCatalogo).WithMany(c => c.Funkos).HasForeignKey(f => f.CategoriaCatalogoId).IsRequired().OnDelete(DeleteBehavior.Restrict);
         });
+
+        modelBuilder.Entity<CategoriaCatalogo>(entity => { entity.HasKey(x => x.Id); entity.Property(x => x.Nombre).HasMaxLength(100).IsRequired(); entity.HasIndex(x => x.Nombre).IsUnique(); });
     }
 }

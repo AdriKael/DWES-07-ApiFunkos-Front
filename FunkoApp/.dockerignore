@@ -1,12 +1,7 @@
-# Lo que no entra en el contexto de construcción de la imagen (punto 25.6).
-# Solo se lleva el código: sin compilaciones previas, sin temporales ni configuración de IDEs.
-**/bin/
-**/obj/
-**/out/
-**/.idea/
-**/.vs/
+**/bin
+**/obj
+**/.vs
+**/.idea
 **/*.user
 **/*.suo
-**/*.DotSettings.user
-**/TestResults/
-**/logs/
+FunkoApp.Test/

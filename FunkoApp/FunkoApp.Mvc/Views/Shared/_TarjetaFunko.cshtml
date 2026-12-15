@@ -9,7 +9,7 @@
 *@
 @model FunkoDto
 <article class="product-card">
-    <div class="product-image"><span class="product-tag">@Model.Categoria</span>
+    <div class="product-image"><span class="product-tag">@Model.CategoriaNombre</span>
         @* Tag Helper propio: pinta el sello de "nuevo" solo si el funko es novedad. *@
         <sello-nuevo es-novedad="@Model.EsNovedad" />
         @* Razor escapa el nombre del funko: un script escrito ahí sale como texto. *@
@@ -17,6 +17,10 @@
              onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
     </div>
     <div class="product-info">
+        @if (User.IsInRole(UserSeeder.RolAdmin))
+        {
+            <p class="field-help"><strong>Proveedor:</strong> @Model.ProveedorNombre</p>
+        }
         <div class="product-title-row"><h3>
                 <a asp-action="Detalle" asp-route-id="@Model.Id">@Model.Nombre</a>
             </h3><span class="product-id">#@Model.Id.ToString("D3")</span></div>

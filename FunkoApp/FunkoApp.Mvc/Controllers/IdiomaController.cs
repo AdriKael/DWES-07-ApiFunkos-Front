@@ -15,7 +15,10 @@ public class IdiomaController(IOptions<RequestLocalizationOptions> opciones) : C
         CultureInfo? cultura = null;
         if (!string.IsNullOrWhiteSpace(lang))
         {
-            try { cultura = new CultureInfo(lang); }
+            try
+            {
+                cultura = new CultureInfo(lang);
+            }
             catch (CultureNotFoundException) { cultura = null; }
         }
 

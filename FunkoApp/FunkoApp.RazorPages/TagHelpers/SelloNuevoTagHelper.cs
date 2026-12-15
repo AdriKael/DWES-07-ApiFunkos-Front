@@ -13,7 +13,10 @@ namespace FunkoApp.RazorPages.TagHelpers;
 public class SelloNuevoTagHelper : TagHelper
 {
     /// <summary>Si el funko es novedad y debe llevar el sello.</summary>
-    public bool EsNovedad { get; set; }
+    public bool EsNovedad
+    {
+        get; set;
+    }
 
     /// <inheritdoc />
     public override void Process(TagHelperContext context, TagHelperOutput output)

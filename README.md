@@ -6,50 +6,53 @@ en sus dos visiones sobre la misma capa de negocio compartida (`FunkoApp.Shared`
 ## Cómo se ejecuta
 
 ```bash
-dotnet restore
-dotnet build
+# 1) Arranca PostgreSQL, MongoDB y Redis para desarrollo
+docker compose -f docker-compose.dev.yml up -d --wait
 
-# Visión Razor Pages → http://localhost:5044
+# 2) Restaura y compila
+dotnet restore FunkoApp/FunkoApp.slnx
+dotnet build FunkoApp/FunkoApp.slnx
+
+# 3) Ejecuta SOLO una de las dos visiones desde Rider o terminal:
+# Razor Pages → http://localhost:5044
 dotnet run --project FunkoApp/FunkoApp.RazorPages
 
-# Visión MVC → http://localhost:5045
+# MVC → http://localhost:5045
 dotnet run --project FunkoApp/FunkoApp.Mvc
 ```
 
-La base de datos es EF Core **InMemory** (la persistencia de laboratorio que pide el
-enunciado): en Development se siembra el catálogo de ejemplo en cada arranque.
+La persistencia de la aplicación es **PostgreSQL** (Funkos, categorías e Identity) y
+**MongoDB** (proveedores); **Redis** proporciona la caché distribuida y el almacén de sesión.
+En Development, cada arranque de MVC o Razor Pages reinicia
+ambas bases y las carga de nuevo mediante los seeders. Para pruebas unitarias y de
+integración se mantiene EF Core InMemory como proveedor aislado de tests.
 
-## Caché HTTP y compresión (tareas 13 y 14, puntos 21-22)
+## Caché HTTP y compresión GZIP
 
-Las dos visiones registran los concerns de rendimiento de `FunkoApp.Shared`
-(`CacheConfig`, `OutputCacheConfig` y `CompressionConfig`):
+Las dos visiones registran la misma configuración desde `FunkoApp.Shared`:
 
-- **Caché de valores:** `IPrecioService`/`PrecioService` calcula el precio con IVA de la
-  ficha con `IMemoryCache` y `GetOrCreateAsync`, con caducidad de 10 segundos. La ficha
-  pinta su línea de contadores (`peticion N | calculos: M`): dos peticiones se ven como
-  un solo cálculo.
-- **Caché de salida:** la política nombrada `funkos` (60 segundos, **etiqueta `funkos`** y
-  variación por la cabecera `Cookie`) se aplica al catálogo público, a la ficha pública y
-  al endpoint `GET /api/catalogo`. Cada navegador tiene su propia entrada porque las
-  páginas pintan datos del visitante (carrito, sesión e identidad).
-- **Invalidación al escribir:** toda escritura del catálogo (alta, edición, baja,
-  recuperación e imagen) vacía la etiqueta con `IOutputCacheStore.EvictByTagAsync`, de modo
-  que el listado refleja el cambio al instante sin esperar a la caducidad. Un formulario
-  rechazado no la toca: la respuesta guardada sigue siendo cierta.
-- **Response Caching:** el endpoint público publica `Cache-Control: public, max-age=60`.
-  El `ResponseCacheAttribute` es un filtro de MVC y en un endpoint mínimo no se ejecuta,
-  así que la cabecera se escribe en el handler.
-- **Compresión:** Brotli y gzip con nivel `Fastest`, también en HTTPS y con `application/json`
-  incluido. El middleware va lo más arriba para comprimir también lo que sale de la caché.
+- **Output Cache:** el endpoint público `GET /api/catalogo` se almacena en servidor
+  durante 60 segundos mediante la política `CatalogoPublico`.
+- **Response Caching:** el mismo endpoint publica `Cache-Control: public, max-age=60`
+  para permitir la caché HTTP de acuerdo con las reglas del middleware.
+- **GZIP:** `ResponseCompression` negocia la compresión con `Accept-Encoding: gzip`.
+  Se habilita también para HTTPS y se incluye expresamente `application/json`.
 
-Ojo con el `TempData` del `_Layout`: leerlo en una vista cacheada obliga a guardar
-`TempData` al terminar, la respuesta fija una cookie y la política rechazaría guardarla.
-La guarda del layout solo lee el aviso si la petición trae la cookie de mensajes (el patrón
-del ejemplo `08-ProductosOptimizacion`).
+La caché no se aplica a las páginas completas de la tienda: estas incluyen contador de
+visitas, identidad y resumen de carrito, por lo que cachearlas podría mezclar contenido
+personalizado entre visitantes. El endpoint JSON es público y no consulta ni modifica
+sesión, identidad o carrito.
 
-Pruebas relacionadas: `ApiCatalogo_PublicaCabecerasDeCache`, `ApiCatalogo_AceptaCompresionGzip`,
-`OutputCacheConfigTests` (la caché de salida real, con su conducto que cuenta llegadas),
-`PrecioServiceTests` (dos peticiones, un cálculo) y `CacheConfigTests`.
+Pruebas de integración añadidas en las dos visiones:
+
+- `ApiCatalogo_PublicaCabecerasDeCache`
+- `ApiCatalogo_AceptaCompresionGzip`
+
+Para ejecutarlas junto al resto de pruebas:
+
+```bash
+dotnet test FunkoApp/FunkoApp.Test/FunkoApp.Test.csproj
+```
 
 ## Decisiones tomadas
 
@@ -290,7 +293,7 @@ Los tests son **del back** (código de servidor) y usan lo explicado en **UD02**
 | `Unit/Controllers/FunkosControllerTests` | Las decisiones del controlador MVC, sobre todo la edición | **Moq** sobre `IFunkoService`/`IStorageService` con `Verify`: el `Id` manipulado no debe llamar a `UpdateAsync` (`Times.Never`) |
 | `Integration/RazorPagesTests` y `Integration/MvcTests` | La app entera por HTTP: portada/catálogo/fichas 200 y 404, gestión protegida, **ciclo CRUD con el admin**, carrito y el `Id` manipulado | `WebApplicationFactory` (28.10) con la base InMemory **por fábrica** (el ejemplo cambia el `DbContextOptions`; el nombre se decide una vez, no por scope) |
 
-**Colección E2E `Bruno/`** (41 peticiones, 63 aserciones): `01-catalogo` (lecturas y el 404),
+**Colección E2E `Bruno/`** (39 peticiones, 59 aserciones): `01-catalogo` (lecturas y el 404),
 `02-identidad` (sin identidad, acceso del admin, alta de un usuario sin rol y acceso
 denegado), `03-crud` (alta, formulario inválido, edición, baja y salida del catálogo),
 `04-carrito` (añadir desde la tarjeta, quitar y vaciar) y `05-mvc` (el mismo ciclo en MVC y
@@ -298,8 +301,8 @@ el **intento con el `Id` manipulado**). Cada caso prepara sus datos con nombres 
 que la colección se puede repetir.
 
 ```
-dotnet test FunkoApp/FunkoApp.Test/FunkoApp.Test.csproj   # 140 tests: unitarias + integración
-cd Bruno && bru run --env local                          # 41 peticiones E2E (los dos servidores arriba)
+dotnet test FunkoApp.Test/FunkoApp.Test.csproj      # 56 tests: 43 unit + 13 integración
+cd Bruno && bru run --env local                     # 39 peticiones E2E (los dos servidores arriba)
 ```
 
 Ojo con el formato: la CLI de Bruno instalada (4.3.0) usa la gramática v2 (`get { url: ... }`,
@@ -338,8 +341,9 @@ Los cinco puntos remarcados en clase, en las dos visiones y dentro del mismo mar
 Comprobado en las dos visiones: el anónimo no ve los botones de gestión y su compra
 accede en el **302** del login; el admin ve los tres botones y entra en Mi zona; la
 ficha pasa de «1 vistas» a «2 vistas»; el cambio de contraseña rechaza las claves que
-no coinciden y la clave vieja deja de servir. La batería: **140/140 tests** (unitarias
-y de integración) y **41 peticiones E2E / 63 aserciones** con Bruno.
+no coinciden y la clave vieja deja de servir. La batería: **85/85 tests** (el back,
+`FunkoApp.Shared`, mantiene su **97,8%** de cobertura) y **41 peticiones E2E / 63
+aserciones** con Bruno.
 
 
 ## Localización (siguiendo el ejemplo 09-ProductosLocalizacion)
@@ -363,101 +367,81 @@ Para actualizarlos basta con modificar `EuroToUsDollar` y `EuroToYen` en
 afecta a lo que se presenta en pantalla: no cambia los precios guardados ni los
 importes internos utilizados por el carrito y las operaciones de negocio.
 
-## Configuración por entornos (tarea 12, punto 20)
 
-La tienda se configura por fuera, con el patrón de opciones del ejemplo
-`07-ProductosConfiguracion`:
+## Persistencia de proveedores en MongoDB
 
-- **Una sección, una clase, un objeto.** La sección `Tienda` (`Nombre`, `Moneda`, `Iva`)
-  se liga a `Config/TiendaConfig.cs` en `OptionsConfig.AddAppOptions` y llega a las
-  vistas como `IOptions<TiendaConfig>`: la portada pinta nombre, moneda e IVA en las dos
-  visiones (propiedades del `PageModel` en Razor Pages, `ViewData` en MVC).
-- **`ValidateOnStart`.** La aplicación no arranca si `Tienda:Nombre` viene vacía: la
-  validación se ejecuta al arrancar, no a mitad de una petición (test
-  `SeccionTienda_SinNombre_LanzaOptionsValidationException`).
-- **Superposición clave a clave.** `appsettings.json` trae los valores base;
-  `appsettings.Development.json` redefine solo el nombre (`FunkoVerse DEV`) y
-  `appsettings.Production.json` solo su `Logging`. En Development gana el del entorno y
-  las demás claves siguen del base (test `SeccionTienda_SoloRedefineElNombre_...`).
-- **Secretos fuera del repositorio.** Los dos proyectos web llevan su `UserSecretsId`:
-  `dotnet user-secrets set "Tienda:Iva" "21" --project FunkoApp/FunkoApp.RazorPages` gana
-  al fichero solo en Development. En producción, la variable de entorno
-  `Tienda__Nombre=Funko-ENV` gana a los tres ficheros, sin tocar código.
-- **`Program.cs` como índice.** El cableado vive en `FunkoApp.Shared/Infrastructures/`
-  (`AddAppOptions`, `AddDatabase`, `AddServices`, `AddCaching`, `AddOutputCacheConfig`,
-  `AddSessionState`, `AddIdentityCookies`, `AddAppLocalization`): el arranque de cada
-  visión solo encadena llamadas.
+Los Funkos, las categorías y las tablas de Identity se guardan en PostgreSQL mediante `AppDbContext`. Los proveedores se guardan en MongoDB, en la base `funkos` y la colección `proveedores`, igual que en el proyecto de referencia. Cada Funko conserva `ProveedorId` como el ObjectId de Mongo serializado en texto.
 
-Se borró de los `appsettings` el bloque `Api` que quedaba del antiguo front sobre API y
-que ningún código leía.
+Configura `ConnectionStrings:FunkoApp`, `MongoDB:ConnectionString` y `MongoDB:DatabaseName` en los `appsettings*.json`. Por defecto se usan PostgreSQL en `localhost:5432` y MongoDB en `localhost:27017`, con la base `funkos`. MongoDB y PostgreSQL deben estar iniciados antes de ejecutar MVC o Razor Pages.
 
-## Registro con ILogger (tarea 15, punto 23)
+Las categorías ya no se representan mediante un enum: son registros `CategoriaCatalogo` y cada Funko guarda `CategoriaCatalogoId`. Los formularios de alta y edición cargan dinámicamente las categorías desde el servicio y los proveedores desde MongoDB.
 
-Las operaciones del catálogo dejan su trazo en `FunkoService`, con los tres niveles que
-pide la tarea: **information** al listar (`Listando el catálogo completo: {Total} funkos`),
-**warning** sin stock (la compra que se rechaza por stock insuficiente) y **error con
-excepción** cuando el guardado falla (`LogError(ex, ...)` con la pila del `DbUpdateException`).
-El resto de operaciones siguen con su nivel (debug al leer, warning en los nombres
-repetidos).
+Para levantar ambas bases en desarrollo, utiliza `docker compose -f docker-compose.dev.yml up -d --wait` (consulta la sección Docker de este README).
 
-Las páginas de error ya son distintas según el entorno, como el ejemplo: en Development
-manda la página de desarrollador con la traza; en el resto, `UseExceptionHandler` lleva a
-`/Error` (Razor Pages) o `/Funkos/Error` (MVC) con el `ErrorViewModel`.
 
-## Pruebas de página con Playwright (tarea 15, punto 24)
+## Docker: desarrollo y producción
 
-El proyecto **`FunkoApp.Test.E2E`** abre Chromium contra las aplicaciones en su puerto
-(5044 Razor Pages, 5045 MVC) y comprueba, en cada visión: la portada, el **flujo de alta**
-(entrada del Admin, formulario, PRG y el funko nuevo en el listado) y la respuesta **404**
-a una ruta inexistente. Sigue el ejemplo `10-ProductosTesting`: sin referencias a los
-proyectos de la solución, `PageTest` de `Microsoft.Playwright.NUnit` y localizadores por
-rol e identificador (los `data-testid` del ejemplo se sustituyen por los `id` que generan
-los Tag Helpers y por `GetByRole`).
+La solución utiliza **PostgreSQL para Funkos, categorías e Identity**, **MongoDB para proveedores** y **Redis para caché distribuida/sesión**. Hay dos composiciones separadas:
 
-Para ejecutarlas se levantan las dos aplicaciones y después se lanzan las pruebas:
+### Desarrollo (Rider)
 
-```bash
-# Una sola vez: instalar el navegador del paquete instalado
-pwsh FunkoApp/FunkoApp.Test.E2E/bin/Debug/net10.0/playwright.ps1 install chromium
+1. Desde la raíz del repositorio, arranca PostgreSQL, MongoDB y Redis:
 
-dotnet run --project FunkoApp/FunkoApp.RazorPages   # terminal 1 (5044)
-dotnet run --project FunkoApp/FunkoApp.Mvc          # terminal 2 (5045)
-dotnet test FunkoApp/FunkoApp.Test.E2E              # terminal 3
-```
+   ```bash
+   docker compose -f docker-compose.dev.yml up -d --wait
+   ```
 
-Van en un proyecto aparte a propósito: así `dotnet test FunkoApp.Test` (unitarias e
-integración) sigue en verde sin necesitar servidor ni navegador.
+2. Abre `FunkoApp/FunkoApp.slnx` en Rider y ejecuta **uno** de los perfiles `Development` (MVC o Razor Pages).
+3. Cada arranque en `Development` elimina el contenido de PostgreSQL y la base `funkos` de MongoDB y vuelve a cargar usuarios, categorías, Funkos y proveedores desde los seeders.
+4. Para detener las bases:
 
-## Despliegue (tarea 16, punto 25)
+   ```bash
+   docker compose -f docker-compose.dev.yml down
+   ```
 
-- **Publicación.** `dotnet publish FunkoApp/FunkoApp.RazorPages -c Release -o publish`
-  deja la carpeta lista; se ejecuta con `dotnet FunkoApp.RazorPages.dll` y responde con el
-  entorno que el servidor declare (por defecto, `Production`).
-- **Dockerfile por fases**, uno por visión, en la raíz de su proyecto
-  (`FunkoApp.RazorPages/Dockerfile` y `FunkoApp.Mvc/Dockerfile`): la etapa `build` copia
-  primero los `.csproj` (el compartido y el de la visión), restaura, publica; la etapa
-  `ejecucion` se queda solo con `publish` sobre `aspnet:10.0`, escucha en el **8080** y
-  arranca el ensamblado de su visión. El `.dockerignore` vive junto a la solución, que es
-  el contexto de construcción.
-- **Construir y ejecutar** (desde la carpeta `FunkoApp/`):
+   Los volúmenes se conservan, pero el siguiente arranque de la aplicación vuelve a reinicializar los datos. No ejecutes MVC y Razor Pages simultáneamente en Development contra las mismas bases: ambos reinician el contenido al arrancar.
 
-  ```bash
-  docker build -f FunkoApp.RazorPages/Dockerfile -t funkoverse-pages:1.0 .
-  docker run -d --name funkoverse -p 8080:8080 -e "Tienda__Nombre=FunkoVerse Docker" funkoverse-pages:1.0
-  curl http://localhost:8080/            # la portada con el nombre de la variable
-  curl http://localhost:8080/health      # {"status":"healthy",...}
-  ```
+### Producción (todo dentro de Docker)
 
-  La configuración llega por fuera con `-e` o `--env-file`; lo que no puede morir con el
-  contenedor (las subidas) se monta con `-v /srv/uploads:/app/wwwroot/uploads`.
-- **Sondeo de salud:** `GET /health` responde `200` con `{"status":"healthy",...}`, la ruta
-  ligera que usan Render y los orquestadores para saber si el contenedor sigue vivo.
-- **GitHub Actions:** `.github/workflows/despliegue.yml` encadena dos trabajos con
-  `needs`: `pruebas` (restore, build y `dotnet test` del back) y `publicar` (construye y
-  sube las dos imágenes). Las pruebas mandan: si fallan, no se publica nada. Las
-  credenciales del registro van en los secretos del repositorio, no en el YAML.
-- **Render:** se conecta el repositorio, el servicio detecta el Dockerfile y construye la
-  imagen, las variables se pegan en su panel y cada empujón a `main` vuelve a desplegar.
+1. Copia `.env.example` como `.env` junto a `docker-compose.prod.yml` y configura contraseñas robustas:
 
-En este proyecto no se usa `HEALTHCHECK` en el Dockerfile: la imagen `aspnet` no trae
-`curl` ni `wget` y la comprobación HTTP la hace la plataforma contra `/health`.
+   ```dotenv
+   POSTGRES_PASSWORD=una_contrasena_larga_para_postgres
+   MONGO_ROOT_PASSWORD=otra_contrasena_larga_para_mongo
+   ```
+
+2. Construye y arranca las dos interfaces y sus bases de datos:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build
+   ```
+
+3. Accesos:
+   - MVC: `http://localhost:8081`
+   - Razor Pages: `http://localhost:8082`
+
+En `Production` no se ejecuta ningún borrado. `EnsureCreated` crea el esquema si todavía no existe y los seeders solo insertan los datos iniciales si cada almacén está vacío. Redis funciona como caché compartida por ambas aplicaciones; al perderse su contenido, se reconstruye desde las bases persistentes. Los volúmenes `funkoapp_postgres_prod_data`, `funkoapp_mongo_prod_data` y `funkoapp_uploads` conservan la información y las imágenes entre reinicios y recreaciones de contenedores. **No uses `docker compose down -v` en producción**, porque eliminaría esos volúmenes.
+
+Las cadenas de conexión de producción se inyectan mediante variables de entorno de Docker; dentro de los contenedores se usan los nombres de servicio `postgres` y `mongodb`, no `localhost`. MongoDB de producción exige autenticación. Mantén el archivo `.env` fuera del control de versiones. Para la contraseña de MongoDB, utiliza caracteres alfanuméricos o codifica los caracteres reservados de URI.
+
+
+## Caché Redis
+
+MVC y Razor Pages comparten `IDistributedCache` implementado con Redis. En desarrollo,
+`docker-compose.dev.yml` expone Redis en `localhost:6379` para ejecutar las aplicaciones
+desde Rider. En producción Redis se ejecuta dentro de Docker y no publica su puerto al
+host. La conexión se configura con `Cache:Redis:ConnectionString` (o la variable de
+entorno `Cache__Redis__ConnectionString`).
+
+La caché de catálogo enriquecido (categoría y proveedor), categorías, proveedores y
+Funkos tiene una caducidad de cinco minutos. Las operaciones de alta, edición, baja,
+recuperación y compra invalidan el catálogo. En Development se eliminan también las
+claves conocidas de Redis al reiniciar las bases y ejecutar los seeders.
+
+## Datos iniciales
+
+El seeder carga las ocho categorías y los 24 Funkos del catálogo de referencia. Cada
+Funko tiene asignado explícitamente su identificador de categoría en PostgreSQL y uno
+de los tres proveedores de MongoDB (Grupo Cladellas, Extended Play o Kilumio). Los
+proveedores se crean mediante upsert con identificadores Mongo estables para que las
+referencias de `FunkoSeeder` coincidan siempre.

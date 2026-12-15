@@ -5,8 +5,6 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>
         <RootNamespace>FunkoApp.Mvc</RootNamespace>
-        <!-- Enlaza el proyecto con su carpeta de user-secrets (punto 20). -->
-        <UserSecretsId>e3891b57-bd2e-4c5b-86bb-4664f3ec3029</UserSecretsId>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <!-- CS1570 y CS1587: los comentarios XML de las vistas .cshtml no son XML bien formado -->
         <NoWarn>$(NoWarn);NU1902;NU1903;CS1591;CS1570;CS1587</NoWarn>

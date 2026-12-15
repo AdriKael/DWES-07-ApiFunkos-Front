@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 
 // ============================================================
 // FunkoApp - visión Razor Pages
-// .NET 10 · C# 14 · EF Core InMemory · sin servicios externos
+// .NET 10 · C# 14 · PostgreSQL + MongoDB para proveedores
 //
 // La capa de negocio vive en FunkoApp.Shared, igual que en los ejemplos
 // de clase: modelos, datos, semilla, servicios e infraestructura.
@@ -28,15 +28,10 @@ builder.Services.AddRazorPages()
 
 // 2) Capa de negocio, base de datos, sesión e identidad: todo del proyecto compartido.
 //    Las cookies se nombran por visión (RazorPages) porque ignoran el puerto.
-// AddAppOptions va primero: liga la sección Tienda a TiendaConfig y valida al
-// arrancar que el nombre no esté vacío (tarea 12, punto 20).
 builder.Services
-    .AddAppOptions(builder.Configuration)
-    .AddDatabase()
-    .AddServices()
-    .AddCaching()
-    .AddResponseCompressionConfig()
-    .AddOutputCacheConfig()
+    .AddDatabase(builder.Configuration)
+    .AddServices(builder.Configuration)
+    .AddPerformanceFeatures()
     .AddSessionState(".AspNetCore.Session.RazorPages")
     .AddIdentityCookies("RazorPages");
 
@@ -57,7 +52,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseResponseCompressionConfig();
+app.UseResponseCompression();
 
 // La cultura se determina antes de servir archivos y ejecutar endpoints.
 app.UseAppLocalization();
@@ -74,13 +69,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 // Caché HTTP: se activa después de autenticación y autorización.
-app.UseOutputCacheConfig();
+app.UsePerformanceCaching();
 app.MapRazorPages();
 
 // Endpoint JSON público compartido para comprobar Output Cache y Response Caching.
 app.MapPublicCatalogEndpoint();
-
-// Sondeo de salud para orquestadores y servicios como Render (punto 25.3.3).
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
 
 app.Run();

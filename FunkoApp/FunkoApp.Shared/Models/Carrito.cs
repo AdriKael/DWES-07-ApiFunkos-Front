@@ -10,7 +10,10 @@ namespace FunkoApp.Shared.Models;
 public record LineaCarrito(long FunkoId, string Nombre, decimal PrecioUnitario, int Cantidad)
 {
     /// <summary>Último stock conocido; el servidor lo vuelve a comprobar al comprar.</summary>
-    public int StockDisponible { get; init; }
+    public int StockDisponible
+    {
+        get; init;
+    }
 }
 
 /// <summary>

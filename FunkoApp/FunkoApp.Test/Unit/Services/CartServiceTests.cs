@@ -1,6 +1,5 @@
 using FluentAssertions;
 using FunkoApp.Shared.Dtos;
-using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services.Cart;
 using FunkoApp.Test.Fixtures;
 using Microsoft.AspNetCore.Http;
@@ -34,7 +33,7 @@ public class CartServiceTests
     public void Anadir_FunkoNuevo_CreaLaLineaConUnaUnidad()
     {
         // Arrange
-        var funko = new FunkoDto(1, "Batman", Categoria.Dc, 2024, 19.99m, "/images/batman.svg", true, false);
+        var funko = new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 19.99m, "/images/batman.svg", true, false);
 
         // Act
         _servicio.Anadir(funko);
@@ -51,7 +50,7 @@ public class CartServiceTests
     public void Anadir_FunkoRepetido_SubeLaCantidadDeLaMismaLinea()
     {
         // Arrange
-        var funko = new FunkoDto(1, "Batman", Categoria.Dc, 2024, 19.99m, "/images/batman.svg", true, false);
+        var funko = new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 19.99m, "/images/batman.svg", true, false);
         _servicio.Anadir(funko);
 
         // Act
@@ -66,8 +65,8 @@ public class CartServiceTests
     public void Quitar_FunkoQueEstaEnLaCesta_LaQuitaYDevuelveTrue()
     {
         // Arrange
-        _servicio.Anadir(new FunkoDto(1, "Batman", Categoria.Dc, 2024, 19.99m, "/images/batman.svg", true, false));
-        _servicio.Anadir(new FunkoDto(2, "Joker", Categoria.Dc, 2024, 17.99m, "/images/joker.svg", true, false));
+        _servicio.Anadir(new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 19.99m, "/images/batman.svg", true, false));
+        _servicio.Anadir(new FunkoDto(2, "Joker", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 17.99m, "/images/joker.svg", true, false));
 
         // Act
         var resultado = _servicio.Quitar(1);
@@ -81,7 +80,7 @@ public class CartServiceTests
     public void Quitar_FunkoQueNoEstaEnLaCesta_DevuelveFalse()
     {
         // Arrange
-        _servicio.Anadir(new FunkoDto(1, "Batman", Categoria.Dc, 2024, 19.99m, "/images/batman.svg", true, false));
+        _servicio.Anadir(new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 19.99m, "/images/batman.svg", true, false));
 
         // Act
         var resultado = _servicio.Quitar(999);
@@ -95,7 +94,7 @@ public class CartServiceTests
     public void Vaciar_DejaLaCestaSinLineas()
     {
         // Arrange
-        _servicio.Anadir(new FunkoDto(1, "Batman", Categoria.Dc, 2024, 19.99m, "/images/batman.svg", true, false));
+        _servicio.Anadir(new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 19.99m, "/images/batman.svg", true, false));
 
         // Act
         _servicio.Vaciar();
@@ -108,9 +107,9 @@ public class CartServiceTests
     public void Resumen_SumaCantidadesEImportesDeTodasLasLineas()
     {
         // Arrange
-        _servicio.Anadir(new FunkoDto(1, "Batman", Categoria.Dc, 2024, 10m, "/images/batman.svg", true, false));
-        _servicio.Anadir(new FunkoDto(1, "Batman", Categoria.Dc, 2024, 10m, "/images/batman.svg", true, false));
-        _servicio.Anadir(new FunkoDto(2, "Joker", Categoria.Dc, 2024, 5m, "/images/joker.svg", true, false));
+        _servicio.Anadir(new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 10m, "/images/batman.svg", true, false));
+        _servicio.Anadir(new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 10m, "/images/batman.svg", true, false));
+        _servicio.Anadir(new FunkoDto(2, "Joker", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 5m, "/images/joker.svg", true, false));
 
         // Act
         var resumen = _servicio.Resumen();
@@ -129,7 +128,7 @@ public class CartServiceTests
                 [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, "usuario-1")], "test"));
         var accessor = new AccessorFake { HttpContext = contexto };
         var servicioUsuario1 = new CartService(accessor, NullLogger<CartService>.Instance);
-        servicioUsuario1.Anadir(new FunkoDto(1, "Batman", Categoria.Dc, 2024, 10m, "/images/batman.svg", true, false));
+        servicioUsuario1.Anadir(new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 10m, "/images/batman.svg", true, false));
 
         contexto.User = new System.Security.Claims.ClaimsPrincipal(
             new System.Security.Claims.ClaimsIdentity(
@@ -137,7 +136,7 @@ public class CartServiceTests
         var servicioUsuario2 = new CartService(accessor, NullLogger<CartService>.Instance);
 
         servicioUsuario2.Lineas.Should().BeEmpty();
-        servicioUsuario2.Anadir(new FunkoDto(2, "Joker", Categoria.Dc, 2024, 5m, "/images/joker.svg", true, false));
+        servicioUsuario2.Anadir(new FunkoDto(2, "Joker", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 5m, "/images/joker.svg", true, false));
 
         contexto.User = new System.Security.Claims.ClaimsPrincipal(
             new System.Security.Claims.ClaimsIdentity(
@@ -153,7 +152,7 @@ public class CartServiceTests
         var servicio = new CartService(new AccessorFake(), NullLogger<CartService>.Instance);
 
         // Act
-        Action accion = () => servicio.Anadir(new FunkoDto(1, "Batman", Categoria.Dc, 2024, 19.99m, "/images/batman.svg", true, false));
+        Action accion = () => servicio.Anadir(new FunkoDto(1, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 19.99m, "/images/batman.svg", true, false));
 
         // Assert
         accion.Should().Throw<InvalidOperationException>()

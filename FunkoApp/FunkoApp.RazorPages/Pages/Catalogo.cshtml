@@ -46,7 +46,11 @@
             @foreach (var funko in Model.Funkos) {
                 <a class="catalogo-lista-fila" asp-page="/Funkos/Ficha" asp-route-id="@funko.Id">
                     <strong>@funko.Nombre</strong>
-                    <span>@funko.Categoria · Año @funko.Anio</span>
+                    <span>@funko.CategoriaNombre · Año @funko.Anio</span>
+                    @if (User.IsInRole(UserSeeder.RolAdmin))
+                    {
+                        <span class="field-help">Proveedor: @funko.ProveedorNombre</span>
+                    }
                     <span>@CurrencyConverter.Format(funko.PrecioFinal)</span>
                 </a>
             }

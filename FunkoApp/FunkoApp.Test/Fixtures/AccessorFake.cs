@@ -11,5 +11,8 @@ namespace FunkoApp.Test.Fixtures;
 public class AccessorFake : IHttpContextAccessor
 {
     /// <inheritdoc />
-    public HttpContext? HttpContext { get; set; }
+    public HttpContext? HttpContext
+    {
+        get; set;
+    }
 }

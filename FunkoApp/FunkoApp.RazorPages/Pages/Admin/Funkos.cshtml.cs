@@ -1,34 +1,29 @@
 using FunkoApp.Shared.Data.Seed;
 using FunkoApp.Shared.Dtos;
-using FunkoApp.Shared.Infrastructures;
-using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
 using FunkoApp.Shared.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoApp.RazorPages.Pages.Admin;
 
 /// <summary>
 /// Zona de gestión del catálogo: alta, edición y baja lógica de funkos.
 /// El formulario enlaza el objeto completo <see cref="AltaViewModel"/> bajo el prefijo
-/// <c>Alta.</c> (Alta.Nombre, Alta.Categoria...), con la subida de imagen sobre el
+/// <c>Alta.</c> (Alta.Nombre, Alta.CategoriaCatalogoId, Alta.ProveedorId...), con la subida de imagen sobre el
 /// servicio de almacenamiento. Protegida con el rol Admin de Identity (tarea 11):
 /// quien no lo tiene aterriza en la página de acceso denegado.
 /// </summary>
 /// <param name="servicio">Servicio del catálogo.</param>
 /// <param name="almacenamiento">Servicio de almacenamiento de imágenes.</param>
-/// <param name="cacheSalida">Almacén de la caché de salida, para vaciar su etiqueta al escribir.</param>
 /// <param name="logger">Logger de la página.</param>
 [Authorize(Roles = UserSeeder.RolAdmin)]
 [RequestSizeLimit(10 * 1024 * 1024)]
 public sealed class FunkosModel(
-    IFunkoService servicio,
+    ICatalogoService servicio,
     IStorageService almacenamiento,
-    IOutputCacheStore cacheSalida,
     ILogger<FunkosModel> logger) : PageModel
 {
     /// <summary>Funkos del catálogo (también los dados de baja).</summary>
@@ -43,7 +38,10 @@ public sealed class FunkosModel(
 
     /// <summary>Identificador del funko a dar de baja.</summary>
     [BindProperty]
-    public long DeleteId { get; set; }
+    public long DeleteId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// Pinta el panel y, si llega <c>editar</c>, precarga el formulario con ese funko.
@@ -57,7 +55,7 @@ public sealed class FunkosModel(
 
         if (editar.HasValue)
         {
-            var funko = await servicio.GetByIdAsync(editar.Value, ct);
+            var funko = await servicio.GetFunkoByIdAsync(editar.Value, ct);
 
             if (funko is null)
             {
@@ -67,6 +65,8 @@ public sealed class FunkosModel(
 
             // La precarga la hace el ViewModel compartido: las dos visiones la hacen igual.
             Alta = new AltaViewModel().ToFormViewModel(funko);
+            Alta.Categorias = await servicio.GetAllCategoriasAsync(ct);
+            Alta.Proveedores = await servicio.GetAllProveedoresAsync(ct);
         }
 
         return Page();
@@ -86,7 +86,7 @@ public sealed class FunkosModel(
             return Page();
         }
 
-        var imagenAnterior = Alta.Id == 0 ? null : (await servicio.GetByIdAsync(Alta.Id, ct))?.Imagen;
+        var imagenAnterior = Alta.Id == 0 ? null : (await servicio.GetFunkoByIdAsync(Alta.Id, ct))?.Imagen;
         var funko = Alta.ToEntity();
 
         // La imagen la guarda el servicio de almacenamiento: valida tipo, tamaño y firma
@@ -107,22 +107,14 @@ public sealed class FunkosModel(
 
         if (Alta.Id == 0)
         {
-            var creado = await servicio.CreateAsync(funko, ct);
-
-            // La caché de salida enseña el catálogo: se vacía su etiqueta en cuanto se
-            // escribe, para que el listado refleje el alta sin esperar a la caducidad (tarea 13).
-            if (creado is not null)
-            {
-                await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
-            }
-
+            var creado = await servicio.CreateFunkoAsync(funko, ct);
             TempData[creado is null ? "Error" : "Success"] = creado is null
                 ? "Ya existe un Funko con ese nombre."
                 : "Funko creado correctamente.";
             return RedirectToPage();
         }
 
-        var existente = await servicio.GetByIdAsync(Alta.Id, ct);
+        var existente = await servicio.GetFunkoByIdAsync(Alta.Id, ct);
 
         if (existente is null)
         {
@@ -130,16 +122,10 @@ public sealed class FunkosModel(
             return RedirectToPage();
         }
 
-        var actualizado = await servicio.UpdateAsync(Alta.Id, funko, ct);
+        var actualizado = await servicio.UpdateFunkoAsync(Alta.Id, funko, ct);
         if (actualizado is not null && !string.IsNullOrWhiteSpace(imagenAnterior) &&
             imagenAnterior != actualizado.Imagen)
             await EliminarSiNoEstaAsociadaAsync(imagenAnterior, ct);
-
-        // La caché de salida se vacía solo si la edición ha tenido efecto (tarea 13).
-        if (actualizado is not null)
-        {
-            await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
-        }
 
         TempData[actualizado is null ? "Error" : "Success"] = actualizado is null
             ? "Ya existe otro Funko con ese nombre."
@@ -154,14 +140,7 @@ public sealed class FunkosModel(
     /// <returns>Redirección al propio panel con el aviso correspondiente.</returns>
     public async Task<IActionResult> OnPostDeleteAsync(CancellationToken ct = default)
     {
-        var eliminado = await servicio.DeleteAsync(DeleteId, ct);
-
-        // La caché de salida se vacía solo si la baja ha tenido efecto (tarea 13).
-        if (eliminado)
-        {
-            await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
-        }
-
+        var eliminado = await servicio.DeleteFunkoAsync(DeleteId, ct);
         TempData[eliminado ? "Success" : "Error"] = eliminado
             ? "Funko eliminado correctamente."
             : "No se ha encontrado el Funko que quieres eliminar.";
@@ -171,13 +150,7 @@ public sealed class FunkosModel(
     /// <summary>Recupera un funko que estaba dado de baja.</summary>
     public async Task<IActionResult> OnPostRestoreAsync(CancellationToken ct = default)
     {
-        var recuperado = await servicio.RestoreAsync(DeleteId, ct);
-
-        // La caché de salida se vacía si el funko vuelve al catálogo (tarea 13).
-        if (recuperado)
-        {
-            await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
-        }
+        var recuperado = await servicio.RestoreFunkoAsync(DeleteId, ct);
         TempData[recuperado ? "Success" : "Error"] = recuperado
             ? "Funko recuperado correctamente."
             : "No se ha encontrado el Funko que quieres recuperar.";
@@ -187,7 +160,7 @@ public sealed class FunkosModel(
     /// <summary>Desasocia la imagen de un funko y elimina el fichero si ya no lo usa nadie.</summary>
     public async Task<IActionResult> OnPostRemoveImageAsync(long imageFunkoId, CancellationToken ct = default)
     {
-        var existente = await servicio.GetByIdAsync(imageFunkoId, ct);
+        var existente = await servicio.GetFunkoByIdAsync(imageFunkoId, ct);
         if (existente is null)
         {
             TempData["Error"] = "No se ha encontrado el Funko.";
@@ -197,13 +170,20 @@ public sealed class FunkosModel(
         var imagenAnterior = existente.Imagen;
         var entidad = new FunkoApp.Shared.Models.Funko
         {
-            Id = existente.Id, Nombre = existente.Nombre, Categoria = existente.Categoria,
-            Anio = existente.Anio, PrecioReferencia = existente.PrecioReferencia,
-            Imagen = null, Activo = existente.Activo, EsNovedad = existente.EsNovedad,
-            Stock = existente.Stock, Etiquetas = existente.Etiquetas.ToList()
+            Id = existente.Id,
+            Nombre = existente.Nombre,
+            CategoriaCatalogoId = existente.CategoriaId,
+            ProveedorId = existente.ProveedorId,
+            Anio = existente.Anio,
+            PrecioReferencia = existente.PrecioReferencia,
+            Imagen = null,
+            Activo = existente.Activo,
+            EsNovedad = existente.EsNovedad,
+            Stock = existente.Stock,
+            Etiquetas = existente.Etiquetas.ToList()
         };
 
-        var actualizado = await servicio.UpdateAsync(imageFunkoId, entidad, ct);
+        var actualizado = await servicio.UpdateFunkoAsync(imageFunkoId, entidad, ct);
         if (actualizado is null)
         {
             TempData["Error"] = "No se pudo quitar la imagen.";
@@ -211,20 +191,18 @@ public sealed class FunkosModel(
         }
 
         await EliminarSiNoEstaAsociadaAsync(imagenAnterior, ct);
-
-        // La caché de salida se vacía: la ficha enseñaba la imagen que ya no está (tarea 13).
-        await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
-
         TempData["Success"] = "Imagen eliminada correctamente.";
         return RedirectToPage();
     }
 
     private async Task EliminarSiNoEstaAsociadaAsync(string? ruta, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(ruta)) return;
-        var sigueAsociada = (await servicio.GetAllAsync(ct)).Any(f =>
+        if (string.IsNullOrWhiteSpace(ruta))
+            return;
+        var sigueAsociada = (await servicio.GetAllFunkosAsync(ct)).Any(f =>
             string.Equals(f.Imagen, ruta, StringComparison.OrdinalIgnoreCase));
-        if (!sigueAsociada) almacenamiento.Delete(ruta);
+        if (!sigueAsociada)
+            almacenamiento.Delete(ruta);
     }
 
     /// <summary>
@@ -236,6 +214,8 @@ public sealed class FunkosModel(
     {
         logger.LogDebug("Cargando el panel de administración de Funkos");
 
-        Funkos = (await servicio.GetAllAsync(ct)).ToList();
+        Funkos = (await servicio.GetAllFunkosAsync(ct)).ToList();
+        Alta.Categorias = await servicio.GetAllCategoriasAsync(ct);
+        Alta.Proveedores = await servicio.GetAllProveedoresAsync(ct);
     }
 }

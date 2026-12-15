@@ -1,13 +1,9 @@
 using FluentAssertions;
 using FunkoApp.Mvc.Controllers;
 using FunkoApp.Mvc.ViewModels;
-using FunkoApp.Shared.Config;
 using FunkoApp.Shared.Dtos;
-using FunkoApp.Shared.Infrastructures;
 using FunkoApp.Shared.Models;
-using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services;
-using FunkoApp.Shared.Services.Precios;
 using FunkoApp.Shared.Services.Storage;
 using FunkoApp.Shared.Services.Visitas;
 using FunkoApp.Shared.ViewModels;
@@ -15,9 +11,7 @@ using FunkoApp.Test.Fixtures;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Moq;
 using NUnit.Framework;
 
@@ -34,28 +28,23 @@ namespace FunkoApp.Test.Unit.Controllers;
 [Category("Unit")]
 public class FunkosControllerTests
 {
-    private Mock<IFunkoService> _servicio = null!;
+    private Mock<ICatalogoService> _servicio = null!;
     private Mock<IStorageService> _almacenamiento = null!;
     private Mock<IContadorVistas> _visitas = null!;
-    private Mock<IPrecioService> _precios = null!;
-    private Mock<IOutputCacheStore> _cacheSalida = null!;
     private FunkosController _controlador = null!;
 
     [SetUp]
     public void SetUp()
     {
-        _servicio = new Mock<IFunkoService>();
+        _servicio = new Mock<ICatalogoService>();
         _almacenamiento = new Mock<IStorageService>();
         _visitas = new Mock<IContadorVistas>();
-        _precios = new Mock<IPrecioService>();
-        _cacheSalida = new Mock<IOutputCacheStore>();
+        _servicio.Setup(x => x.GetAllCategoriasAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new List<FunkoApp.Shared.Dtos.Categorias.CategoriaDto> { new(1, "DC") });
+        _servicio.Setup(x => x.GetAllProveedoresAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new List<FunkoApp.Shared.Dtos.Proveedores.ProveedorDto> { new("64b000000000000000000001", "Grupo Cladellas", "contacto", "España") });
         _controlador = new FunkosController(
             _servicio.Object,
             _almacenamiento.Object,
             _visitas.Object,
-            Options.Create(new TiendaConfig { Nombre = "FunkoVerse", Moneda = "EUR", Iva = 21m }),
-            _precios.Object,
-            _cacheSalida.Object,
             NullLogger<FunkosController>.Instance);
 
         // TempData de verdad, con un proveedor en memoria: sin él, los avisos de PRG
@@ -73,21 +62,22 @@ public class FunkosControllerTests
     {
         Id = id,
         Nombre = "Batman Renacido",
-        Categoria = Categoria.Dc,
+        CategoriaCatalogoId = 1,
+        ProveedorId = "64b000000000000000000001",
         Anio = 2025,
         PrecioReferencia = 21.50m
     };
 
     private static FunkoDto FunkoGuardado(long id = 1) =>
-        new(id, "Batman", Categoria.Dc, 2024, 19.99m, "/images/batman.svg", true, false);
+        new(id, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 19.99m, "/images/batman.svg", true, false);
 
     [Test]
     public async Task Editar_FormularioValido_LlamaAActualizarElFunko()
     {
         // Arrange
-        _servicio.Setup(s => s.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+        _servicio.Setup(s => s.GetFunkoByIdAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(FunkoGuardado());
-        _servicio.Setup(s => s.UpdateAsync(1, It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
+        _servicio.Setup(s => s.UpdateFunkoAsync(1, It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(FunkoGuardado());
 
         // Act
@@ -99,7 +89,7 @@ public class FunkosControllerTests
 
         // Verify: se actualizó exactamente el funko de la ruta y con los datos del formulario.
         _servicio.Verify(
-            s => s.UpdateAsync(1, It.Is<Funko>(f => f.Nombre == "Batman Renacido" && f.PrecioReferencia == 21.50m),
+            s => s.UpdateFunkoAsync(1, It.Is<Funko>(f => f.Nombre == "Batman Renacido" && f.PrecioReferencia == 21.50m),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -120,7 +110,7 @@ public class FunkosControllerTests
 
         // Verify: en un intento así no se puede tocar nada: ni actualizar ni guardar ficheros.
         _servicio.Verify(
-            s => s.UpdateAsync(It.IsAny<long>(), It.IsAny<Funko>(), It.IsAny<CancellationToken>()),
+            s => s.UpdateFunkoAsync(It.IsAny<long>(), It.IsAny<Funko>(), It.IsAny<CancellationToken>()),
             Times.Never);
         _almacenamiento.Verify(
             a => a.SaveAsync(It.IsAny<IFormFile>(), It.IsAny<CancellationToken>()),
@@ -131,7 +121,7 @@ public class FunkosControllerTests
     public async Task Editar_FunkoNoExistente_RedirigeSinActualizar()
     {
         // Arrange
-        _servicio.Setup(s => s.GetByIdAsync(99, It.IsAny<CancellationToken>()))
+        _servicio.Setup(s => s.GetFunkoByIdAsync(99, It.IsAny<CancellationToken>()))
             .ReturnsAsync((FunkoDto?)null);
 
         // Act
@@ -143,17 +133,17 @@ public class FunkosControllerTests
 
         // Verify: no se intenta actualizar lo que no existe.
         _servicio.Verify(
-            s => s.UpdateAsync(It.IsAny<long>(), It.IsAny<Funko>(), It.IsAny<CancellationToken>()),
+            s => s.UpdateFunkoAsync(It.IsAny<long>(), It.IsAny<Funko>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
     [Test]
     public async Task Editar_NombreRepetido_RedirigeConElAviso()
     {
-        // Arrange: UpdateAsync devuelve null cuando el nombre pertenece a otro funko.
-        _servicio.Setup(s => s.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+        // Arrange: UpdateFunkoAsync devuelve null cuando el nombre pertenece a otro funko.
+        _servicio.Setup(s => s.GetFunkoByIdAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(FunkoGuardado());
-        _servicio.Setup(s => s.UpdateAsync(1, It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
+        _servicio.Setup(s => s.UpdateFunkoAsync(1, It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((FunkoDto?)null);
 
         // Act
@@ -168,7 +158,7 @@ public class FunkosControllerTests
     public async Task Alta_NombreDuplicado_DevuelveLaVistaConElError()
     {
         // Arrange
-        _servicio.Setup(s => s.CreateAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
+        _servicio.Setup(s => s.CreateFunkoAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((FunkoDto?)null);
 
         // Act
@@ -177,11 +167,11 @@ public class FunkosControllerTests
         // Assert
         resultado.Should().BeOfType<ViewResult>();
         _controlador.ModelState[nameof(AltaViewModel.Nombre)]!.Errors.Should().ContainSingle()
-            .Which.ErrorMessage.Should().Be("Ya existe un Funko con ese nombre.");
+            .Which.ErrorMessage.Should().Be("No se pudo crear el Funko. Comprueba nombre, categoría y proveedor.");
 
         // Verify: el alta se intentó una vez y no se tocó el disco (no hay imagen).
         _servicio.Verify(
-            s => s.CreateAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()),
+            s => s.CreateFunkoAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()),
             Times.Once);
         _almacenamiento.Verify(
             a => a.SaveAsync(It.IsAny<IFormFile>(), It.IsAny<CancellationToken>()),
@@ -192,7 +182,7 @@ public class FunkosControllerTests
     public async Task Baja_FunkoExistente_LlamaABorrarUnaVez()
     {
         // Arrange
-        _servicio.Setup(s => s.DeleteAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _servicio.Setup(s => s.DeleteFunkoAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
         var resultado = await _controlador.Baja(1);
@@ -201,14 +191,14 @@ public class FunkosControllerTests
         resultado.Should().BeOfType<RedirectToActionResult>();
 
         // Verify
-        _servicio.Verify(s => s.DeleteAsync(1, It.IsAny<CancellationToken>()), Times.Once);
+        _servicio.Verify(s => s.DeleteFunkoAsync(1, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Test]
     public async Task Detalle_FunkoExistente_SumaUnaVistaYDevuelveLaFicha()
     {
         // Arrange
-        _servicio.Setup(s => s.GetByIdAsync(5, It.IsAny<CancellationToken>()))
+        _servicio.Setup(s => s.GetFunkoByIdAsync(5, It.IsAny<CancellationToken>()))
             .ReturnsAsync(FunkoGuardado(5));
         _visitas.Setup(v => v.Incrementar(5)).Returns(3);
 
@@ -228,7 +218,7 @@ public class FunkosControllerTests
     public async Task Detalle_FunkoInexistente_DevuelveNotFound()
     {
         // Arrange
-        _servicio.Setup(s => s.GetByIdAsync(99, It.IsAny<CancellationToken>()))
+        _servicio.Setup(s => s.GetFunkoByIdAsync(99, It.IsAny<CancellationToken>()))
             .ReturnsAsync((FunkoDto?)null);
 
         // Act
@@ -236,7 +226,7 @@ public class FunkosControllerTests
 
         // Assert
         resultado.Should().BeOfType<NotFoundResult>();
-        _servicio.Verify(s => s.GetByIdAsync(99, It.IsAny<CancellationToken>()), Times.Once);
+        _servicio.Verify(s => s.GetFunkoByIdAsync(99, It.IsAny<CancellationToken>()), Times.Once);
 
         // Verify: sin ficha no hay vista que contar.
         _visitas.Verify(v => v.Incrementar(It.IsAny<long>()), Times.Never);
@@ -246,8 +236,8 @@ public class FunkosControllerTests
     public async Task Detalle_FunkoDadoDeBaja_DevuelveNotFound()
     {
         // Arrange: la baja lógica lo saca del catálogo y no tiene ficha.
-        var funkoBaja = new FunkoDto(5, "Retirado", Categoria.Dc, 2024, 9.99m, "/images/x.svg", false, false);
-        _servicio.Setup(s => s.GetByIdAsync(5, It.IsAny<CancellationToken>()))
+        var funkoBaja = new FunkoDto(5, "Retirado", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 9.99m, "/images/x.svg", false, false);
+        _servicio.Setup(s => s.GetFunkoByIdAsync(5, It.IsAny<CancellationToken>()))
             .ReturnsAsync(funkoBaja);
 
         // Act
@@ -255,101 +245,5 @@ public class FunkosControllerTests
 
         // Assert
         resultado.Should().BeOfType<NotFoundResult>();
-    }
-
-    [Test]
-    public async Task Alta_FormularioValido_VaciaLaEtiquetaDeLaCacheDeSalida()
-    {
-        // Arrange
-        _servicio.Setup(s => s.CreateAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(FunkoGuardado(9));
-
-        // Act
-        var resultado = await _controlador.Alta(FormularioValido());
-
-        // Assert
-        resultado.Should().BeOfType<RedirectToActionResult>();
-
-        // Verify: el alta vacía la etiqueta de la caché de salida exactamente una vez,
-        // para que el listado refleje el funko nuevo sin esperar a la caducidad (tarea 13).
-        _cacheSalida.Verify(
-            c => c.EvictByTagAsync(OutputCacheConfig.Etiqueta, It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    [Test]
-    public async Task Alta_NombreDuplicado_NoTocaLaCacheDeSalida()
-    {
-        // Arrange: el alta rechazada no cambia datos, así que la caché sigue siendo cierta.
-        _servicio.Setup(s => s.CreateAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((FunkoDto?)null);
-
-        // Act
-        await _controlador.Alta(FormularioValido());
-
-        // Assert + Verify: el formulario vuelve con el aviso y la caché no se vacía.
-        _cacheSalida.Verify(
-            c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    [Test]
-    public async Task Editar_FormularioValido_VaciaLaEtiquetaDeLaCacheDeSalida()
-    {
-        // Arrange
-        _servicio.Setup(s => s.GetByIdAsync(1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(FunkoGuardado());
-        _servicio.Setup(s => s.UpdateAsync(1, It.IsAny<Funko>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(FunkoGuardado());
-
-        // Act
-        await _controlador.Editar(1, FormularioValido(id: 1));
-
-        // Verify: la edición reflejada al instante vacía la etiqueta una sola vez.
-        _cacheSalida.Verify(
-            c => c.EvictByTagAsync(OutputCacheConfig.Etiqueta, It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    [Test]
-    public async Task Editar_ConIdDeFormularioDistinto_NoTocaLaCacheDeSalida()
-    {
-        // Act
-        await _controlador.Editar(1, FormularioValido(id: 2));
-
-        // Verify: el intento con el Id manipulado no llega a escribir nada (tarea 13).
-        _cacheSalida.Verify(
-            c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    [Test]
-    public async Task Baja_FunkoExistente_VaciaLaEtiquetaDeLaCacheDeSalida()
-    {
-        // Arrange
-        _servicio.Setup(s => s.DeleteAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-
-        // Act
-        await _controlador.Baja(1);
-
-        // Verify: la fila que desaparece deja de estar en la caché de salida al instante.
-        _cacheSalida.Verify(
-            c => c.EvictByTagAsync(OutputCacheConfig.Etiqueta, It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    [Test]
-    public async Task Baja_FunkoNoExistente_NoTocaLaCacheDeSalida()
-    {
-        // Arrange: si la baja no tiene efecto, el listado guardado sigue siendo cierto.
-        _servicio.Setup(s => s.DeleteAsync(99, It.IsAny<CancellationToken>())).ReturnsAsync(false);
-
-        // Act
-        await _controlador.Baja(99);
-
-        // Verify
-        _cacheSalida.Verify(
-            c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            Times.Never);
     }
 }

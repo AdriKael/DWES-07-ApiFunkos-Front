@@ -16,7 +16,10 @@ public class IdiomaModel(IOptions<RequestLocalizationOptions> opciones) : PageMo
         CultureInfo? cultura = null;
         if (!string.IsNullOrWhiteSpace(lang))
         {
-            try { cultura = new CultureInfo(lang); }
+            try
+            {
+                cultura = new CultureInfo(lang);
+            }
             catch (CultureNotFoundException) { cultura = null; }
         }
 

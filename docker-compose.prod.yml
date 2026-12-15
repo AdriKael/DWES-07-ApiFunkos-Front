@@ -1,0 +1,107 @@
+name: funkoapp-prod
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: funkoapp-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: funkos
+      POSTGRES_USER: funko
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en el entorno o en .env}
+    volumes:
+      - funkoapp_postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U funko -d funkos"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mongodb:
+    image: mongo:8.0
+    container_name: funkoapp-mongodb-prod
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: funko_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Define MONGO_ROOT_PASSWORD en el entorno o en .env}
+    volumes:
+      - funkoapp_mongo_prod_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+
+  redis:
+    image: redis:7-alpine
+    container_name: funkoapp-redis-prod
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  mvc:
+    build:
+      context: ./FunkoApp
+      dockerfile: Dockerfile.Mvc
+    container_name: funkoapp-mvc
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__FunkoApp: Host=postgres;Port=5432;Database=funkos;Username=funko;Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
+      MongoDB__ConnectionString: mongodb://funko_admin:${MONGO_ROOT_PASSWORD:?Define MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin
+      MongoDB__DatabaseName: funkos
+      Cache__Redis__ConnectionString: redis:6379,abortConnect=false
+    ports:
+      - "8081:8080"
+    volumes:
+      - funkoapp_uploads:/app/wwwroot/uploads/funkos
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  razorpages:
+    build:
+      context: ./FunkoApp
+      dockerfile: Dockerfile.RazorPages
+    container_name: funkoapp-razorpages
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__FunkoApp: Host=postgres;Port=5432;Database=funkos;Username=funko;Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
+      MongoDB__ConnectionString: mongodb://funko_admin:${MONGO_ROOT_PASSWORD:?Define MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin
+      MongoDB__DatabaseName: funkos
+      Cache__Redis__ConnectionString: redis:6379,abortConnect=false
+    ports:
+      - "8082:8080"
+    volumes:
+      - funkoapp_uploads:/app/wwwroot/uploads/funkos
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mvc:
+        condition: service_healthy
+
+volumes:
+  funkoapp_postgres_prod_data:
+  funkoapp_mongo_prod_data:
+  funkoapp_uploads:

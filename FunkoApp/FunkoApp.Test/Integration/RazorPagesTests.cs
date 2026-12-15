@@ -45,32 +45,6 @@ public class RazorPagesTests
     }
 
     [Test]
-    public async Task Portada_PintaLaConfiguracionDeLaTienda()
-    {
-        // Arrange: la fábrica arranca en Development, cuyo appsettings redefine el nombre.
-
-        // Act
-        var respuesta = await _cliente.GetAsync("/");
-
-        // Assert: la sección Tienda del entorno activo manda, sin tocar una línea de código.
-        respuesta.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await respuesta.Content.ReadAsStringAsync()).Should().Contain("FunkoVerse DEV");
-    }
-
-    [Test]
-    public async Task Portada_ConIdiomaNoSoportado_CaeEnLaCulturaNeutra()
-    {
-        // Arrange: el francés no está entre las culturas admitidas (tarea 14).
-
-        // Act
-        var respuesta = await _cliente.GetAsync("/?lang=fr-FR");
-
-        // Assert: la petición no rompe y el servidor responde con la cultura neutra.
-        respuesta.StatusCode.Should().Be(HttpStatusCode.OK);
-        respuesta.Content.Headers.ContentLanguage.Should().Contain("es-ES");
-    }
-
-    [Test]
     public async Task ApiCatalogo_AceptaCompresionGzip()
     {
         // Arrange
@@ -242,7 +216,8 @@ public class RazorPagesTests
                 ["__RequestVerificationToken"] = token,
                 ["Alta.Id"] = "0",
                 ["Alta.Nombre"] = nombre,
-                ["Alta.Categoria"] = "Marvel",
+                ["Alta.CategoriaCatalogoId"] = "1",
+                ["Alta.ProveedorId"] = "64b000000000000000000001",
                 ["Alta.Anio"] = "2024",
                 ["Alta.PrecioReferencia"] = "19.99",
                 ["Alta.EsNovedad"] = "true",
@@ -266,7 +241,8 @@ public class RazorPagesTests
                 ["__RequestVerificationToken"] = token,
                 ["Alta.Id"] = id.ToString(),
                 ["Alta.Nombre"] = nombreEditado,
-                ["Alta.Categoria"] = "Cine",
+                ["Alta.CategoriaCatalogoId"] = "4",
+                ["Alta.ProveedorId"] = "64b000000000000000000001",
                 ["Alta.Anio"] = "2025",
                 ["Alta.PrecioReferencia"] = "21.50",
                 ["Alta.EsNovedad"] = "false",

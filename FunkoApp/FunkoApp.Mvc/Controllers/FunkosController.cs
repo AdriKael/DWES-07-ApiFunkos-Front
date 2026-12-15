@@ -1,20 +1,14 @@
 using FunkoApp.Mvc.ViewModels;
-using FunkoApp.Shared.Config;
 using FunkoApp.Shared.Data.Seed;
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Extensions;
-using FunkoApp.Shared.Infrastructures;
-using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services;
-using FunkoApp.Shared.Services.Precios;
 using FunkoApp.Shared.Services.Storage;
 using FunkoApp.Shared.Services.Visitas;
 using FunkoApp.Shared.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.OutputCaching;
-using Microsoft.Extensions.Options;
 
 namespace FunkoApp.Mvc.Controllers;
 
@@ -28,17 +22,11 @@ namespace FunkoApp.Mvc.Controllers;
 /// <param name="servicio">Servicio del catálogo.</param>
 /// <param name="almacenamiento">Servicio de almacenamiento de imágenes.</param>
 /// <param name="visitas">Contador de vistas compartido por todos los visitantes.</param>
-/// <param name="tienda">Configuración de la tienda (sección Tienda de la configuración).</param>
-/// <param name="precios">Servicio de precios con su caché en memoria (tarea 13).</param>
-/// <param name="cacheSalida">Almacén de la caché de salida, para vaciar su etiqueta al escribir.</param>
 /// <param name="logger">Logger del controlador.</param>
 public class FunkosController(
-    IFunkoService servicio,
+    ICatalogoService servicio,
     IStorageService almacenamiento,
     IContadorVistas visitas,
-    IOptions<TiendaConfig> tienda,
-    IPrecioService precios,
-    IOutputCacheStore cacheSalida,
     ILogger<FunkosController> logger) : Controller
 {
     /// <summary>
@@ -48,7 +36,6 @@ public class FunkosController(
     /// <param name="modo">Nuevo modo de vista, si se pide cambiar la preferencia.</param>
     /// <param name="ct">Token de cancelación de la petición.</param>
     /// <returns>La vista Index con su ListadoViewModel.</returns>
-    [OutputCache(PolicyName = OutputCacheConfig.Etiqueta)]
     public async Task<IActionResult> Index(string? modo, CancellationToken ct = default)
     {
         // Cambiar la preferencia es un GET que solo escribe una cookie y redirige:
@@ -65,7 +52,7 @@ public class FunkosController(
             return RedirectToAction(nameof(Index));
         }
 
-        var todos = await servicio.GetAllAsync(ct);
+        var todos = await servicio.GetAllFunkosAsync(ct);
 
         // La baja lógica: el catálogo solo muestra los funkos activos, igual que en
         // la visión Razor Pages.
@@ -77,12 +64,6 @@ public class FunkosController(
         ViewData["Visitas"] = visitas + 1;
         HttpContext.Session.SetInt32("visitas", visitas + 1);
 
-        // La configuración de la tienda viaja en ViewData con los otros datos sueltos
-        // de la página: una sección del JSON convertida en objeto (tarea 12).
-        ViewData["TiendaNombre"] = tienda.Value.Nombre;
-        ViewData["TiendaMoneda"] = tienda.Value.Moneda;
-        ViewData["TiendaIva"] = tienda.Value.Iva;
-
         // El modo activo viaja en ViewData, como los otros datos sueltos de la página.
         // Un valor manipulado cae en el modo por defecto.
         ViewData["Modo"] = ViewPreference.Normaliza(Request.Cookies[ViewPreference.CookieName]);
@@ -92,14 +73,12 @@ public class FunkosController(
     }
 
     /// <summary>Listado del catálogo filtrado por categoría.</summary>
-    public async Task<IActionResult> Categorias(Categoria? categoria, CancellationToken ct = default)
+    public async Task<IActionResult> Categorias(int? categoriaId, CancellationToken ct = default)
     {
-        ViewData["Categorias"] = Enum.GetValues<Categoria>().ToList();
-        ViewData["CategoriaSeleccionada"] = categoria;
-        var todos = await servicio.GetAllAsync(ct);
-        List<FunkoDto> funkos = categoria is null
-            ? new List<FunkoDto>()
-            : todos.Where(f => f.Activo && f.Categoria == categoria).ToList();
+        ViewData["Categorias"] = await servicio.GetAllCategoriasAsync(ct);
+        ViewData["CategoriaSeleccionada"] = categoriaId;
+        var todos = await servicio.GetAllFunkosAsync(ct);
+        var funkos = categoriaId is null ? new List<FunkoDto>() : todos.Where(f => f.Activo && f.CategoriaId == categoriaId.Value).ToList();
         return View(new ListadoViewModel(funkos));
     }
 
@@ -114,10 +93,9 @@ public class FunkosController(
     /// <param name="ct">Token de cancelación de la petición.</param>
     /// <returns>La vista Detalle con su FichaViewModel, o 404 si el funko no existe.</returns>
     [HttpGet("funkos/{id:int}")]
-    [OutputCache(PolicyName = OutputCacheConfig.Etiqueta)]
     public async Task<IActionResult> Detalle(long id, CancellationToken ct = default)
     {
-        var funko = await servicio.GetByIdAsync(id, ct);
+        var funko = await servicio.GetFunkoByIdAsync(id, ct);
 
         // El 404 lo decide la acción: sin esta comprobación, la vista recibiría un null.
         // Un funko dado de baja tampoco tiene ficha: ya no está en el catálogo.
@@ -126,11 +104,7 @@ public class FunkosController(
             return NotFound();
         }
 
-        // El precio con IVA se calcula una vez cada caducidad: el servicio de precios lo
-        // guarda en la caché en memoria y la segunda petición no vuelve a calcular (tarea 13).
-        var precio = await precios.PrecioConIvaAsync(funko, ct);
-
-        return View(new FichaViewModel(funko, visitas.Incrementar(id), precio, precios.Linea));
+        return View(new FichaViewModel(funko, visitas.Incrementar(id)));
     }
 
     /// <summary>
@@ -141,7 +115,12 @@ public class FunkosController(
     /// <returns>La vista Alta con el formulario vacío.</returns>
     [HttpGet]
     [Authorize(Roles = UserSeeder.RolAdmin)]
-    public IActionResult Alta() => View(new AltaViewModel());
+    public async Task<IActionResult> Alta(CancellationToken ct = default)
+    {
+        var modelo = new AltaViewModel();
+        await LoadFormOptionsAsync(modelo, ct);
+        return View(modelo);
+    }
 
     /// <summary>
     /// Recibe el formulario de alta: guarda el funko y redirige al listado (patrón PRG).
@@ -162,6 +141,7 @@ public class FunkosController(
         // Con JavaScript desactivado esta es la única validación, y basta.
         if (!ModelState.IsValid)
         {
+            await LoadFormOptionsAsync(modelo, ct);
             return View(modelo);
         }
 
@@ -176,23 +156,21 @@ public class FunkosController(
             if (!resultado.Ok)
             {
                 ModelState.AddModelError(nameof(modelo.ImagenFile), resultado.Mensaje!);
+                await LoadFormOptionsAsync(modelo, ct);
                 return View(modelo);
             }
 
             funko.Imagen = resultado.Ruta;
         }
 
-        var creado = await servicio.CreateAsync(funko, ct);
+        var creado = await servicio.CreateFunkoAsync(funko, ct);
 
         if (creado is null)
         {
-            ModelState.AddModelError(nameof(modelo.Nombre), "Ya existe un Funko con ese nombre.");
+            ModelState.AddModelError(nameof(modelo.Nombre), "No se pudo crear el Funko. Comprueba nombre, categoría y proveedor.");
+            await LoadFormOptionsAsync(modelo, ct);
             return View(modelo);
         }
-
-        // La caché de salida enseña el catálogo: se vacía su etiqueta en cuanto se escribe,
-        // para que el listado refleje el alta sin esperar a la caducidad (tarea 13).
-        await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
 
         // Patrón PRG: el POST no pinta nada, redirige al listado y el aviso de éxito
         // viaja en TempData, que sobrevive exactamente esta petición.
@@ -213,7 +191,7 @@ public class FunkosController(
     [Authorize(Roles = UserSeeder.RolAdmin)]
     public async Task<IActionResult> Editar([FromRoute] long id, CancellationToken ct = default)
     {
-        var funko = await servicio.GetByIdAsync(id, ct);
+        var funko = await servicio.GetFunkoByIdAsync(id, ct);
 
         if (funko is null)
         {
@@ -221,7 +199,9 @@ public class FunkosController(
             return RedirectToAction(nameof(Index));
         }
 
-        return View(ToForm(funko));
+        var modelo = ToForm(funko);
+        await LoadFormOptionsAsync(modelo, ct);
+        return View(modelo);
     }
 
     /// <summary>
@@ -240,8 +220,19 @@ public class FunkosController(
     [Authorize(Roles = UserSeeder.RolAdmin)]
     public async Task<IActionResult> Editar([FromRoute] long id, AltaViewModel modelo, CancellationToken ct = default)
     {
+        // Comprobar primero la identidad del registro. Aunque el resto del formulario
+        // esté incompleto o manipulado, nunca se debe ocultar este intento detrás de
+        // errores de validación de otros campos.
+        if (id != modelo.Id)
+        {
+            ModelState.AddModelError(string.Empty, "El Id del formulario no coincide con el de la ruta");
+            await LoadFormOptionsAsync(modelo, ct);
+            return View(modelo);
+        }
+
         if (!ModelState.IsValid)
         {
+            await LoadFormOptionsAsync(modelo, ct);
             return View(modelo);
         }
 
@@ -251,12 +242,6 @@ public class FunkosController(
         // El parámetro lleva [FromRoute] (UD02, 4.3.4.3) para que eso sea verdad: sin él,
         // el enlazado mira el formulario antes que la ruta y el campo Id también alimentaría
         // a id; la comprobación compararía dos valores del formulario y no serviría de nada.
-        if (id != modelo.Id)
-        {
-            ModelState.AddModelError(string.Empty, "El Id del formulario no coincide con el de la ruta");
-            return View(modelo);
-        }
-
         var funko = modelo.ToEntity();
 
         // La imagen nueva la guarda el servicio de almacenamiento; si no se sube ninguna,
@@ -268,13 +253,14 @@ public class FunkosController(
             if (!resultado.Ok)
             {
                 ModelState.AddModelError(nameof(modelo.ImagenFile), resultado.Mensaje!);
+                await LoadFormOptionsAsync(modelo, ct);
                 return View(modelo);
             }
 
             funko.Imagen = resultado.Ruta;
         }
 
-        var existente = await servicio.GetByIdAsync(id, ct);
+        var existente = await servicio.GetFunkoByIdAsync(id, ct);
 
         if (existente is null)
         {
@@ -282,7 +268,7 @@ public class FunkosController(
             return RedirectToAction(nameof(Index));
         }
 
-        var actualizado = await servicio.UpdateAsync(id, funko, ct);
+        var actualizado = await servicio.UpdateFunkoAsync(id, funko, ct);
 
         if (actualizado is null)
         {
@@ -290,10 +276,6 @@ public class FunkosController(
             TempData["Error"] = "Ya existe otro Funko con ese nombre.";
             return RedirectToAction(nameof(Index));
         }
-
-        // La caché de salida enseña el catálogo: se vacía su etiqueta en cuanto se escribe,
-        // para que la ficha y el listado reflejen la edición sin esperar a la caducidad (tarea 13).
-        await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
 
         // Patrón PRG: el POST no pinta nada, redirige al listado y el aviso de éxito
         // viaja en TempData, igual que en la visión Razor Pages.
@@ -314,15 +296,7 @@ public class FunkosController(
     [Authorize(Roles = UserSeeder.RolAdmin)]
     public async Task<IActionResult> Baja(long id, CancellationToken ct = default)
     {
-        var eliminado = await servicio.DeleteAsync(id, ct);
-
-        // La caché de salida se vacía solo si la baja ha tenido efecto: si no, el listado
-        // guardado sigue siendo cierto y no hay nada que refrescar (tarea 13).
-        if (eliminado)
-        {
-            await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
-        }
-
+        var eliminado = await servicio.DeleteFunkoAsync(id, ct);
         logger.LogInformation("Baja del funko {Id}: {Resultado}", id, eliminado ? "hecha" : "no existía");
         return RedirectToAction(nameof(Index));
     }
@@ -355,7 +329,7 @@ public class FunkosController(
     /// <returns>El listado en formato application/json.</returns>
     public async Task<IActionResult> Datos(CancellationToken ct = default)
     {
-        var todos = await servicio.GetAllAsync(ct);
+        var todos = await servicio.GetAllFunkosAsync(ct);
 
         // El mismo dato que el listado: solo los funkos activos del catálogo.
         var funkos = todos.Where(f => f.Activo).ToList();
@@ -369,8 +343,13 @@ public class FunkosController(
     /// </summary>
     /// <param name="funko">DTO devuelto por el servicio.</param>
     /// <returns>Formulario listo para la vista de edición.</returns>
-    private static AltaViewModel ToForm(FunkoDto funko) =>
-        new AltaViewModel().ToFormViewModel(funko);
+    private static AltaViewModel ToForm(FunkoDto funko) => new AltaViewModel().ToFormViewModel(funko);
+
+    private async Task LoadFormOptionsAsync(AltaViewModel model, CancellationToken ct)
+    {
+        model.Categorias = await servicio.GetAllCategoriasAsync(ct);
+        model.Proveedores = await servicio.GetAllProveedoresAsync(ct);
+    }
 
     /// <summary>
     /// La vista de error del sistema UseExceptionHandler.

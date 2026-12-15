@@ -14,7 +14,9 @@ public static class SessionConfig
     /// <returns>IServiceCollection para encadenar.</returns>
     public static IServiceCollection AddSessionState(this IServiceCollection services, string nombreCookie)
     {
-        services.AddDistributedMemoryCache();   // donde viven los datos: la cookie solo trae el id
+        // La implementación de IDistributedCache se registra en AddServices (Redis).
+        // La sesión reutiliza ese mismo almacén, sin registrar una caché en memoria
+        // que sustituiría accidentalmente a Redis en el contenedor de dependencias.
         services.AddSession(options =>
         {
             options.IdleTimeout = TimeSpan.FromMinutes(20);  // inactividad antes de caducar

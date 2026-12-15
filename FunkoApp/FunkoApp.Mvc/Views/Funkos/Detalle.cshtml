@@ -17,7 +17,7 @@
 
     <article class="product-card">
         <div class="product-image">
-            <span class="product-tag">@Model.Funko.Categoria</span>
+            <span class="product-tag">@Model.Funko.CategoriaNombre</span>
             @* Tag Helper propio: pinta el sello de "nuevo" solo si el funko es novedad. *@
             <sello-nuevo es-novedad="@Model.Funko.EsNovedad" />
             <img src="@Model.Funko.Imagen" alt="@Model.Funko.Nombre"
@@ -26,6 +26,10 @@
         <div class="product-info">
             <div class="product-title-row"><h3>@Model.Funko.Nombre</h3>
                 <span class="product-id">Año @Model.Funko.Anio</span></div>
+            @if (User.IsInRole(UserSeeder.RolAdmin))
+            {
+                <p class="field-help">Proveedor: @Model.Funko.ProveedorNombre</p>
+            }
             @if (Model.Funko.Etiquetas.Count > 0)
             {
                 <p>@string.Join(" · ", Model.Funko.Etiquetas)</p>
@@ -33,9 +37,6 @@
             <div class="product-bottom">
                 <span>Precio con IVA</span>
                 <strong>@Model.PrecioConIva</strong>
-@* La línea de contadores del servicio de precios: dos peticiones deben verse como un
-   solo cálculo mientras vive la caché en memoria (punto 21.2.1, tarea 13). *@
-<p class="field-help">@Model.LineaPrecios</p>
                 <span class="stock-label @(Model.Funko.Stock > 0 ? "stock-ok" : "stock-out")">@(Model.Funko.Stock > 0 ? $"Stock disponible: {Model.Funko.Stock}" : "Agotado")</span>
             </div>
             @* Las vistas del funko: un dato de todos, que suma cada ficha servida. *@

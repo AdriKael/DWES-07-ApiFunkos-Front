@@ -1,0 +1,17 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY FunkoApp.Shared/FunkoApp.Shared.csproj FunkoApp.Shared/
+COPY FunkoApp.Mvc/FunkoApp.Mvc.csproj FunkoApp.Mvc/
+RUN dotnet restore FunkoApp.Mvc/FunkoApp.Mvc.csproj
+COPY . .
+RUN dotnet publish FunkoApp.Mvc/FunkoApp.Mvc.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+COPY --from=build /app/publish .
+RUN mkdir -p /app/wwwroot/uploads/funkos && chown -R $APP_UID:$APP_UID /app/wwwroot/uploads
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT ["dotnet", "FunkoApp.Mvc.dll"]

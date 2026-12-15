@@ -1,30 +1,23 @@
 using FunkoApp.Shared.Data;
-using FunkoApp.Shared.Data.Seed;using Microsoft.EntityFrameworkCore;
+using FunkoApp.Shared.Data.Seed;
+using Microsoft.EntityFrameworkCore;
 
 namespace FunkoApp.Shared.Infrastructures;
 
-/// <summary>
-/// Configuración de la base de datos.
-/// El DbContext y el seeder se registran aquí, no en Program.cs.
-/// </summary>
+/// <summary>Registra PostgreSQL y MongoDB como almacenes persistentes del catálogo.</summary>
 public static class DatabaseConfig
 {
-    /// <summary>
-    /// Registra EF Core en memoria y el seeder del catálogo.
-    /// El enunciado pide EF Core InMemory como persistencia de laboratorio, así que
-    /// no hay cadena de conexión ni fichero que gestionar: la base nace con la app.
-    /// </summary>
-    /// <param name="services">Colección de servicios.</param>
-    /// <returns>IServiceCollection para encadenar.</returns>
-    public static IServiceCollection AddDatabase(this IServiceCollection services)
+    public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("FunkoApp"));
+        var connectionString = configuration.GetConnectionString("FunkoApp")
+            ?? "Host=localhost;Port=5432;Database=funkos;Username=funko;Password=funko_dev";
 
-        // Los seeders son servicios más: los resuelve la extensión de inicialización,
-        // primero el de usuarios y después el del catálogo.
+        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddMongoProveedores(configuration);
+
         services.AddScoped<UserSeeder>();
         services.AddScoped<FunkoSeeder>();
-
+        services.AddScoped<CategoriaSeeder>();
         return services;
     }
 }

@@ -26,6 +26,10 @@
     </div>
 
     @* El selector de vista: cambiarlo escribe la cookie de preferencias y redirige. *@
+    @* La configuración de la tienda viene de IOptions<TiendaConfig> (tarea 12):
+       la sección Tienda del JSON gobierna nombre, moneda e IVA sin tocar código. *@
+    <p class="tienda-datos">@ViewData["TiendaNombre"] · @ViewData["TiendaMoneda"] · IVA @ViewData["TiendaIva"] %</p>
+
     <div class="selector-vista">
         <span>@Localizador["ViewAs"]</span>
         <a asp-action="Index" asp-route-modo="fichas" class="@(modo == "fichas" ? "activo" : "")">@Localizador["Cards"]</a>

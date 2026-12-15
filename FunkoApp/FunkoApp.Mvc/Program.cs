@@ -29,10 +29,15 @@ builder.Services.AddControllersWithViews(options =>
 
 // 2) Capa de negocio, base de datos, sesión e identidad: todo del proyecto compartido.
 //    Las cookies se nombran por visión (MVC) porque ignoran el puerto.
+// AddAppOptions va primero: liga la sección Tienda a TiendaConfig y valida al
+// arrancar que el nombre no esté vacío (tarea 12, punto 20).
 builder.Services
+    .AddAppOptions(builder.Configuration)
     .AddDatabase()
     .AddServices()
-    .AddPerformanceFeatures()
+    .AddCaching()
+    .AddResponseCompressionConfig()
+    .AddOutputCacheConfig()
     .AddSessionState(".AspNetCore.Session.Mvc")
     .AddIdentityCookies("MVC");
 
@@ -54,7 +59,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseResponseCompression();
+app.UseResponseCompressionConfig();
 
 // La cultura se determina antes de servir archivos y ejecutar endpoints.
 app.UseAppLocalization();
@@ -71,7 +76,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 // Caché HTTP: se activa después de autenticación y autorización.
-app.UsePerformanceCaching();
+app.UseOutputCacheConfig();
 
 // Ruta por convención: Index, Alta, Datos y Error responden aquí.
 // Detalle no: su acción lleva [HttpGet("funkos/{id:int}")] y solo escucha ahí.
@@ -81,5 +86,8 @@ app.MapControllerRoute(
 
 // Endpoint JSON público compartido para comprobar Output Cache y Response Caching.
 app.MapPublicCatalogEndpoint();
+
+// Sondeo de salud para orquestadores y servicios como Render (punto 25.3.3).
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
 
 app.Run();

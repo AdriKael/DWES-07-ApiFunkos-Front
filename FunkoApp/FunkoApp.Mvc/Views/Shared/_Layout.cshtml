@@ -40,7 +40,15 @@
     </div>
 </header>
 <main>@RenderBody()</main>
-<dialog id="app-dialog" class="app-dialog" data-message="@((TempData["Success"] as string) ?? (TempData["Error"] as string))" data-kind="@(TempData["Error"] is string ? "error" : "success")">
+@{
+    // El aviso de TempData solo se lee si la petición trae la cookie de mensajes (ejemplo 08):
+    // leerlo obliga a guardar TempData al terminar, la respuesta fija una cookie y la política
+    // de la caché de salida la rechazaría, con lo que esta página nunca llegaría a cachearse.
+    var hayAviso = Context.Request.Cookies.ContainsKey(Microsoft.AspNetCore.Mvc.ViewFeatures.CookieTempDataProvider.CookieName);
+    var mensajeAviso = hayAviso ? ((TempData["Success"] as string) ?? (TempData["Error"] as string)) : null;
+    var tipoAviso = hayAviso && TempData["Error"] is string ? "error" : "success";
+}
+<dialog id="app-dialog" class="app-dialog" data-message="@mensajeAviso" data-kind="@tipoAviso">
     <div class="app-dialog-content"><p id="app-dialog-message"></p><div class="app-dialog-actions"><button type="button" id="app-dialog-cancel" class="secondary-button">@Localizador["Cancel"]</button><button type="button" id="app-dialog-ok" class="danger-button">@Localizador["Accept"]</button></div></div>
 </dialog>
 <footer><span>FUNKO<span class="brand-light">VERSE</span></span><span>@Localizador["FooterCourse"]</span>

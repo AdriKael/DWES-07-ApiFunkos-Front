@@ -1,5 +1,6 @@
 using FunkoApp.Shared.Data.Seed;
 using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Infrastructures;
 using FunkoApp.Shared.Models.Enums;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
@@ -7,6 +8,7 @@ using FunkoApp.Shared.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoApp.RazorPages.Pages.Admin;
 
@@ -19,12 +21,14 @@ namespace FunkoApp.RazorPages.Pages.Admin;
 /// </summary>
 /// <param name="servicio">Servicio del catálogo.</param>
 /// <param name="almacenamiento">Servicio de almacenamiento de imágenes.</param>
+/// <param name="cacheSalida">Almacén de la caché de salida, para vaciar su etiqueta al escribir.</param>
 /// <param name="logger">Logger de la página.</param>
 [Authorize(Roles = UserSeeder.RolAdmin)]
 [RequestSizeLimit(10 * 1024 * 1024)]
 public sealed class FunkosModel(
     IFunkoService servicio,
     IStorageService almacenamiento,
+    IOutputCacheStore cacheSalida,
     ILogger<FunkosModel> logger) : PageModel
 {
     /// <summary>Funkos del catálogo (también los dados de baja).</summary>
@@ -104,6 +108,14 @@ public sealed class FunkosModel(
         if (Alta.Id == 0)
         {
             var creado = await servicio.CreateAsync(funko, ct);
+
+            // La caché de salida enseña el catálogo: se vacía su etiqueta en cuanto se
+            // escribe, para que el listado refleje el alta sin esperar a la caducidad (tarea 13).
+            if (creado is not null)
+            {
+                await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
+            }
+
             TempData[creado is null ? "Error" : "Success"] = creado is null
                 ? "Ya existe un Funko con ese nombre."
                 : "Funko creado correctamente.";
@@ -123,6 +135,12 @@ public sealed class FunkosModel(
             imagenAnterior != actualizado.Imagen)
             await EliminarSiNoEstaAsociadaAsync(imagenAnterior, ct);
 
+        // La caché de salida se vacía solo si la edición ha tenido efecto (tarea 13).
+        if (actualizado is not null)
+        {
+            await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
+        }
+
         TempData[actualizado is null ? "Error" : "Success"] = actualizado is null
             ? "Ya existe otro Funko con ese nombre."
             : "Funko actualizado correctamente.";
@@ -137,6 +155,13 @@ public sealed class FunkosModel(
     public async Task<IActionResult> OnPostDeleteAsync(CancellationToken ct = default)
     {
         var eliminado = await servicio.DeleteAsync(DeleteId, ct);
+
+        // La caché de salida se vacía solo si la baja ha tenido efecto (tarea 13).
+        if (eliminado)
+        {
+            await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
+        }
+
         TempData[eliminado ? "Success" : "Error"] = eliminado
             ? "Funko eliminado correctamente."
             : "No se ha encontrado el Funko que quieres eliminar.";
@@ -147,6 +172,12 @@ public sealed class FunkosModel(
     public async Task<IActionResult> OnPostRestoreAsync(CancellationToken ct = default)
     {
         var recuperado = await servicio.RestoreAsync(DeleteId, ct);
+
+        // La caché de salida se vacía si el funko vuelve al catálogo (tarea 13).
+        if (recuperado)
+        {
+            await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
+        }
         TempData[recuperado ? "Success" : "Error"] = recuperado
             ? "Funko recuperado correctamente."
             : "No se ha encontrado el Funko que quieres recuperar.";
@@ -180,6 +211,10 @@ public sealed class FunkosModel(
         }
 
         await EliminarSiNoEstaAsociadaAsync(imagenAnterior, ct);
+
+        // La caché de salida se vacía: la ficha enseñaba la imagen que ya no está (tarea 13).
+        await cacheSalida.EvictByTagAsync(OutputCacheConfig.Etiqueta, default);
+
         TempData["Success"] = "Imagen eliminada correctamente.";
         return RedirectToPage();
     }

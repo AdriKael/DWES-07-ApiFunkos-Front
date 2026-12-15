@@ -37,6 +37,9 @@
                 <strong>@Model.PrecioSinIva</strong>
                 <span>Precio con IVA</span>
                 <strong>@Model.PrecioConIva</strong>
+@* La línea de contadores del servicio de precios: dos peticiones deben verse como un
+   solo cálculo mientras vive la caché en memoria (punto 21.2.1, tarea 13). *@
+<p class="field-help">@Model.LineaPrecios</p>
                 <span class="stock-label @(Model.Funko.Stock > 0 ? "stock-ok" : "stock-out")">@(Model.Funko.Stock > 0 ? $"Stock disponible: {Model.Funko.Stock}" : "Agotado")</span>
             </div>
         </div>

@@ -104,10 +104,10 @@ jobs:
           password: ${{ secrets.DOCKERHUB_PASS }}
 
       - name: Construir imagen Razor Pages
-        run: docker build -f FunkoApp/FunkoApp.RazorPages/Dockerfile -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0" FunkoApp
+        run: docker build -f FunkoApp/Dockerfile.RazorPages -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0" FunkoApp
 
       - name: Construir imagen MVC
-        run: docker build -f FunkoApp/FunkoApp.Mvc/Dockerfile -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-mvc:1.0" FunkoApp
+        run: docker build -f FunkoApp/Dockerfile.Mvc -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-mvc:1.0" FunkoApp
 
       - name: Publicar imagen Razor Pages
         run: docker push "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0"

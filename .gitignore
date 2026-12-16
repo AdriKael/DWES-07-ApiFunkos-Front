@@ -20,5 +20,8 @@ coveragereport/
 # Logs
 *.log
 
+# Secretos locales (el .env.example sí se versiona)
+.env
+
 # Configuración local del asistente OpenCode
 .opencode/

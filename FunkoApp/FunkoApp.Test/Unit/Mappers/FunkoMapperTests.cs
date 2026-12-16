@@ -1,10 +1,6 @@
 using FluentAssertions;
 using FunkoApp.Shared.Mappers;
 using FunkoApp.Shared.Models;
-<<<<<<< HEAD
-using FunkoApp.Shared.Models.Enums;
-=======
->>>>>>> dev
 using NUnit.Framework;
 
 namespace FunkoApp.Test.Unit.Mappers;
@@ -25,13 +21,9 @@ public class FunkoMapperTests
         {
             Id = 3,
             Nombre = "Batman",
-<<<<<<< HEAD
-            Categoria = Categoria.Dc,
-=======
             CategoriaCatalogoId = 1,
             CategoriaCatalogo = new CategoriaCatalogo { Id = 1, Nombre = "DC" },
             ProveedorId = "64b000000000000000000001",
->>>>>>> dev
             Anio = 2024,
             PrecioReferencia = 19.99m,
             Imagen = "/images/batman.svg",
@@ -47,12 +39,8 @@ public class FunkoMapperTests
         dto.Should().NotBeNull();
         dto!.Id.Should().Be(3);
         dto.Nombre.Should().Be("Batman");
-<<<<<<< HEAD
-        dto.Categoria.Should().Be(Categoria.Dc);
-=======
         dto.CategoriaId.Should().Be(1);
         dto.CategoriaNombre.Should().Be("DC");
->>>>>>> dev
         dto.Anio.Should().Be(2024);
         dto.PrecioReferencia.Should().Be(19.99m);
         dto.Imagen.Should().Be("/images/batman.svg");

@@ -2,15 +2,11 @@ using FunkoApp.Shared.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-<<<<<<< HEAD
-using Microsoft.Extensions.DependencyInjection;
-=======
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
->>>>>>> dev
 
 namespace FunkoApp.Test.Integration;
 
@@ -29,11 +25,6 @@ public class FunkoAppWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
     /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-<<<<<<< HEAD
-        // La semilla del catálogo y de los usuarios solo corre en Development:
-        // la app de los tests arranca como en desarrollo para partir de los datos de ejemplo.
-        builder.UseEnvironment("Development");
-=======
         // Testing es un entorno independiente: nunca debe ejecutar el borrado total
         // de PostgreSQL/MongoDB reservado al arranque real en Development.
         builder.UseEnvironment("Testing");
@@ -46,7 +37,6 @@ public class FunkoAppWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
             {
                 ["MongoDB:DatabaseName"] = nombreMongo
             }));
->>>>>>> dev
 
         builder.ConfigureServices(services =>
         {
@@ -55,17 +45,6 @@ public class FunkoAppWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
             // El nombre se decide UNA vez: dentro del lambda cambiaría en cada scope
             // y cada petición acabaría en una base distinta.
             var nombreBase = $"funkos-test-{Guid.NewGuid():N}";
-<<<<<<< HEAD
-            var descriptor = services.SingleOrDefault(
-                d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-            if (descriptor is not null)
-            {
-                services.Remove(descriptor);
-            }
-
-            services.AddDbContext<AppDbContext>(options =>
-                options.UseInMemoryDatabase(nombreBase));
-=======
             // AddDbContext de la aplicación registra la configuración de Npgsql
             // mediante IDbContextOptionsConfiguration. Quitar solo DbContextOptions
             // no basta: EF combinaría Npgsql e InMemory y lanzaría la excepción
@@ -81,7 +60,6 @@ public class FunkoAppWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
             // servidor externo y prueban la misma abstracción IDistributedCache.
             services.RemoveAll<IDistributedCache>();
             services.AddDistributedMemoryCache();
->>>>>>> dev
         });
     }
 }

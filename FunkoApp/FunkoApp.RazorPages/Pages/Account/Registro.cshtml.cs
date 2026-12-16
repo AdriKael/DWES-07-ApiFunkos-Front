@@ -37,13 +37,9 @@ public sealed class RegistroModel(
     public string Password2 { get; set; } = "";
 
     /// <summary>Pinta el formulario de alta.</summary>
-<<<<<<< HEAD
-    public void OnGet() { }
-=======
     public void OnGet()
     {
     }
->>>>>>> dev
 
     /// <summary>
     /// Recibe el formulario: crea la cuenta y entra con ella (patrón PRG).

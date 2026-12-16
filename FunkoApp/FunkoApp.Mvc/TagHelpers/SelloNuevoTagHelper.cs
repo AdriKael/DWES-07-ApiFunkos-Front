@@ -15,14 +15,10 @@ namespace FunkoApp.Mvc.TagHelpers;
 public class SelloNuevoTagHelper : TagHelper
 {
     /// <summary>Si el funko es novedad y debe llevar el sello.</summary>
-<<<<<<< HEAD
-    public bool EsNovedad { get; set; }
-=======
     public bool EsNovedad
     {
         get; set;
     }
->>>>>>> dev
 
     /// <inheritdoc />
     public override void Process(TagHelperContext context, TagHelperOutput output)

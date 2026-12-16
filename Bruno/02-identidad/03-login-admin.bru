@@ -1,0 +1,27 @@
+meta {
+  name: Acceso del admin sembrado
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/Account/Login
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_acceso}}
+  Email: {{admin_email}}
+  Password: {{admin_password}}
+  RememberMe: false
+}
+
+tests {
+  test("El acceso correcto redirige al catálogo (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

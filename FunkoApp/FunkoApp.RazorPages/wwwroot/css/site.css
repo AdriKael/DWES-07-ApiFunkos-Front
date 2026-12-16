@@ -1494,11 +1494,8 @@ footer > span:first-child {
         max-height: 175px;
     }
 }
-<<<<<<< HEAD
-=======
 
 /* Selector de idioma siguiendo el patrón de localización de clase. */
 .language-switcher { display: flex; align-items: center; gap: .45rem; margin-left: .5rem; }
 .language-switcher a { color: inherit; text-decoration: none; font-size: .78rem; font-weight: 700; padding: .35rem .45rem; border: 1px solid currentColor; border-radius: 999px; opacity: .85; }
 .language-switcher a:hover, .language-switcher a:focus-visible { opacity: 1; background: rgba(255,255,255,.12); }
->>>>>>> dev

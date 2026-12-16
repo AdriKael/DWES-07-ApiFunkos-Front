@@ -1,50 +1,28 @@
 using FluentAssertions;
 using FunkoApp.Shared.Data;
 using FunkoApp.Shared.Models;
-<<<<<<< HEAD
-using FunkoApp.Shared.Models.Enums;
-using FunkoApp.Shared.Services;
-using Microsoft.EntityFrameworkCore;
-=======
 using FunkoApp.Shared.Repositories.Implementations;
 using FunkoApp.Shared.Services.Implementations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
->>>>>>> dev
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 
 namespace FunkoApp.Test.Unit.Services;
 
 /// <summary>
-<<<<<<< HEAD
-/// Tests unitarios del servicio del catálogo (<see cref="FunkoService"/>).
-/// Se prueban contra un AppDbContext real sobre EF Core InMemory, como el
-/// ProductosWeb.Test del ejemplo 03-ProductosFormularios: el servicio trabaja con el
-/// contexto y no con un repositorio, así que el doble de prueba es la propia base en
-/// memoria. Cada test monta su base con nombre propio (F.I.R.S.T.: independientes y
-/// repetibles) y sigue el patrón AAA.
-=======
 ///     Tests unitarios del servicio del catálogo (<see cref="FunkoService" />).
 ///     Se prueban contra un AppDbContext real sobre EF Core InMemory, como el
 ///     ProductosWeb.Test del ejemplo 03-ProductosFormularios: el servicio trabaja con el
 ///     contexto y no con un repositorio, así que el doble de prueba es la propia base en
 ///     memoria. Cada test monta su base con nombre propio (F.I.R.S.T.: independientes y
 ///     repetibles) y sigue el patrón AAA.
->>>>>>> dev
 /// </summary>
 [TestFixture]
 [Category("Unit")]
 public class FunkoServiceTests
 {
-<<<<<<< HEAD
-    private AppDbContext _context = null!;
-    private FunkoService _servicio = null!;
-    private string _nombreBase = string.Empty;
-
-=======
->>>>>>> dev
     [SetUp]
     public void SetUp()
     {
@@ -56,9 +34,6 @@ public class FunkoServiceTests
             .Options;
 
         _context = new AppDbContext(opciones);
-<<<<<<< HEAD
-        _servicio = new FunkoService(_context, NullLogger<FunkoService>.Instance);
-=======
         _context.Categorias.AddRange(new CategoriaCatalogo { Id = 1, Nombre = "DC" },
             new CategoriaCatalogo { Id = 2, Nombre = "Marvel" }, new CategoriaCatalogo { Id = 3, Nombre = "Cine" });
         _context.SaveChanges();
@@ -67,17 +42,12 @@ public class FunkoServiceTests
         _provider = services.BuildServiceProvider();
         _servicio = new FunkoService(new FunkoRepository(_context),
             _provider.GetRequiredService<IDistributedCache>(), NullLogger<FunkoService>.Instance);
->>>>>>> dev
     }
 
     [TearDown]
     public void TearDown()
     {
         _context.Dispose();
-<<<<<<< HEAD
-    }
-
-=======
         _provider.Dispose();
     }
 
@@ -86,15 +56,10 @@ public class FunkoServiceTests
     private FunkoService _servicio = null!;
     private string _nombreBase = string.Empty;
 
->>>>>>> dev
     [Test]
     public async Task GetAllAsync_ConFunkos_DevuelveTodosOrdenadosPorNombre()
     {
         // Arrange
-<<<<<<< HEAD
-        _context.Funkos.Add(new Funko { Nombre = "Zeta", Categoria = Categoria.Marvel, Anio = 2024, PrecioReferencia = 10m });
-        _context.Funkos.Add(new Funko { Nombre = "Alfa", Categoria = Categoria.Dc, Anio = 2023, PrecioReferencia = 20m });
-=======
         _context.Funkos.Add(new Funko
         {
             Nombre = "Zeta",
@@ -111,7 +76,6 @@ public class FunkoServiceTests
             Anio = 2023,
             PrecioReferencia = 20m
         });
->>>>>>> dev
         await _context.SaveChangesAsync();
 
         // Act
@@ -126,9 +90,6 @@ public class FunkoServiceTests
     public async Task GetByIdAsync_FunkoExistente_DevuelveSuFunko()
     {
         // Arrange
-<<<<<<< HEAD
-        var funko = new Funko { Nombre = "Batman", Categoria = Categoria.Dc, Anio = 2024, PrecioReferencia = 19.99m };
-=======
         var funko = new Funko
         {
             Nombre = "Batman",
@@ -137,7 +98,6 @@ public class FunkoServiceTests
             Anio = 2024,
             PrecioReferencia = 19.99m
         };
->>>>>>> dev
         _context.Funkos.Add(funko);
         await _context.SaveChangesAsync();
 
@@ -167,9 +127,6 @@ public class FunkoServiceTests
     public async Task CreateAsync_NombreLibre_DevuelveElFunkoCreado()
     {
         // Arrange
-<<<<<<< HEAD
-        var funko = new Funko { Nombre = "Spider-Man", Categoria = Categoria.Marvel, Anio = 2025, PrecioReferencia = 24.99m };
-=======
         var funko = new Funko
         {
             Nombre = "Spider-Man",
@@ -178,7 +135,6 @@ public class FunkoServiceTests
             Anio = 2025,
             PrecioReferencia = 24.99m
         };
->>>>>>> dev
 
         // Act
         var resultado = await _servicio.CreateAsync(funko);
@@ -194,9 +150,6 @@ public class FunkoServiceTests
     public async Task CreateAsync_NombreDuplicado_DevuelveNull()
     {
         // Arrange
-<<<<<<< HEAD
-        _context.Funkos.Add(new Funko { Nombre = "Spider-Man", Categoria = Categoria.Marvel, Anio = 2025, PrecioReferencia = 24.99m });
-=======
         _context.Funkos.Add(new Funko
         {
             Nombre = "Spider-Man",
@@ -205,19 +158,14 @@ public class FunkoServiceTests
             Anio = 2025,
             PrecioReferencia = 24.99m
         });
->>>>>>> dev
         await _context.SaveChangesAsync();
 
         // Act
         var resultado = await _servicio.CreateAsync(new Funko
         {
             Nombre = "Spider-Man",
-<<<<<<< HEAD
-            Categoria = Categoria.Marvel,
-=======
             CategoriaCatalogoId = 2,
             ProveedorId = "64b000000000000000000001",
->>>>>>> dev
             Anio = 2026,
             PrecioReferencia = 29.99m
         });
@@ -231,9 +179,6 @@ public class FunkoServiceTests
     public async Task UpdateAsync_FunkoExistente_AplicaLosCambiosSinTocarLaBajaLogica()
     {
         // Arrange
-<<<<<<< HEAD
-        var funko = new Funko { Nombre = "Batman", Categoria = Categoria.Dc, Anio = 2024, PrecioReferencia = 19.99m };
-=======
         var funko = new Funko
         {
             Nombre = "Batman",
@@ -242,19 +187,14 @@ public class FunkoServiceTests
             Anio = 2024,
             PrecioReferencia = 19.99m
         };
->>>>>>> dev
         _context.Funkos.Add(funko);
         await _context.SaveChangesAsync();
 
         var cambios = new Funko
         {
             Nombre = "Batman Renacido",
-<<<<<<< HEAD
-            Categoria = Categoria.Cine,
-=======
             CategoriaCatalogoId = 3,
             ProveedorId = "64b000000000000000000001",
->>>>>>> dev
             Anio = 2025,
             PrecioReferencia = 21.50m,
             EsNovedad = true,
@@ -284,12 +224,8 @@ public class FunkoServiceTests
         // Arrange (la base está vacía)
 
         // Act
-<<<<<<< HEAD
-        var resultado = await _servicio.UpdateAsync(999, new Funko { Nombre = "Inventado" });
-=======
         var resultado = await _servicio.UpdateAsync(999,
             new Funko { Nombre = "Inventado", CategoriaCatalogoId = 1, ProveedorId = "64b000000000000000000001" });
->>>>>>> dev
 
         // Assert
         resultado.Should().BeNull();
@@ -299,14 +235,6 @@ public class FunkoServiceTests
     public async Task UpdateAsync_NombreDeOtroFunko_DevuelveNull()
     {
         // Arrange
-<<<<<<< HEAD
-        _context.Funkos.Add(new Funko { Nombre = "Batman", Categoria = Categoria.Dc, Anio = 2024, PrecioReferencia = 19.99m });
-        _context.Funkos.Add(new Funko { Nombre = "Joker", Categoria = Categoria.Dc, Anio = 2024, PrecioReferencia = 17.99m });
-        await _context.SaveChangesAsync();
-
-        // Act: renombrar el Joker con el nombre del Batman
-        var resultado = await _servicio.UpdateAsync(2, new Funko { Nombre = "Batman" });
-=======
         _context.Funkos.Add(new Funko
         {
             Nombre = "Batman",
@@ -328,7 +256,6 @@ public class FunkoServiceTests
         // Act: renombrar el Joker con el nombre del Batman
         var resultado = await _servicio.UpdateAsync(2,
             new Funko { Nombre = "Batman", CategoriaCatalogoId = 1, ProveedorId = "64b000000000000000000001" });
->>>>>>> dev
 
         // Assert
         resultado.Should().BeNull("el nombre ya pertenece a otro funko");
@@ -338,9 +265,6 @@ public class FunkoServiceTests
     public async Task DeleteAsync_FunkoExistente_DaDeBajaLogica()
     {
         // Arrange
-<<<<<<< HEAD
-        var funko = new Funko { Nombre = "Batman", Categoria = Categoria.Dc, Anio = 2024, PrecioReferencia = 19.99m };
-=======
         var funko = new Funko
         {
             Nombre = "Batman",
@@ -349,7 +273,6 @@ public class FunkoServiceTests
             Anio = 2024,
             PrecioReferencia = 19.99m
         };
->>>>>>> dev
         _context.Funkos.Add(funko);
         await _context.SaveChangesAsync();
 
@@ -380,8 +303,4 @@ public class FunkoServiceTests
         // Assert
         resultado.Should().BeFalse();
     }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> dev

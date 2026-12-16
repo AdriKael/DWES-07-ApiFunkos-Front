@@ -1,0 +1,32 @@
+meta {
+  name: Alta de un usuario sin rol
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/Account/Registro
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_registro}}
+  Email: {{invitado_email}}
+  Password: {{invitado_password}}
+  Password2: {{invitado_password}}
+}
+
+script:pre-request {
+  // Datos del escenario: correo único, para que el alta se pueda repetir.
+  bru.setVar("invitado_email", "invitado-" + Date.now() + "@funkoverse.es");
+}
+
+tests {
+  test("El alta crea la cuenta y redirige (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

@@ -9,11 +9,7 @@
 *@
 @model FunkoDto
 <article class="product-card">
-<<<<<<< HEAD
-    <div class="product-image"><span class="product-tag">@Model.Categoria</span>
-=======
     <div class="product-image"><span class="product-tag">@Model.CategoriaNombre</span>
->>>>>>> dev
         @* Tag Helper propio: pinta el sello de "nuevo" solo si el funko es novedad. *@
         <sello-nuevo es-novedad="@Model.EsNovedad" />
         @* Razor escapa el nombre del funko: un script escrito ahí sale como texto. *@
@@ -21,23 +17,16 @@
              onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
     </div>
     <div class="product-info">
-<<<<<<< HEAD
-=======
         @if (User.IsInRole(UserSeeder.RolAdmin))
         {
             <p class="field-help"><strong>Proveedor:</strong> @Model.ProveedorNombre</p>
         }
->>>>>>> dev
         <div class="product-title-row"><h3>
                 <a asp-action="Detalle" asp-route-id="@Model.Id">@Model.Nombre</a>
             </h3><span class="product-id">#@Model.Id.ToString("D3")</span></div>
         <div class="product-bottom">
             @* El precio final se calcula en el DTO para que tarjeta, ficha y carrito coincidan. *@
-<<<<<<< HEAD
-            <div class="product-price-stock"><strong>@Model.PrecioFinal.ToString("C")</strong><span class="stock-label @(Model.Stock > 0 ? "stock-ok" : "stock-out")">@(Model.Stock > 0 ? $"Stock: {Model.Stock}" : "Agotado")</span></div>
-=======
             <div class="product-price-stock"><strong>@CurrencyConverter.Format(Model.PrecioFinal)</strong><span class="stock-label @(Model.Stock > 0 ? "stock-ok" : "stock-out")">@(Model.Stock > 0 ? $"Stock: {Model.Stock}" : "Agotado")</span></div>
->>>>>>> dev
             @* Añadir a la cesta desde la propia tarjeta: POST con su token, el mismo
                formulario que en la ficha. *@
             <form method="post" asp-controller="Carrito" asp-action="Anadir">

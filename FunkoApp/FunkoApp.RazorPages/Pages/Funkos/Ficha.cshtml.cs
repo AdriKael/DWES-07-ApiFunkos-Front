@@ -1,10 +1,7 @@
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Visitas;
-<<<<<<< HEAD
-=======
 using FunkoApp.Shared.Services.Localization;
->>>>>>> dev
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -23,11 +20,7 @@ namespace FunkoApp.RazorPages.Pages.Funkos;
 /// <param name="visitas">Contador de vistas compartido por todos los visitantes.</param>
 /// <param name="logger">Logger de la página.</param>
 public sealed class FichaModel(
-<<<<<<< HEAD
-    IFunkoService servicio,
-=======
     ICatalogoService servicio,
->>>>>>> dev
     IContadorVistas visitas,
     ILogger<FichaModel> logger) : PageModel
 {
@@ -38,15 +31,6 @@ public sealed class FichaModel(
     public FunkoDto Funko { get; private set; } = null!;
 
     /// <summary>Precio de referencia con IVA, ya formateado para la vista.</summary>
-<<<<<<< HEAD
-    public string PrecioConIva => Funko.PrecioFinal.ToString("C");
-
-    /// <summary>Precio de referencia sin IVA.</summary>
-    public string PrecioSinIva => Funko.PrecioReferencia.ToString("C");
-
-    /// <summary>Vistas acumuladas del funko, contando esta.</summary>
-    public int Vistas { get; private set; }
-=======
     public string PrecioConIva => CurrencyConverter.Format(Funko.PrecioFinal);
 
     /// <summary>Precio de referencia sin IVA.</summary>
@@ -57,7 +41,6 @@ public sealed class FichaModel(
     {
         get; private set;
     }
->>>>>>> dev
 
     /// <summary>
     /// Handler que responde al GET de la página. El nombre OnGetAsync no se elige:
@@ -69,11 +52,7 @@ public sealed class FichaModel(
     /// <returns>La página, o 404 si el funko no existe.</returns>
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct = default)
     {
-<<<<<<< HEAD
-        var funko = await servicio.GetByIdAsync(id, ct);
-=======
         var funko = await servicio.GetFunkoByIdAsync(id, ct);
->>>>>>> dev
 
         // El 404 lo decide el handler: sin esta comprobación, la vista recibiría un null.
         // Un funko dado de baja tampoco tiene ficha: ya no está en el catálogo.

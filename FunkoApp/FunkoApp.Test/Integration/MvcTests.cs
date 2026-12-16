@@ -32,8 +32,6 @@ public class MvcTests
     }
 
     [Test]
-<<<<<<< HEAD
-=======
     public async Task AppCatalogo_PublicaCabecerasDeCache()
     {
         // Act: endpoint JSON sin sesión, identidad ni datos personalizados.
@@ -98,7 +96,6 @@ public class MvcTests
     }
 
     [Test]
->>>>>>> dev
     public async Task Catalogo_Devuelve200ConElBotonDeCarrito()
     {
         // Act
@@ -162,17 +159,11 @@ public class MvcTests
                 ["__RequestVerificationToken"] = token,
                 ["Id"] = "2",
                 ["Nombre"] = nombreTruco,
-<<<<<<< HEAD
-                ["Categoria"] = "Marvel",
-                ["Anio"] = "2024",
-                ["PrecioReferencia"] = "19.99"
-=======
                 ["CategoriaCatalogoId"] = "1",
                 ["ProveedorId"] = "64b000000000000000000001",
                 ["Anio"] = "2024",
                 ["PrecioReferencia"] = "19.99",
                 ["Imagen"] = "/images/funko-sin-imagen.svg"
->>>>>>> dev
             }));
 
         // Assert
@@ -202,12 +193,8 @@ public class MvcTests
             {
                 ["__RequestVerificationToken"] = token,
                 ["Nombre"] = nombre,
-<<<<<<< HEAD
-                ["Categoria"] = "Marvel",
-=======
                 ["CategoriaCatalogoId"] = "1",
                 ["ProveedorId"] = "64b000000000000000000001",
->>>>>>> dev
                 ["Anio"] = "2024",
                 ["PrecioReferencia"] = "19.99",
                 ["EsNovedad"] = "true",
@@ -227,12 +214,8 @@ public class MvcTests
                 ["__RequestVerificationToken"] = token,
                 ["Id"] = id.ToString(),
                 ["Nombre"] = nombreEditado,
-<<<<<<< HEAD
-                ["Categoria"] = "Cine",
-=======
                 ["CategoriaCatalogoId"] = "2",
                 ["ProveedorId"] = "64b000000000000000000001",
->>>>>>> dev
                 ["Anio"] = "2025",
                 ["PrecioReferencia"] = "21.50",
                 ["Imagen"] = "/images/funko-sin-imagen.svg"

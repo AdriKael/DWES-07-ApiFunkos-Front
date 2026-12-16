@@ -1,0 +1,27 @@
+meta {
+  name: Formulario de alta (visión MVC)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url_mvc}}/Funkos/Alta
+}
+
+tests {
+  test("El formulario de alta responde 200 con el rol Admin", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include("Crear Funko");
+  });
+
+  test("Se guarda el token del formulario", () => {
+    const html = res.getBody();
+    const coincidencia = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/);
+    expect(coincidencia).to.not.be.null;
+    bru.setVar("token_gestion_mvc", coincidencia[1]);
+  });
+}
+
+settings {
+  followRedirects: false
+}

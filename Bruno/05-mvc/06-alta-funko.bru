@@ -1,0 +1,35 @@
+meta {
+  name: Alta de un funko (visión MVC)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base_url_mvc}}/Funkos/Alta
+  body: formUrlEncoded
+}
+
+body:form-urlencoded {
+  __RequestVerificationToken: {{token_gestion_mvc}}
+  Nombre: {{nombre_mvc}}
+  Categoria: Marvel
+  Anio: 2024
+  PrecioReferencia: 19.99
+  EsNovedad: true
+  Etiquetas: oferta
+}
+
+script:pre-request {
+  // Datos del escenario: nombre único para no tocarse con otras ejecuciones.
+  bru.setVar("nombre_mvc", "Funko MVC E2E " + Date.now());
+}
+
+tests {
+  test("El alta cierra con PRG (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Catálogo con sus tarjetas
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/Catalogo
+}
+
+tests {
+  test("El catálogo responde 200", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Cada tarjeta tiene su botón de añadir al carrito", () => {
+    const html = res.getBody();
+    expect(html).to.include("Añadir al carrito");
+  });
+
+  test("Se guarda el token del formulario de las tarjetas", () => {
+    const html = res.getBody();
+    const coincidencia = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/);
+    expect(coincidencia).to.not.be.null;
+    bru.setVar("token_catalogo", coincidencia[1]);
+  });
+}
+
+settings {
+  followRedirects: false
+}

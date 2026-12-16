@@ -1,0 +1,19 @@
+meta {
+  name: La ficha del funko dado de baja
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{base_url_mvc}}/funkos/{{id_funko_mvc}}
+}
+
+tests {
+  test("El funko dado de baja ya no tiene ficha (404)", () => {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+settings {
+  followRedirects: false
+}

@@ -1,8 +1,5 @@
 using FunkoApp.Shared.Dtos;
-<<<<<<< HEAD
-=======
 using FunkoApp.Shared.Services.Localization;
->>>>>>> dev
 
 namespace FunkoApp.Mvc.ViewModels;
 
@@ -16,11 +13,7 @@ namespace FunkoApp.Mvc.ViewModels;
 public record FichaViewModel(FunkoDto Funko, int Vistas)
 {
     /// <summary>Precio final con IVA, ya formateado para la vista.</summary>
-<<<<<<< HEAD
-    public string PrecioConIva => Funko.PrecioFinal.ToString("C");
-=======
     public string PrecioConIva => CurrencyConverter.Format(Funko.PrecioFinal);
->>>>>>> dev
 
     /// <summary>Título de la ficha.</summary>
     public string Titulo => $"Ficha de {Funko.Nombre}";

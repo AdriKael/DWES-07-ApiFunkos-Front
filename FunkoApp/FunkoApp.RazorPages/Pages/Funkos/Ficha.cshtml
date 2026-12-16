@@ -19,11 +19,7 @@
 
     <article class="product-card">
         <div class="product-image">
-<<<<<<< HEAD
-            <span class="product-tag">@Model.Funko.Categoria</span>
-=======
             <span class="product-tag">@Model.Funko.CategoriaNombre</span>
->>>>>>> dev
             @* Tag Helper propio: pinta el sello de "nuevo" solo si el funko es novedad. *@
             <sello-nuevo es-novedad="@Model.Funko.EsNovedad" />
             <img src="@Model.Funko.Imagen" alt="@Model.Funko.Nombre"
@@ -32,13 +28,10 @@
         <div class="product-info">
             <div class="product-title-row"><h3>@Model.Funko.Nombre</h3>
                 <span class="product-id">Año @Model.Funko.Anio</span></div>
-<<<<<<< HEAD
-=======
             @if (User.IsInRole(UserSeeder.RolAdmin))
             {
                 <p class="field-help">Proveedor: @Model.Funko.ProveedorNombre</p>
             }
->>>>>>> dev
             @if (Model.Funko.Etiquetas.Count > 0)
             {
                 <p>@string.Join(" · ", Model.Funko.Etiquetas)</p>

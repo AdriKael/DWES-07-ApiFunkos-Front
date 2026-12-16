@@ -28,23 +28,14 @@
     </ItemGroup>
 
     <ItemGroup>
-<<<<<<< HEAD
-        <!-- EF Core en memoria: la persistencia de laboratorio que pide el enunciado.
-             Misma versión que el resto de paquetes EF Core que se añadan más adelante. -->
-        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.12" />
-=======
         <!-- Proveedor EF Core para PostgreSQL; versión compatible con EF Core 10. -->
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
->>>>>>> dev
         <!-- Identity con EF Core. En .NET 10 IdentityDbContext y AddEntityFrameworkStores
              ya NO vienen en el framework compartido: son paquete NuGet, y van con la misma
              versión que EF Core para que no se mezclen parches en la misma app. -->
         <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.12" />
-<<<<<<< HEAD
-=======
         <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
         <!-- Implementación Redis de IDistributedCache compartida por MVC y Razor Pages. -->
         <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.0" />
->>>>>>> dev
     </ItemGroup>
 </Project>

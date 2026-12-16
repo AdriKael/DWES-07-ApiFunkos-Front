@@ -1,0 +1,26 @@
+meta {
+  name: Formulario de acceso (visión MVC)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url_mvc}}/Account/Login
+}
+
+tests {
+  test("El formulario de acceso responde 200", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Se guarda su token", () => {
+    const html = res.getBody();
+    const coincidencia = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/);
+    expect(coincidencia).to.not.be.null;
+    bru.setVar("token_acceso_mvc", coincidencia[1]);
+  });
+}
+
+settings {
+  followRedirects: false
+}

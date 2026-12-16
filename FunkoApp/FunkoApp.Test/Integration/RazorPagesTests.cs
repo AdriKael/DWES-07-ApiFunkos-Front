@@ -31,8 +31,6 @@ public class RazorPagesTests
     }
 
     [Test]
-<<<<<<< HEAD
-=======
     public async Task appCatalogo_PublicaCabecerasDeCache()
     {
         // Act: endpoint JSON sin sesión, identidad ni datos personalizados.
@@ -97,7 +95,6 @@ public class RazorPagesTests
     }
 
     [Test]
->>>>>>> dev
     public async Task Portada_Devuelve200ConLasTarjetasDelCatalogo()
     {
         // Act
@@ -219,12 +216,8 @@ public class RazorPagesTests
                 ["__RequestVerificationToken"] = token,
                 ["Alta.Id"] = "0",
                 ["Alta.Nombre"] = nombre,
-<<<<<<< HEAD
-                ["Alta.Categoria"] = "Marvel",
-=======
                 ["Alta.CategoriaCatalogoId"] = "1",
                 ["Alta.ProveedorId"] = "64b000000000000000000001",
->>>>>>> dev
                 ["Alta.Anio"] = "2024",
                 ["Alta.PrecioReferencia"] = "19.99",
                 ["Alta.EsNovedad"] = "true",
@@ -248,12 +241,8 @@ public class RazorPagesTests
                 ["__RequestVerificationToken"] = token,
                 ["Alta.Id"] = id.ToString(),
                 ["Alta.Nombre"] = nombreEditado,
-<<<<<<< HEAD
-                ["Alta.Categoria"] = "Cine",
-=======
                 ["Alta.CategoriaCatalogoId"] = "4",
                 ["Alta.ProveedorId"] = "64b000000000000000000001",
->>>>>>> dev
                 ["Alta.Anio"] = "2025",
                 ["Alta.PrecioReferencia"] = "21.50",
                 ["Alta.EsNovedad"] = "false",

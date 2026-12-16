@@ -49,35 +49,23 @@ public class CartService(IHttpContextAccessor accessor, ILogger<CartService> log
         var linea = carrito.Lineas.FirstOrDefault(l => l.FunkoId == funko.Id);
 
         // El límite se comprueba en servidor, nunca solo en el botón de la vista.
-<<<<<<< HEAD
-        if (funko.Stock <= 0 || (linea?.Cantidad ?? 0) >= funko.Stock) return false;
-=======
         if (funko.Stock <= 0 || (linea?.Cantidad ?? 0) >= funko.Stock)
             return false;
->>>>>>> dev
 
         if (linea is null)
         {
             carrito.Lineas.Add(new LineaCarrito(funko.Id, funko.Nombre, funko.PrecioFinal, 1)
-<<<<<<< HEAD
-                { StockDisponible = funko.Stock });
-=======
             {
                 StockDisponible = funko.Stock
             });
->>>>>>> dev
         }
         else
         {
             carrito.Lineas[carrito.Lineas.IndexOf(linea)] = linea with
-<<<<<<< HEAD
-                { Cantidad = linea.Cantidad + 1, StockDisponible = funko.Stock };
-=======
             {
                 Cantidad = linea.Cantidad + 1,
                 StockDisponible = funko.Stock
             };
->>>>>>> dev
         }
 
         Guardar(carrito);
@@ -90,11 +78,6 @@ public class CartService(IHttpContextAccessor accessor, ILogger<CartService> log
     {
         var carrito = Cargar();
         var linea = carrito.Lineas.FirstOrDefault(l => l.FunkoId == funkoId);
-<<<<<<< HEAD
-        if (linea is null) return false;
-        if (linea.Cantidad <= 1) carrito.Lineas.Remove(linea);
-        else carrito.Lineas[carrito.Lineas.IndexOf(linea)] = linea with { Cantidad = linea.Cantidad - 1 };
-=======
         if (linea is null)
             return false;
         if (linea.Cantidad <= 1)
@@ -104,7 +87,6 @@ public class CartService(IHttpContextAccessor accessor, ILogger<CartService> log
             {
                 Cantidad = linea.Cantidad - 1
             };
->>>>>>> dev
         Guardar(carrito);
         return true;
     }

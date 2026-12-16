@@ -2,19 +2,11 @@
 @model IndexModel
 @{ ViewData["Title"] = "Tu carrito"; }
 <section class="catalog-section page-section">
-<<<<<<< HEAD
-    <div class="section-heading"><div><span class="eyebrow">TU CESTA</span><h2>El <em>carrito</em></h2></div><span class="result-count">@Model.Resumen.Unidades artículos · @Model.Resumen.Total.ToString("C")</span></div>
-    @if (Model.Lineas.Count == 0) { <div class="empty-state"><div>✦</div><h3>Tu carrito está vacío</h3><p>Añade Funkos desde su ficha y los verás aquí.</p><a asp-page="/Catalogo">Ver el catálogo</a></div> }
-    else {
-        <div class="admin-list">@foreach (var linea in Model.Lineas) {
-            <article class="admin-item"><div class="admin-item-info"><strong>@linea.Nombre</strong><span>@linea.Cantidad ud. · @linea.PrecioUnitario.ToString("C") · @((linea.PrecioUnitario * linea.Cantidad).ToString("C")) · Stock conocido: @linea.StockDisponible</span></div>
-=======
     <div class="section-heading"><div><span class="eyebrow">TU CESTA</span><h2>El <em>carrito</em></h2></div><span class="result-count">@Model.Resumen.Unidades artículos · @CurrencyConverter.Format(Model.Resumen.Total)</span></div>
     @if (Model.Lineas.Count == 0) { <div class="empty-state"><div>✦</div><h3>Tu carrito está vacío</h3><p>Añade Funkos desde su ficha y los verás aquí.</p><a asp-page="/Catalogo">Ver el catálogo</a></div> }
     else {
         <div class="admin-list">@foreach (var linea in Model.Lineas) {
             <article class="admin-item"><div class="admin-item-info"><strong>@linea.Nombre</strong><span>@linea.Cantidad ud. · @CurrencyConverter.Format(linea.PrecioUnitario) · @CurrencyConverter.Format(linea.PrecioUnitario * linea.Cantidad) · Stock conocido: @linea.StockDisponible</span></div>
->>>>>>> dev
             <div class="admin-item-actions">
                 <form method="post" asp-page-handler="Reducir"><input type="hidden" name="id" value="@linea.FunkoId"/><button type="submit" class="secondary-button">−</button></form><strong>@linea.Cantidad</strong>
                 <form method="post" asp-page-handler="Aumentar"><input type="hidden" name="id" value="@linea.FunkoId"/><button type="submit" class="secondary-button" disabled="@(linea.Cantidad >= linea.StockDisponible)">+</button></form>

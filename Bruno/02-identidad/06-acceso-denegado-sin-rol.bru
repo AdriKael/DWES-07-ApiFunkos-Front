@@ -1,0 +1,19 @@
+meta {
+  name: Gestión con un usuario sin rol
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base_url}}/Admin/Funkos
+}
+
+tests {
+  test("Sin el rol Admin, la gestión manda a acceso denegado (302)", () => {
+    expect(res.getStatus()).to.equal(302);
+  });
+}
+
+settings {
+  followRedirects: false
+}

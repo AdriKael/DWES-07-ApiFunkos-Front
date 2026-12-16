@@ -1,0 +1,25 @@
+meta {
+  name: Mi zona con el perfil del usuario
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/Account/MiCuenta
+}
+
+tests {
+  test("Mi zona responde 200 con la cuenta conectada", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include(bru.getVar("invitado_email"));
+  });
+
+  test("El perfil enseña el rol de la cuenta", () => {
+    expect(res.getBody()).to.include("Usuario");
+    expect(res.getBody()).to.include("Cambiar la contraseña");
+  });
+}
+
+settings {
+  followRedirects: false
+}

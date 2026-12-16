@@ -13,38 +13,26 @@ namespace FunkoApp.RazorPages.Pages;
 /// </summary>
 /// <param name="servicio">Servicio del catálogo.</param>
 /// <param name="logger">Logger de la página.</param>
-<<<<<<< HEAD
-public sealed class CatalogoModel(IFunkoService servicio, ILogger<CatalogoModel> logger) : PageModel
-=======
 public sealed class CatalogoModel(ICatalogoService servicio, ILogger<CatalogoModel> logger) : PageModel
->>>>>>> dev
 {
     /// <summary>Funkos que se pintan en la página actual.</summary>
     public List<FunkoDto> Funkos { get; private set; } = [];
 
     /// <summary>Total de funkos que cumplen el filtro.</summary>
-<<<<<<< HEAD
-    public int TotalResultados { get; private set; }
-=======
     public int TotalResultados
     {
         get; private set;
     }
->>>>>>> dev
 
     /// <summary>Modo de vista pintado (fichas o lista), leído de la cookie de preferencias.</summary>
     public string Modo { get; private set; } = ViewPreference.PorDefecto;
 
     /// <summary>Nombre por el que buscar (viene de la query).</summary>
     [BindProperty(SupportsGet = true)]
-<<<<<<< HEAD
-    public string? Nombre { get; set; }
-=======
     public string? Nombre
     {
         get; set;
     }
->>>>>>> dev
 
     /// <summary>
     /// Pinta el catálogo completo, o cambia la preferencia de vista si llega
@@ -75,11 +63,7 @@ public sealed class CatalogoModel(ICatalogoService servicio, ILogger<CatalogoMod
 
         logger.LogDebug("Leyendo el catálogo completo en modo {Modo}", Modo);
 
-<<<<<<< HEAD
-        var todos = await servicio.GetAllAsync(ct);
-=======
         var todos = await servicio.GetAllFunkosAsync(ct);
->>>>>>> dev
 
         // La baja lógica: el catálogo público solo muestra los funkos activos.
         var filtrados = todos.Where(f => f.Activo).ToList();

@@ -128,4 +128,8 @@ public class MvcFlujosTiendaPlaywrightTests : PageTest
         await Expect(item).ToBeVisibleAsync();
         await Expect(item.Locator("img")).ToHaveAttributeAsync("src", new Regex("uploads/funkos"));
     }
+
+    /// <summary>Al terminar el conjunto, se borran las imágenes de prueba subidas.</summary>
+    [OneTimeTearDown]
+    public void LimpiarSubidasAlTerminar() => LimpiezaDeSubidas.BorrarImagenesDePrueba();
 }

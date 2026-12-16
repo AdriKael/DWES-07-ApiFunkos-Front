@@ -1,0 +1,160 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="BrandCatalog" xml:space="preserve">
+    <value>カタログ</value>
+  </data>
+    <data name="BrandCategories" xml:space="preserve">
+    <value>カテゴリー</value>
+  </data>
+    <data name="BrandAddFunko" xml:space="preserve">
+    <value>ファンコを追加</value>
+  </data>
+    <data name="BrandAbout" xml:space="preserve">
+    <value>概要</value>
+  </data>
+    <data name="Cart" xml:space="preserve">
+    <value>カート</value>
+  </data>
+    <data name="BrandManage" xml:space="preserve">
+    <value>管理</value>
+  </data>
+    <data name="BrandMyArea" xml:space="preserve">
+    <value>マイページ</value>
+  </data>
+    <data name="BrandSignOut" xml:space="preserve">
+    <value>ログアウト</value>
+  </data>
+    <data name="BrandLogin" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+    <data name="BrandRegister" xml:space="preserve">
+    <value>アカウント作成</value>
+  </data>
+    <data name="HomeEyebrow" xml:space="preserve">
+    <value>あなたのコレクターズユニバース</value>
+  </data>
+    <data name="HomeTitle" xml:space="preserve">
+    <value>次のお宝を</value>
+  </data>
+    <data name="HomeTreasure" xml:space="preserve">
+    <value>見つけよう。</value>
+  </data>
+    <data name="HomeDescription" xml:space="preserve">
+    <value>フィギュアやキャラクター、限定版を見つけてコレクションを完成させましょう。FunkoVerseのファンコをチェック。</value>
+  </data>
+    <data name="ExploreCatalog" xml:space="preserve">
+    <value>カタログを見る</value>
+  </data>
+    <data name="Welcome" xml:space="preserve">
+    <value>FUNKOVERSEへようこそ</value>
+  </data>
+    <data name="CollectionStarts" xml:space="preserve">
+    <value>コレクションはここから</value>
+  </data>
+    <data name="Here" xml:space="preserve">
+    <value>始まります。</value>
+  </data>
+    <data name="WelcomeDescription" xml:space="preserve">
+    <value>カタログを見てカテゴリー別にファンコを探し、コレクションに足りないフィギュアを見つけましょう。</value>
+  </data>
+    <data name="ViewCatalog" xml:space="preserve">
+    <value>カタログを見る</value>
+  </data>
+    <data name="ViewFullCatalog" xml:space="preserve">
+    <value>カタログ全体を見る</value>
+  </data>
+    <data name="ExploreCategories" xml:space="preserve">
+    <value>カテゴリーを見る</value>
+  </data>
+    <data name="Latest" xml:space="preserve">
+    <value>最新情報</value>
+  </data>
+    <data name="CatalogNews" xml:space="preserve">
+    <value>カタログの</value>
+  </data>
+    <data name="Catalog" xml:space="preserve">
+    <value>新着</value>
+  </data>
+    <data name="Items" xml:space="preserve">
+    <value>点</value>
+  </data>
+    <data name="Visit" xml:space="preserve">
+    <value>訪問回数</value>
+  </data>
+    <data name="NoNews" xml:space="preserve">
+    <value>新着商品はまだありません</value>
+  </data>
+    <data name="NoNewsDescription" xml:space="preserve">
+    <value>新着ファンコが登録されると、ここに表示されます。</value>
+  </data>
+    <data name="LoginEyebrow" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+    <data name="LoginTitle" xml:space="preserve">
+    <value>ショップに</value>
+  </data>
+    <data name="Shop" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+    <data name="Email" xml:space="preserve">
+    <value>メールアドレス</value>
+  </data>
+    <data name="Password" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+    <data name="RememberMe" xml:space="preserve">
+    <value>ログイン状態を保持する</value>
+  </data>
+    <data name="Enter" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+    <data name="NoAccount" xml:space="preserve">
+    <value>アカウントをお持ちでないですか？</value>
+  </data>
+    <data name="ShopRegistration" xml:space="preserve">
+    <value>アカウント登録</value>
+  </data>
+    <data name="CreateAccount" xml:space="preserve">
+    <value>アカウントを作成</value>
+  </data>
+    <data name="Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+    <data name="Accept" xml:space="preserve">
+    <value>承諾</value>
+  </data>
+    <data name="Confirm" xml:space="preserve">
+    <value>確認</value>
+  </data>
+    <data name="Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+    <data name="FooterCourse" xml:space="preserve">
+    <value>2年次 · サーバーサイドWeb開発 · AppFunkos</value>
+  </data>
+    <data name="ViewAs" xml:space="preserve">
+    <value>表示形式：</value>
+  </data>
+    <data name="Cards" xml:space="preserve">
+    <value>カード</value>
+  </data>
+    <data name="List" xml:space="preserve">
+    <value>リスト</value>
+  </data>
+</root>

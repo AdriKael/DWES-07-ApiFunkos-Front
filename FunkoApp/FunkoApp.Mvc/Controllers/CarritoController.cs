@@ -17,7 +17,11 @@ namespace FunkoApp.Mvc.Controllers;
 /// <param name="logger">Logger del controlador.</param>
 public class CarritoController(
     ICartService cart,
+<<<<<<< HEAD
     IFunkoService servicio,
+=======
+    ICatalogoService servicio,
+>>>>>>> dev
     ILogger<CarritoController> logger) : Controller
 {
     /// <summary>La cesta, con sus líneas y su resumen.</summary>
@@ -37,7 +41,11 @@ public class CarritoController(
     [Authorize]
     public async Task<IActionResult> Anadir(long id, CancellationToken ct = default)
     {
+<<<<<<< HEAD
         var funko = await servicio.GetByIdAsync(id, ct);
+=======
+        var funko = await servicio.GetFunkoByIdAsync(id, ct);
+>>>>>>> dev
 
         if (funko is null)
         {
@@ -63,8 +71,14 @@ public class CarritoController(
     [Authorize]
     public async Task<IActionResult> Aumentar(long id, CancellationToken ct = default)
     {
+<<<<<<< HEAD
         var funko = await servicio.GetByIdAsync(id, ct);
         if (funko is null || !cart.Anadir(funko)) TempData["Error"] = "No hay stock suficiente para añadir otra unidad.";
+=======
+        var funko = await servicio.GetFunkoByIdAsync(id, ct);
+        if (funko is null || !cart.Anadir(funko))
+            TempData["Error"] = "No hay stock suficiente para añadir otra unidad.";
+>>>>>>> dev
         return RedirectToAction(nameof(Index));
     }
 
@@ -82,7 +96,15 @@ public class CarritoController(
     public async Task<IActionResult> Comprar(CancellationToken ct = default)
     {
         var lineas = cart.Lineas;
+<<<<<<< HEAD
         if (lineas.Count == 0) { TempData["Error"] = "El carrito está vacío."; return RedirectToAction(nameof(Index)); }
+=======
+        if (lineas.Count == 0)
+        {
+            TempData["Error"] = "El carrito está vacío.";
+            return RedirectToAction(nameof(Index));
+        }
+>>>>>>> dev
         if (!await servicio.ComprarAsync(lineas, ct))
         {
             TempData["Error"] = "No se pudo completar la compra: revisa el stock disponible.";

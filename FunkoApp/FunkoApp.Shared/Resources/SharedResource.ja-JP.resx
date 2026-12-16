@@ -1,0 +1,141 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Spanish" xml:space="preserve">
+    <value>スペイン語</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>英語</value>
+  </data>
+  <data name="Japanese" xml:space="preserve">
+    <value>日本語</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>カタログ</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>カテゴリー</value>
+  </data>
+  <data name="AddFunko" xml:space="preserve">
+    <value>ファンコを追加</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>このサイトについて</value>
+  </data>
+  <data name="Access" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>アカウント作成</value>
+  </data>
+  <data name="MyArea" xml:space="preserve">
+    <value>マイアカウント</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>ログアウト</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>ホーム</value>
+  </data>
+  <data name="HeroEyebrow" xml:space="preserve">
+    <value>コレクターズアイテムの世界へ</value>
+  </data>
+  <data name="HeroTitle" xml:space="preserve">
+    <value>次のお宝を見つけよう。</value>
+  </data>
+  <data name="HeroDescription" xml:space="preserve">
+    <value>フィギュア、キャラクター、限定版を探してコレクションを完成させましょう。FunkoVerseで販売中のファンコをチェック。</value>
+  </data>
+  <data name="ExploreCatalog" xml:space="preserve">
+    <value>カタログを見る</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>FUNKOVERSEへようこそ</value>
+  </data>
+  <data name="CollectionStarts" xml:space="preserve">
+    <value>コレクションはここから始まる。</value>
+  </data>
+  <data name="WelcomeDescription" xml:space="preserve">
+    <value>カタログを見て、カテゴリーからファンコを探し、コレクションに足りないフィギュアを見つけましょう。</value>
+  </data>
+  <data name="ViewCatalog" xml:space="preserve">
+    <value>カタログを見る</value>
+  </data>
+  <data name="ExploreCategories" xml:space="preserve">
+    <value>カテゴリーを見る</value>
+  </data>
+  <data name="Latest" xml:space="preserve">
+    <value>新着アイテム</value>
+  </data>
+  <data name="CatalogNews" xml:space="preserve">
+    <value>カタログの新着情報</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>点</value>
+  </data>
+  <data name="VisitNumber" xml:space="preserve">
+    <value>訪問回数</value>
+  </data>
+  <data name="NoNews" xml:space="preserve">
+    <value>新着アイテムはありません</value>
+  </data>
+  <data name="NoNewsDescription" xml:space="preserve">
+    <value>新着として登録されたファンコがここに表示されます。</value>
+  </data>
+  <data name="FullCatalog" xml:space="preserve">
+    <value>カタログ全体を見る</value>
+  </data>
+  <data name="LoginHeading" xml:space="preserve">
+    <value>ストアにログイン</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>メールアドレス</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>ログイン状態を保持する</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+  <data name="NoAccount" xml:space="preserve">
+    <value>アカウントをお持ちでないですか？</value>
+  </data>
+  <data name="StoreRegistration" xml:space="preserve">
+    <value>アカウント登録</value>
+  </data>
+  <data name="ViewAs" xml:space="preserve">
+    <value>表示形式：</value>
+  </data>
+  <data name="Cards" xml:space="preserve">
+    <value>カード</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>リスト</value>
+  </data>
+  <data name="NoFunkos" xml:space="preserve">
+    <value>ファンコが登録されていません</value>
+  </data>
+  <data name="AddOne" xml:space="preserve">
+    <value>追加すると、ここに表示されます。</value>
+  </data>
+</root>

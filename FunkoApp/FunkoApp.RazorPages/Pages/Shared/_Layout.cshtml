@@ -1,5 +1,9 @@
 <!DOCTYPE html>
+<<<<<<< HEAD
 <html lang="es">
+=======
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
+>>>>>>> dev
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -16,12 +20,21 @@
     <a class="brand" asp-page="/Index"><span class="brand-mark">F</span><span>FUNKO<span
                 class="brand-light">VERSE</span></span></a>
     <nav>
+<<<<<<< HEAD
         <a asp-page="/Catalogo">Catálogo</a>
         <a asp-page="/Categorias">Categorías</a>
         <a asp-page="/AcercaDe">Acerca de</a>
         @if (User.IsInRole("Admin"))
         {
             <a asp-page="/Admin/Funkos">Administrar</a>
+=======
+        <a asp-page="/Catalogo">@Localizador["BrandCatalog"]</a>
+        <a asp-page="/Categorias">@Localizador["BrandCategories"]</a>
+        <a asp-page="/AcercaDe">@Localizador["BrandAbout"]</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-page="/Admin/Funkos">@Localizador["BrandManage"]</a>
+>>>>>>> dev
         }
     </nav>
     <div class="topbar-actions">
@@ -29,6 +42,7 @@
         <vc:resumen-carrito />
         @if (User.Identity?.IsAuthenticated == true) {
             <span class="login-link">@User.Identity?.Name</span>
+<<<<<<< HEAD
             <a class="login-link" asp-page="/Account/MiCuenta">Mi zona <span>↗</span></a>
             <a class="login-link" asp-page="/Account/Salir">Cerrar sesión <span>↗</span></a>
         }
@@ -36,13 +50,33 @@
             <a class="login-link" asp-page="/Account/Login">Acceso <span>↗</span></a>
             <a class="login-link" asp-page="/Account/Registro">Crear cuenta</a>
         }
+=======
+            <a class="login-link" asp-page="/Account/MiCuenta">@Localizador["BrandMyArea"] <span>↗</span></a>
+            <a class="login-link" asp-page="/Account/Salir">@Localizador["BrandSignOut"] <span>↗</span></a>
+        }
+        else {
+            <a class="login-link" asp-page="/Account/Login">@Localizador["BrandLogin"] <span>↗</span></a>
+            <a class="login-link" asp-page="/Account/Registro">@Localizador["BrandRegister"]</a>
+        }
+        <div class="language-switcher" aria-label="Idioma">
+            <a asp-page="/Idioma" asp-route-lang="es-ES">ES</a>
+            <a asp-page="/Idioma" asp-route-lang="en-US">EN</a>
+            <a asp-page="/Idioma" asp-route-lang="ja-JP">日本語</a>
+        </div>
+>>>>>>> dev
     </div>
 </header>
 <main>@RenderBody()</main>
 <dialog id="app-dialog" class="app-dialog" data-message="@((TempData["Success"] as string) ?? (TempData["Error"] as string))" data-kind="@(TempData["Error"] is string ? "error" : "success")">
+<<<<<<< HEAD
     <div class="app-dialog-content"><p id="app-dialog-message"></p><div class="app-dialog-actions"><button type="button" id="app-dialog-cancel" class="secondary-button">Cancelar</button><button type="button" id="app-dialog-ok" class="danger-button">Aceptar</button></div></div>
 </dialog>
 <footer><span>FUNKO<span class="brand-light">VERSE</span></span><span>2ºDAW · Desarrollo Web en Entornos Servidor · ApiFunkos</span>
+=======
+    <div class="app-dialog-content"><p id="app-dialog-message"></p><div class="app-dialog-actions"><button type="button" id="app-dialog-cancel" class="secondary-button">@Localizador["Cancel"]</button><button type="button" id="app-dialog-ok" class="danger-button">@Localizador["Accept"]</button></div></div>
+</dialog>
+<footer><span>FUNKO<span class="brand-light">VERSE</span></span><span>@Localizador["FooterCourse"]</span>
+>>>>>>> dev
 </footer>
 <script>
 (() => {
@@ -86,7 +120,11 @@
     pendingSubmitter = submitter;
     message.textContent = confirmation;
     cancel.hidden = false;
+<<<<<<< HEAD
     ok.textContent = 'Confirmar';
+=======
+    ok.textContent = '@Localizador["Confirm"]';
+>>>>>>> dev
     dialog.showModal();
   });
 
@@ -94,7 +132,11 @@
   if (initialMessage) {
     message.textContent = initialMessage;
     cancel.hidden = true;
+<<<<<<< HEAD
     ok.textContent = 'Cerrar';
+=======
+    ok.textContent = '@Localizador["Close"]';
+>>>>>>> dev
     dialog.showModal();
   }
 })();

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Archivos de compilación
 bin/
 obj/
@@ -50,3 +51,32 @@ BenchmarkDotNet.Artifacts/
 .env.*
 !.env.example
 !.env.prod.example
+=======
+# Salidas de compilación y de pruebas (guía de supervivencia: 01-git-github.md)
+bin/
+obj/
+TestResults/
+publish/
+
+# Informes generados de cobertura
+coveragereport/
+
+# Configuración y ficheros de usuario del IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Copias de seguridad del editor
+*~
+
+# Logs
+*.log
+
+# Secretos locales (el .env.example sí se versiona)
+.env
+
+# Configuración local del asistente OpenCode
+.opencode/
+>>>>>>> dev

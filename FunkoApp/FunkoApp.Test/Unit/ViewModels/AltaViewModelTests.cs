@@ -1,6 +1,9 @@
 using FluentAssertions;
 using FunkoApp.Shared.Dtos;
+<<<<<<< HEAD
 using FunkoApp.Shared.Models.Enums;
+=======
+>>>>>>> dev
 using FunkoApp.Shared.ViewModels;
 using NUnit.Framework;
 
@@ -22,7 +25,12 @@ public class AltaViewModelTests
         var modelo = new AltaViewModel
         {
             Nombre = "  Batman  ",
+<<<<<<< HEAD
             Categoria = Categoria.Dc,
+=======
+            CategoriaCatalogoId = 1,
+            ProveedorId = "64b000000000000000000001",
+>>>>>>> dev
             Anio = 2024,
             PrecioReferencia = 19.99m
         };
@@ -41,7 +49,12 @@ public class AltaViewModelTests
         var modelo = new AltaViewModel
         {
             Nombre = "Batman",
+<<<<<<< HEAD
             Categoria = Categoria.Dc,
+=======
+            CategoriaCatalogoId = 1,
+            ProveedorId = "64b000000000000000000001",
+>>>>>>> dev
             Anio = 2024,
             PrecioReferencia = 19.99m,
             Imagen = "   "
@@ -61,7 +74,12 @@ public class AltaViewModelTests
         var modelo = new AltaViewModel
         {
             Nombre = "Batman",
+<<<<<<< HEAD
             Categoria = Categoria.Dc,
+=======
+            CategoriaCatalogoId = 1,
+            ProveedorId = "64b000000000000000000001",
+>>>>>>> dev
             Anio = 2024,
             PrecioReferencia = 19.99m,
             Imagen = " /images/batman.svg "
@@ -78,7 +96,11 @@ public class AltaViewModelTests
     public void ToFormViewModel_FunkoExistente_PrecargaTodosLosCampos()
     {
         // Arrange
+<<<<<<< HEAD
         var funko = new FunkoDto(7, "Batman", Categoria.Dc, 2024, 19.99m, "/images/batman.svg", true, true)
+=======
+        var funko = new FunkoDto(7, "Batman", 1, "DC", "64b000000000000000000001", "Grupo Cladellas", 2024, 19.99m, "/images/batman.svg", true, true)
+>>>>>>> dev
         {
             Etiquetas = ["oferta", "top ventas"]
         };
@@ -89,7 +111,12 @@ public class AltaViewModelTests
         // Assert
         modelo.Id.Should().Be(7);
         modelo.Nombre.Should().Be("Batman");
+<<<<<<< HEAD
         modelo.Categoria.Should().Be(Categoria.Dc);
+=======
+        modelo.CategoriaCatalogoId.Should().Be(1);
+        modelo.ProveedorId.Should().Be("64b000000000000000000001");
+>>>>>>> dev
         modelo.Anio.Should().Be(2024);
         modelo.PrecioReferencia.Should().Be(19.99m);
         modelo.Imagen.Should().Be("/images/batman.svg");

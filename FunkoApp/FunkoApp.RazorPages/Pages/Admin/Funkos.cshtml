@@ -26,7 +26,11 @@
         </div>
 
         @* El formulario enlaza el objeto completo AltaViewModel bajo el prefijo "Alta.":
+<<<<<<< HEAD
            los campos son Alta.Nombre, Alta.Categoria, Alta.Etiquetas[i]... *@
+=======
+           los campos son Alta.Nombre, Alta.CategoriaCatalogoId, Alta.Etiquetas[i]... *@
+>>>>>>> dev
         @* El enctype es obligatorio: sin él el fichero viaja vacío y el Tag Helper del
            form no lo pone solo. *@
         <form method="post" asp-page-handler="Save" enctype="multipart/form-data" class="admin-form">
@@ -42,6 +46,7 @@
             </label>
 
             <div class="admin-form-grid">
+<<<<<<< HEAD
                 <label asp-for="Alta.Categoria">Categoría
                     <select asp-for="Alta.Categoria">
                         @foreach (var categoria in Model.Alta.Categorias) {
@@ -49,6 +54,17 @@
                         }
                     </select>
                     <span asp-validation-for="Alta.Categoria" class="validation"></span>
+=======
+                <label asp-for="Alta.CategoriaCatalogoId">Categoría
+                    <select asp-for="Alta.CategoriaCatalogoId"><option value="">Selecciona una categoría...</option>
+                        @foreach (var categoria in Model.Alta.Categorias) { <option value="@categoria.Id">@categoria.Nombre</option> }
+                    </select><span asp-validation-for="Alta.CategoriaCatalogoId" class="validation"></span>
+                </label>
+                <label asp-for="Alta.ProveedorId">Proveedor
+                    <select asp-for="Alta.ProveedorId"><option value="">Selecciona un proveedor...</option>
+                        @foreach (var proveedor in Model.Alta.Proveedores) { <option value="@proveedor.Id">@proveedor.Nombre</option> }
+                    </select><span asp-validation-for="Alta.ProveedorId" class="validation"></span>
+>>>>>>> dev
                 </label>
                 <label asp-for="Alta.Anio">Año de edición
                     <input asp-for="Alta.Anio" type="number" min="2000" max="2030"/>
@@ -128,7 +144,11 @@
                          onerror="this.onerror=null;this.src='/images/funko-sin-imagen.svg';"/>
                     <div class="admin-item-info">
                         <strong>@funko.Nombre</strong>
+<<<<<<< HEAD
                         <span>#@funko.Id.ToString("D3") · @funko.PrecioReferencia.ToString("C") · @funko.Categoria · @(funko.Activo ? "Activo" : "Baja")</span>
+=======
+                        <span>#@funko.Id.ToString("D3") · @CurrencyConverter.Format(funko.PrecioReferencia) · @funko.CategoriaNombre · @funko.ProveedorNombre · @(funko.Activo ? "Activo" : "Baja")</span>
+>>>>>>> dev
                     </div>
                     <div class="admin-item-actions">
                         <a class="secondary-button" asp-page="/Admin/Funkos" asp-route-editar="@funko.Id">Editar</a>

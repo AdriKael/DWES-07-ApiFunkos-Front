@@ -11,7 +11,11 @@ namespace FunkoApp.RazorPages.Pages;
 /// </summary>
 /// <param name="servicio">Servicio del catálogo.</param>
 /// <param name="logger">Logger de la página.</param>
+<<<<<<< HEAD
 public sealed class IndexModel(IFunkoService servicio, ILogger<IndexModel> logger) : PageModel
+=======
+public sealed class IndexModel(ICatalogoService servicio, ILogger<IndexModel> logger) : PageModel
+>>>>>>> dev
 {
     /// <summary>
     /// Funkos destacados de la portada: las novedades del catálogo activo.
@@ -27,7 +31,11 @@ public sealed class IndexModel(IFunkoService servicio, ILogger<IndexModel> logge
     /// <returns>Tarea asíncrona.</returns>
     public async Task OnGetAsync(CancellationToken ct = default)
     {
+<<<<<<< HEAD
         var todos = await servicio.GetAllAsync(ct);
+=======
+        var todos = await servicio.GetAllFunkosAsync(ct);
+>>>>>>> dev
 
         // La portada enseña las novedades del catálogo activo (tarea 2 de la práctica).
         Destacados = todos.Where(f => f.Activo && f.EsNovedad).ToList();

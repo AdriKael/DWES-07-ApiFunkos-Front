@@ -8,28 +8,48 @@
 *@
 @model ListadoViewModel
 @{
+<<<<<<< HEAD
     ViewData["Title"] = "Catálogo";
+=======
+    ViewData["Title"] = Localizador["BrandCatalog"];
+>>>>>>> dev
     var modo = (string)(ViewData["Modo"] ?? "fichas");
 }
 <section class="catalog-section page-section">
     @* El aviso de TempData cruza el redirect del patrón PRG y se borra al leerse. *@
     <div class="section-heading">
+<<<<<<< HEAD
         <div><span class="eyebrow">CATÁLOGO · VISIÓN MVC</span>
             <h2>El catálogo <em>Funko</em></h2></div>
         <span class="result-count">@Model.Total artículos · Visita nº @ViewData["Visitas"]</span>
+=======
+        <div><span class="eyebrow">@Localizador["BrandCatalog"] · MVC</span>
+            <h2>@Localizador["Catalog"] <em>Funko</em></h2></div>
+        <span class="result-count">@Model.Total @Localizador["Items"] · @Localizador["Visit"] @ViewData["Visitas"]</span>
+>>>>>>> dev
         @* Los botones de gestión solo se pintan para el Admin. La vista solo decide
            qué se pinta: la regla de verdad está en el controlador, que vuelve a
            comprobar el rol en Alta, Editar y Baja aunque alguien escriba la URL. *@
         @if (User.IsInRole(UserSeeder.RolAdmin)) {
+<<<<<<< HEAD
             <a class="primary-button" asp-action="Alta">Nuevo (Añadir un Funko) <span>→</span></a>
+=======
+            <a class="primary-button" asp-action="Alta">@Localizador["BrandAddFunko"] <span>→</span></a>
+>>>>>>> dev
         }
     </div>
 
     @* El selector de vista: cambiarlo escribe la cookie de preferencias y redirige. *@
     <div class="selector-vista">
+<<<<<<< HEAD
         <span>Ver como:</span>
         <a asp-action="Index" asp-route-modo="fichas" class="@(modo == "fichas" ? "activo" : "")">Fichas</a>
         <a asp-action="Index" asp-route-modo="lista" class="@(modo == "lista" ? "activo" : "")">Lista</a>
+=======
+        <span>@Localizador["ViewAs"]</span>
+        <a asp-action="Index" asp-route-modo="fichas" class="@(modo == "fichas" ? "activo" : "")">@Localizador["Cards"]</a>
+        <a asp-action="Index" asp-route-modo="lista" class="@(modo == "lista" ? "activo" : "")">@Localizador["List"]</a>
+>>>>>>> dev
     </div>
 
     @* Estado vacío antes del listado: una lista sin datos no deja un hueco. *@
@@ -37,9 +57,15 @@
     {
         <div class="empty-state">
             <div>✦</div>
+<<<<<<< HEAD
             <h3>No hay Funkos registrados</h3>
             <p>Cuando añadas uno, aparecerá aquí.</p>
             <a asp-action="Alta">Añadir un Funko</a>
+=======
+            <h3>@Localizador["NoNews"]</h3>
+            <p>@Localizador["NoNewsDescription"]</p>
+            <a asp-action="Alta">@Localizador["BrandAddFunko"]</a>
+>>>>>>> dev
         </div>
     }
     else if (modo == "lista")
@@ -50,8 +76,17 @@
             {
                 <a class="catalogo-lista-fila" asp-action="Detalle" asp-route-id="@funko.Id">
                     <strong>@funko.Nombre</strong>
+<<<<<<< HEAD
                     <span>@funko.Categoria · Año @funko.Anio</span>
                     <span>@funko.PrecioFinal.ToString("C") · Stock: @funko.Stock</span>
+=======
+                    <span>@funko.CategoriaNombre · Año @funko.Anio</span>
+                    @if (User.IsInRole(UserSeeder.RolAdmin))
+                    {
+                        <span class="field-help">Proveedor: @funko.ProveedorNombre</span>
+                    }
+                    <span>@CurrencyConverter.Format(funko.PrecioFinal) · Stock: @funko.Stock</span>
+>>>>>>> dev
                 </a>
             }
         </div>

@@ -7,37 +7,67 @@
 @page
 @model LoginModel
 @{
+<<<<<<< HEAD
     ViewData["Title"] = "Acceso";
 }
 <section class="admin-section page-section">
     <div class="section-heading">
         <div><span class="eyebrow">ACCESO</span>
             <h2>Entra en la <em>tienda</em></h2></div>
+=======
+    ViewData["Title"] = Localizador["LoginEyebrow"];
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">@Localizador["LoginEyebrow"]</span>
+            <h2>@Localizador["LoginTitle"] <em>@Localizador["Shop"]</em></h2></div>
+>>>>>>> dev
     </div>
 
     <div class="admin-form-card">
         <form method="post" class="admin-form">
             <div asp-validation-summary="ModelOnly" class="validation"></div>
 
+<<<<<<< HEAD
             <label asp-for="Email">Correo electrónico
                 <input asp-for="Email" type="email" autocomplete="username" placeholder="admin@funkoverse.es"/>
             </label>
 
             <label asp-for="Password">Contraseña
+=======
+            <label asp-for="Email">@Localizador["Email"]
+                <input asp-for="Email" type="email" autocomplete="username" placeholder="admin@funkoverse.es"/>
+            </label>
+
+            <label asp-for="Password">@Localizador["Password"]
+>>>>>>> dev
                 <input asp-for="Password" type="password" autocomplete="current-password" placeholder="Tu contraseña"/>
             </label>
 
             <label asp-for="RememberMe" class="casilla">
+<<<<<<< HEAD
                 <input asp-for="RememberMe"/> Mantener la sesión abierta
             </label>
 
             <button type="submit" class="primary-button">Entrar <span>→</span></button>
+=======
+                <input asp-for="RememberMe"/> @Localizador["RememberMe"]
+            </label>
+
+            <button type="submit" class="primary-button">@Localizador["Enter"] <span>→</span></button>
+>>>>>>> dev
         </form>
     </div>
 
     <div class="admin-list-heading">
+<<<<<<< HEAD
         <div><span class="eyebrow">¿TODAVÍA NO TIENES CUENTA?</span>
             <h3>Alta de la tienda</h3></div>
         <a class="secondary-button" asp-page="/Account/Registro">Crear una cuenta</a>
+=======
+        <div><span class="eyebrow">@Localizador["NoAccount"]</span>
+            <h3>@Localizador["ShopRegistration"]</h3></div>
+        <a class="secondary-button" asp-page="/Account/Registro">@Localizador["CreateAccount"]</a>
+>>>>>>> dev
     </div>
 </section>

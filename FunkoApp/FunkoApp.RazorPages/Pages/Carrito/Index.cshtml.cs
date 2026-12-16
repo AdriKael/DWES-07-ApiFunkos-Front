@@ -17,7 +17,11 @@ namespace FunkoApp.RazorPages.Pages.Carrito;
 /// <param name="logger">Logger de la página.</param>
 public sealed class IndexModel(
     ICartService cart,
+<<<<<<< HEAD
     IFunkoService servicio,
+=======
+    ICatalogoService servicio,
+>>>>>>> dev
     ILogger<IndexModel> logger) : PageModel
 {
     /// <summary>Líneas de la cesta, para pintarlas.</summary>
@@ -27,7 +31,13 @@ public sealed class IndexModel(
     public ResumenCarrito Resumen => cart.Resumen();
 
     /// <summary>Pinta la cesta.</summary>
+<<<<<<< HEAD
     public void OnGet() { }
+=======
+    public void OnGet()
+    {
+    }
+>>>>>>> dev
 
     /// <summary>
     /// Añade un funko a la cesta; si ya estaba, sube la cantidad de su línea.
@@ -47,7 +57,11 @@ public sealed class IndexModel(
             return RedirectToPage("/Account/Login");
         }
 
+<<<<<<< HEAD
         var funko = await servicio.GetByIdAsync(id, ct);
+=======
+        var funko = await servicio.GetFunkoByIdAsync(id, ct);
+>>>>>>> dev
 
         if (funko is null)
         {
@@ -70,9 +84,17 @@ public sealed class IndexModel(
 
     public async Task<IActionResult> OnPostAumentarAsync(long id, CancellationToken ct = default)
     {
+<<<<<<< HEAD
         if (User.Identity?.IsAuthenticated != true) return RedirectToPage("/Account/Login");
         var funko = await servicio.GetByIdAsync(id, ct);
         if (funko is null || !cart.Anadir(funko)) TempData["Error"] = "No hay stock suficiente para añadir otra unidad.";
+=======
+        if (User.Identity?.IsAuthenticated != true)
+            return RedirectToPage("/Account/Login");
+        var funko = await servicio.GetFunkoByIdAsync(id, ct);
+        if (funko is null || !cart.Anadir(funko))
+            TempData["Error"] = "No hay stock suficiente para añadir otra unidad.";
+>>>>>>> dev
         return RedirectToPage();
     }
 
@@ -84,9 +106,20 @@ public sealed class IndexModel(
 
     public async Task<IActionResult> OnPostComprarAsync(CancellationToken ct = default)
     {
+<<<<<<< HEAD
         if (User.Identity?.IsAuthenticated != true) return RedirectToPage("/Account/Login");
         var lineas = cart.Lineas;
         if (lineas.Count == 0) { TempData["Error"] = "El carrito está vacío."; return RedirectToPage(); }
+=======
+        if (User.Identity?.IsAuthenticated != true)
+            return RedirectToPage("/Account/Login");
+        var lineas = cart.Lineas;
+        if (lineas.Count == 0)
+        {
+            TempData["Error"] = "El carrito está vacío.";
+            return RedirectToPage();
+        }
+>>>>>>> dev
         if (!await servicio.ComprarAsync(lineas, ct))
         {
             TempData["Error"] = "No se pudo completar la compra: revisa el stock disponible.";

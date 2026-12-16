@@ -32,6 +32,73 @@ public class MvcTests
     }
 
     [Test]
+<<<<<<< HEAD
+=======
+    public async Task AppCatalogo_PublicaCabecerasDeCache()
+    {
+        // Act: endpoint JSON sin sesión, identidad ni datos personalizados.
+        var respuesta = await _cliente.GetAsync("/app/catalogo");
+
+        // Assert: Response Caching publica una política de 60 segundos.
+        respuesta.StatusCode.Should().Be(HttpStatusCode.OK);
+        respuesta.Headers.CacheControl.Should().NotBeNull();
+        respuesta.Headers.CacheControl!.Public.Should().BeTrue();
+        respuesta.Headers.CacheControl.MaxAge.Should().Be(TimeSpan.FromSeconds(60));
+        (await respuesta.Content.ReadAsStringAsync()).Should().Contain("Batman");
+    }
+
+    [Test]
+    public async Task AppCatalogo_AceptaCompresionGzip()
+    {
+        // Arrange
+        using var peticion = new HttpRequestMessage(HttpMethod.Get, "/app/catalogo");
+        peticion.Headers.AcceptEncoding.ParseAdd("gzip");
+
+        // Act
+        using var respuesta = await _cliente.SendAsync(peticion);
+
+        // Assert: el middleware negocia GZIP para el JSON público.
+        respuesta.StatusCode.Should().Be(HttpStatusCode.OK);
+        respuesta.Content.Headers.ContentEncoding.Should().Contain("gzip");
+    }
+
+    [TestCase("en-US", "catalog")]
+    [TestCase("ja-JP", "カタログ")]
+    public async Task Portada_RespetaElIdiomaSolicitado(string idioma, string textoEsperado)
+    {
+        using var cliente = AyudanteHttp.CrearCliente(_fabrica);
+        var respuesta = await cliente.GetAsync("/?lang=" + idioma);
+        respuesta.StatusCode.Should().Be(HttpStatusCode.OK);
+        respuesta.Content.Headers.ContentLanguage.Should().Contain(idioma);
+        (await respuesta.Content.ReadAsStringAsync()).Should().Contain(textoEsperado);
+    }
+
+    [Test]
+    public async Task SelectorIdioma_GuardaCookieYRedirige()
+    {
+        using var cliente = AyudanteHttp.CrearCliente(_fabrica);
+        var respuesta = await cliente.GetAsync("/Idioma?lang=en-US");
+        respuesta.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        respuesta.Headers.GetValues("Set-Cookie").Should().Contain(c => c.StartsWith(".AspNetCore.Culture="));
+
+        // El mismo cliente conserva la cookie y recibe la portada en el idioma elegido.
+        var portada = await cliente.GetAsync("/");
+        portada.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await portada.Content.ReadAsStringAsync()).Should().Contain("catalog");
+    }
+
+    [TestCase("en-US", "SIGN IN")]
+    [TestCase("ja-JP", "ログイン")]
+    public async Task Login_RespetaElIdiomaSolicitado(string idioma, string textoEsperado)
+    {
+        using var cliente = AyudanteHttp.CrearCliente(_fabrica);
+        var respuesta = await cliente.GetAsync("/Account/Login?lang=" + idioma);
+        respuesta.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await respuesta.Content.ReadAsStringAsync()).Should().Contain(textoEsperado);
+    }
+
+    [Test]
+>>>>>>> dev
     public async Task Catalogo_Devuelve200ConElBotonDeCarrito()
     {
         // Act
@@ -95,9 +162,17 @@ public class MvcTests
                 ["__RequestVerificationToken"] = token,
                 ["Id"] = "2",
                 ["Nombre"] = nombreTruco,
+<<<<<<< HEAD
                 ["Categoria"] = "Marvel",
                 ["Anio"] = "2024",
                 ["PrecioReferencia"] = "19.99"
+=======
+                ["CategoriaCatalogoId"] = "1",
+                ["ProveedorId"] = "64b000000000000000000001",
+                ["Anio"] = "2024",
+                ["PrecioReferencia"] = "19.99",
+                ["Imagen"] = "/images/funko-sin-imagen.svg"
+>>>>>>> dev
             }));
 
         // Assert
@@ -127,7 +202,12 @@ public class MvcTests
             {
                 ["__RequestVerificationToken"] = token,
                 ["Nombre"] = nombre,
+<<<<<<< HEAD
                 ["Categoria"] = "Marvel",
+=======
+                ["CategoriaCatalogoId"] = "1",
+                ["ProveedorId"] = "64b000000000000000000001",
+>>>>>>> dev
                 ["Anio"] = "2024",
                 ["PrecioReferencia"] = "19.99",
                 ["EsNovedad"] = "true",
@@ -147,7 +227,12 @@ public class MvcTests
                 ["__RequestVerificationToken"] = token,
                 ["Id"] = id.ToString(),
                 ["Nombre"] = nombreEditado,
+<<<<<<< HEAD
                 ["Categoria"] = "Cine",
+=======
+                ["CategoriaCatalogoId"] = "2",
+                ["ProveedorId"] = "64b000000000000000000001",
+>>>>>>> dev
                 ["Anio"] = "2025",
                 ["PrecioReferencia"] = "21.50",
                 ["Imagen"] = "/images/funko-sin-imagen.svg"

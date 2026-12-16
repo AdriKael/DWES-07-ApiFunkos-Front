@@ -1,10 +1,19 @@
+<<<<<<< HEAD
+=======
+using Microsoft.AspNetCore.Mvc.DataAnnotations;
+using Microsoft.AspNetCore.ResponseCompression;
+>>>>>>> dev
 using FunkoApp.Shared.Binders;
 using FunkoApp.Shared.Infrastructures;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 // ============================================================
 // FunkoApp - visión Razor Pages
+<<<<<<< HEAD
 // .NET 10 · C# 14 · EF Core InMemory · sin servicios externos
+=======
+// .NET 10 · C# 14 · PostgreSQL + MongoDB para proveedores
+>>>>>>> dev
 //
 // La capa de negocio vive en FunkoApp.Shared, igual que en los ejemplos
 // de clase: modelos, datos, semilla, servicios e infraestructura.
@@ -16,6 +25,12 @@ var builder = WebApplication.CreateBuilder(args);
 //    admite convenciones de página): va en la configuración de MVC que Razor Pages usa
 //    por debajo, y en la primera posición para ganar al binder de por defecto (tarea 7).
 builder.Services.AddRazorPages()
+<<<<<<< HEAD
+=======
+    // Registra IHtmlLocalizer para las vistas Razor y la localización de DataAnnotations.
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization()
+>>>>>>> dev
     .AddMvcOptions(options =>
     {
         options.ModelBinderProviders.Insert(0, new DecimalModelBinderProvider());
@@ -24,11 +39,25 @@ builder.Services.AddRazorPages()
 // 2) Capa de negocio, base de datos, sesión e identidad: todo del proyecto compartido.
 //    Las cookies se nombran por visión (RazorPages) porque ignoran el puerto.
 builder.Services
+<<<<<<< HEAD
     .AddDatabase()
     .AddServices()
     .AddSessionState(".AspNetCore.Session.RazorPages")
     .AddIdentityCookies("RazorPages");
 
+=======
+    .AddDatabase(builder.Configuration)
+    .AddServices(builder.Configuration)
+    .AddPerformanceFeatures()
+    .AddSessionState(".AspNetCore.Session.RazorPages")
+    .AddIdentityCookies("RazorPages");
+
+// Localización compartida: español, inglés estadounidense y japonés.
+builder.Services.AddAppLocalization();
+builder.Services.Configure<MvcDataAnnotationsLocalizationOptions>(opciones =>
+    opciones.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(FunkoApp.RazorPages.SharedResource)));
+
+>>>>>>> dev
 var app = builder.Build();
 
 // 3) La base de datos se crea y se siembra aquí, no en un migrador aparte.
@@ -41,6 +70,13 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+<<<<<<< HEAD
+=======
+app.UseResponseCompression();
+
+// La cultura se determina antes de servir archivos y ejecutar endpoints.
+app.UseAppLocalization();
+>>>>>>> dev
 app.UseStaticFiles();
 app.UseRouting();
 
@@ -52,6 +88,17 @@ app.UseSession();
 // página se sirve o se manda al visitante al acceso.
 app.UseAuthentication();
 app.UseAuthorization();
+<<<<<<< HEAD
 app.MapRazorPages();
 
+=======
+
+// Caché HTTP: se activa después de autenticación y autorización.
+app.UsePerformanceCaching();
+app.MapRazorPages();
+
+// Endpoint JSON público compartido para comprobar Output Cache y Response Caching.
+app.MapPublicCatalogEndpoint();
+
+>>>>>>> dev
 app.Run();

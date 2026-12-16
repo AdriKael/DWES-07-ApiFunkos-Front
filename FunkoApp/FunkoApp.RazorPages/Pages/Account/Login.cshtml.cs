@@ -23,10 +23,22 @@ public sealed class LoginModel(SignInManager<AppUser> signInManager) : PageModel
 
     /// <summary>Si la cookie debe sobrevivir al cerrar el navegador.</summary>
     [BindProperty]
+<<<<<<< HEAD
     public bool RememberMe { get; set; }
 
     /// <summary>Pinta el formulario de acceso.</summary>
     public void OnGet() { }
+=======
+    public bool RememberMe
+    {
+        get; set;
+    }
+
+    /// <summary>Pinta el formulario de acceso.</summary>
+    public void OnGet()
+    {
+    }
+>>>>>>> dev
 
     /// <summary>
     /// Recibe el formulario. PasswordSignInAsync comprueba el hash de la clave contra la

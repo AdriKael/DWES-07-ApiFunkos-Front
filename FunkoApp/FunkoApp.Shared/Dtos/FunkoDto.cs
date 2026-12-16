@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 using FunkoApp.Shared.Models.Enums;
 
 namespace FunkoApp.Shared.Dtos;
@@ -19,12 +20,25 @@ public record FunkoDto(
     long Id,
     string Nombre,
     Categoria Categoria,
+=======
+namespace FunkoApp.Shared.Dtos;
+
+/// <summary>Datos de presentación de un Funko, enriquecidos con los nombres de categoría y proveedor.</summary>
+public record FunkoDto(
+    long Id,
+    string Nombre,
+    int CategoriaId,
+    string CategoriaNombre,
+    string ProveedorId,
+    string ProveedorNombre,
+>>>>>>> dev
     int Anio,
     decimal PrecioReferencia,
     string Imagen,
     bool Activo,
     bool EsNovedad)
 {
+<<<<<<< HEAD
     /// <summary>
     /// Etiquetas libres del funko. Va como propiedad y no como parámetro posicional
     /// para no romper las construcciones que no tienen etiquetas.
@@ -37,3 +51,9 @@ public record FunkoDto(
     /// <summary>Precio final mostrado al comprador, con IVA general del 21 % y redondeo a céntimos.</summary>
     public decimal PrecioFinal => decimal.Round(PrecioReferencia * 1.21m, 2, MidpointRounding.AwayFromZero);
 }
+=======
+    public IReadOnlyList<string> Etiquetas { get; init; } = [];
+    public int Stock { get; init; } = 10;
+    public decimal PrecioFinal => decimal.Round(PrecioReferencia * 1.21m, 2, MidpointRounding.AwayFromZero);
+}
+>>>>>>> dev

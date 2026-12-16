@@ -7,5 +7,9 @@
 *@
 @model ResumenCarrito
 <a class="cart-summary" asp-page="/Carrito/Index">
+<<<<<<< HEAD
     Carrito (@Model.Unidades) · <strong>@Model.Total.ToString("C")</strong>
+=======
+    @Localizador["Cart"] (@Model.Unidades) · <strong>@CurrencyConverter.Format(Model.Total)</strong>
+>>>>>>> dev
 </a>

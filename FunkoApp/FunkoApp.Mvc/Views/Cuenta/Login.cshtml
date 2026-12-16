@@ -5,12 +5,21 @@
    ============================================================================
 *@
 @{
+<<<<<<< HEAD
     ViewData["Title"] = "Acceso";
 }
 <section class="admin-section page-section">
     <div class="section-heading">
         <div><span class="eyebrow">ACCESO</span>
             <h2>Entra en la <em>tienda</em></h2></div>
+=======
+    ViewData["Title"] = Localizador["LoginEyebrow"];
+}
+<section class="admin-section page-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">@Localizador["LoginEyebrow"]</span>
+            <h2>@Localizador["LoginTitle"] <em>@Localizador["Shop"]</em></h2></div>
+>>>>>>> dev
     </div>
 
     <div class="admin-form-card">
@@ -19,25 +28,46 @@
                 <div class="alert">@error</div>
             }
 
+<<<<<<< HEAD
             <label>Correo electrónico
                 <input name="email" type="email" autocomplete="username" placeholder="admin@funkoverse.es"/>
             </label>
 
             <label>Contraseña
+=======
+            <label>@Localizador["Email"]
+                <input name="email" type="email" autocomplete="username" placeholder="admin@funkoverse.es"/>
+            </label>
+
+            <label>@Localizador["Password"]
+>>>>>>> dev
                 <input name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"/>
             </label>
 
             <label class="casilla">
+<<<<<<< HEAD
                 <input name="rememberMe" type="checkbox" value="true"/> Mantener la sesión abierta
             </label>
 
             <button type="submit" class="primary-button">Entrar <span>→</span></button>
+=======
+                <input name="rememberMe" type="checkbox" value="true"/> @Localizador["RememberMe"]
+            </label>
+
+            <button type="submit" class="primary-button">@Localizador["Enter"] <span>→</span></button>
+>>>>>>> dev
         </form>
     </div>
 
     <div class="admin-list-heading">
+<<<<<<< HEAD
         <div><span class="eyebrow">¿TODAVÍA NO TIENES CUENTA?</span>
             <h3>Alta de la tienda</h3></div>
         <a class="secondary-button" asp-controller="Cuenta" asp-action="Registro">Crear una cuenta</a>
+=======
+        <div><span class="eyebrow">@Localizador["NoAccount"]</span>
+            <h3>@Localizador["ShopRegistration"]</h3></div>
+        <a class="secondary-button" asp-controller="Cuenta" asp-action="Registro">@Localizador["CreateAccount"]</a>
+>>>>>>> dev
     </div>
 </section>

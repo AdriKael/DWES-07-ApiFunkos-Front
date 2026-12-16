@@ -1,0 +1,116 @@
+name: Despliegue
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+
+  push:
+    branches:
+      - dev
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_VERSION: '10.0.x'
+
+jobs:
+
+  pruebas:
+    name: Formato, compilación y tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: funkos
+          POSTGRES_USER: funko
+          POSTGRES_PASSWORD: funko_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U funko -d funkos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restaurar dependencias
+        run: dotnet restore FunkoApp/FunkoApp.slnx
+
+      - name: Comprobar formato del código
+        run: dotnet format whitespace FunkoApp/FunkoApp.slnx --verify-no-changes --no-restore
+
+      - name: Compilar solución
+        run: dotnet build FunkoApp/FunkoApp.slnx --no-restore --configuration Release
+
+      - name: Ejecutar tests
+        run: dotnet test FunkoApp/FunkoApp.Test/FunkoApp.Test.csproj --configuration Release --no-build
+
+  publicar:
+    name: Publicar imágenes Docker
+    needs: pruebas
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Iniciar sesión en Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_PASS }}
+
+      - name: Construir imagen Razor Pages
+        run: docker build -f FunkoApp/FunkoApp.RazorPages/Dockerfile -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0" FunkoApp
+
+      - name: Construir imagen MVC
+        run: docker build -f FunkoApp/FunkoApp.Mvc/Dockerfile -t "${{ secrets.DOCKERHUB_USER }}/funkoverse-mvc:1.0" FunkoApp
+
+      - name: Publicar imagen Razor Pages
+        run: docker push "${{ secrets.DOCKERHUB_USER }}/funkoverse-pages:1.0"
+
+      - name: Publicar imagen MVC
+        run: docker push "${{ secrets.DOCKERHUB_USER }}/funkoverse-mvc:1.0"

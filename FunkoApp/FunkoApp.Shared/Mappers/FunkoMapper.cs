@@ -3,6 +3,7 @@ using FunkoApp.Shared.Models;
 
 namespace FunkoApp.Shared.Mappers;
 
+<<<<<<< HEAD
 /// <summary>
 /// Mapeador de funkos: conversión entre la entidad del modelo de dominio y el DTO.
 /// Centraliza el mapeo para que los servicios y las páginas no repitan
@@ -49,3 +50,26 @@ public static class FunkoMapper
     private static string ImagenOrDefault(this Funko funko) =>
         string.IsNullOrWhiteSpace(funko.Imagen) ? "/images/funko-sin-imagen.svg" : funko.Imagen;
 }
+=======
+public static class FunkoMapper
+{
+    public static FunkoDto? ToDto(this Funko? f)
+    {
+        return f is null
+            ? null
+            : new FunkoDto(f.Id, f.Nombre, f.CategoriaCatalogoId, f.CategoriaCatalogo?.Nombre ?? string.Empty,
+                    f.ProveedorId, string.Empty, f.Anio, f.PrecioReferencia,
+                    string.IsNullOrWhiteSpace(f.Imagen) ? "/images/funko-sin-imagen.svg" : f.Imagen, f.Activo,
+                    f.EsNovedad)
+            {
+                Etiquetas = f.Etiquetas.ToList(),
+                Stock = f.Stock
+            };
+    }
+
+    public static IReadOnlyList<FunkoDto> ToDtoList(this IEnumerable<Funko> funkos)
+    {
+        return funkos.Select(x => x.ToDto()!).ToList();
+    }
+}
+>>>>>>> dev
